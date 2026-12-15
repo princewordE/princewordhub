@@ -2,5 +2,5 @@ name = "princewordhub"
 compatibility_date = "2026-12-13"
 
 [assets]
-directory = "public"
+directory = "."
 not_found_handling = "single-page-application"
