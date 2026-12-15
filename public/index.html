@@ -1,28 +1,333 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prince Word Hub</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prince Word Hub — Learn. Grow. Earn.</title>
   <style>
+    :root {
+      --bg: #060914;
+      --bg-soft: #0c1222;
+      --card: rgba(16, 24, 44, 0.72);
+      --card-border: rgba(148, 163, 184, 0.14);
+      --text: #eef2ff;
+      --muted: #8b98b8;
+      --accent: #22d3a7;
+      --accent-2: #3b82f6;
+      --accent-deep: #10b981;
+      --danger: #fb7185;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
     body {
-      font-family: Arial, sans-serif;
-      background: #0a0a0f;
-      color: #fff;
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 100vh;
-      margin: 0;
-      text-align: center;
+      min-height: 100vh;
+      padding: 24px 18px;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(34, 211, 167, 0.16), transparent 60%),
+        radial-gradient(800px 500px at 90% 110%, rgba(59, 130, 246, 0.16), transparent 60%),
+        linear-gradient(180deg, #05070f 0%, #080d1a 100%);
     }
-    h1 { color: #4ade80; }
+
+    .shell {
+      width: 100%;
+      max-width: 410px;
+      animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .brand-badge {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 800;
+      color: #04120d;
+      background: linear-gradient(135deg, #34f5c5 0%, #22d3a7 45%, #3b82f6 100%);
+      box-shadow: 0 10px 30px rgba(34, 211, 167, 0.28);
+    }
+
+    .brand h1 {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      background: linear-gradient(90deg, #eafff7 0%, #7ef3d6 55%, #8ab8ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand p {
+      margin-top: 6px;
+      font-size: 13.5px;
+      color: var(--muted);
+      letter-spacing: 0.2px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 22px 20px 26px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 6px;
+      background: rgba(2, 6, 16, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      padding: 10px 8px;
+      text-align: center;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.22s ease;
+      user-select: none;
+    }
+
+    .tab.active {
+      color: #04120d;
+      background: linear-gradient(135deg, #34f5c5 0%, #22d3a7 60%, #3b82f6 120%);
+      box-shadow: 0 6px 18px rgba(34, 211, 167, 0.25);
+    }
+
+    .field { margin-bottom: 13px; }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(4, 9, 20, 0.7);
+      color: var(--text);
+      font-size: 15px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder { color: #5b6784; }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(34, 211, 167, 0.14);
+    }
+
+    button {
+      width: 100%;
+      padding: 13px 16px;
+      margin-top: 4px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #04120d;
+      cursor: pointer;
+      background: linear-gradient(135deg, #34f5c5 0%, #22d3a7 55%, #3b82f6 130%);
+      box-shadow: 0 10px 26px rgba(34, 211, 167, 0.28);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    button:active { transform: scale(0.985); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .msg {
+      text-align: center;
+      margin-top: 13px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      min-height: 18px;
+    }
+
+    .msg.error { color: var(--danger); }
+    .msg.success { color: var(--accent); }
+    .hidden { display: none; }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 12px;
+      color: #5b6784;
+    }
   </style>
 </head>
 <body>
-  <div>
-    <h1>Prince Word Hub</h1>
-    <p>Welcome — the platform is live.</p>
+  <div class="shell">
+    <div class="brand">
+      <div class="brand-badge">P</div>
+      <h1>Prince Word Hub</h1>
+      <p>Learn. Grow. Earn.</p>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <div class="tab active" id="tabLogin" onclick="showTab('login')">Login</div>
+        <div class="tab" id="tabSignup" onclick="showTab('signup')">Sign Up</div>
+      </div>
+
+      <!-- LOGIN -->
+      <form id="loginForm" onsubmit="doLogin(event)">
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required />
+        </div>
+        <button type="submit" id="loginBtn">Sign In</button>
+        <div class="msg" id="loginMsg"></div>
+      </form>
+
+      <!-- SIGNUP -->
+      <form id="signupForm" class="hidden" onsubmit="doSignup(event)">
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="signupName" placeholder="Your full name" required />
+        </div>
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" id="signupEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label>Phone Number</label>
+          <input type="tel" id="signupPhone" placeholder="080..." required />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="signupPassword" placeholder="Minimum 6 characters" required minlength="6" />
+        </div>
+        <div class="field">
+          <label>Referral Code <span style="color:#5b6784">(optional)</span></label>
+          <input type="text" id="signupRef" placeholder="e.g. PWA-000001" />
+        </div>
+        <button type="submit" id="signupBtn">Create Account</button>
+        <div class="msg" id="signupMsg"></div>
+      </form>
+    </div>
+
+    <div class="footer-note">Secure sign-in powered by Supabase</div>
   </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://eapqhsewqefusmefezvb.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_r579OoDM_3o29UumPSoihw_JEo3niob";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    function showTab(which) {
+      const isLogin = which === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('signupForm').classList.toggle('hidden', isLogin);
+      document.getElementById('tabLogin').classList.toggle('active', isLogin);
+      document.getElementById('tabSignup').classList.toggle('active', !isLogin);
+    }
+
+    function setMsg(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'msg ' + (type || '');
+    }
+
+    async function doSignup(e) {
+      e.preventDefault();
+      const btn = document.getElementById('signupBtn');
+      btn.disabled = true;
+      setMsg('signupMsg', 'Creating account...', '');
+
+      const fullName = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const phone = document.getElementById('signupPhone').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const refCode = document.getElementById('signupRef').value.trim().toUpperCase();
+
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: fullName,
+            phone: phone,
+            referred_by_code: refCode || null
+          }
+        }
+      });
+
+      btn.disabled = false;
+
+      if (error) {
+        setMsg('signupMsg', error.message, 'error');
+        return;
+      }
+
+      setMsg('signupMsg', 'Account created! Check your email to confirm, then sign in.', 'success');
+    }
+
+    async function doLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      setMsg('loginMsg', 'Signing in...', '');
+
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+
+      if (error) {
+        setMsg('loginMsg', error.message, 'error');
+        return;
+      }
+
+      setMsg('loginMsg', 'Welcome back! Redirecting to your dashboard...', 'success');
+      setTimeout(() => {
+        setMsg('loginMsg', 'Signed in as ' + data.user.email + ' ✅ (Dashboard next)', 'success');
+      }, 900);
+    }
+  </script>
 </body>
 </html>
