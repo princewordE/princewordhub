@@ -147,18 +147,26 @@
     }
     .small-note { font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
 
-    .bottom-nav {
-      position: fixed; bottom: 12px; left: 12px; right: 12px; max-width: 430px; margin: 0 auto;
-      background: rgba(10, 14, 26, 0.92); border: 1px solid rgba(148,163,184,.16);
-      border-radius: 16px; padding: 8px; display: grid; grid-template-columns: repeat(5, 1fr);
-      gap: 4px; backdrop-filter: blur(18px); z-index: 50;
+    .menu-toggle {
+      width: auto; margin: 0 0 12px; padding: 9px 12px;
+      border: 1px solid rgba(148,163,184,.2); border-radius: 10px;
+      background: rgba(10,14,26,.92); color: var(--text); box-shadow: none;
+      font-size: 14px;
+    }
+    .side-menu {
+      position: fixed; top: 68px; left: 14px; width: min(240px, calc(100vw - 28px));
+      padding: 8px; display: flex; flex-direction: column; gap: 4px;
+      background: rgba(10,14,26,.96); border: 1px solid rgba(148,163,184,.2);
+      border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.45);
+      backdrop-filter: blur(18px); z-index: 60;
     }
     .nav-item {
-      padding: 8px 4px; text-align: center; border-radius: 10px; font-size: 10.5px;
-      font-weight: 600; color: var(--muted); cursor: pointer; user-select: none;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      width: 100%; margin: 0; padding: 11px 12px; border: 0; border-radius: 10px;
+      background: transparent; box-shadow: none; text-align: left;
+      font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer;
+      display: flex; flex-direction: row; align-items: center; gap: 10px;
     }
-    .nav-item .ico { font-size: 16px; }
+    .nav-item .ico { font-size: 17px; }
     .nav-item.active { color: var(--accent); background: rgba(34,211,167,.12); }
 
     .admin-banner {
@@ -203,6 +211,7 @@
 
     <!-- APP -->
     <div id="appScreen" class="hidden">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="bottomNav" onclick="toggleMenu()">☰ Menu</button>
       <div class="topbar">
         <div>
           <div style="font-weight:700;font-size:15px">Prince Word Hub</div>
@@ -216,13 +225,14 @@
 
       <div id="contentCard" class="card"></div>
 
-      <div class="bottom-nav" id="bottomNav">
-        <div class="nav-item active" data-sec="home" onclick="showSection('home')"><span class="ico">🏠</span>Home</div>
-        <div class="nav-item" data-sec="team" onclick="showSection('team')"><span class="ico">👥</span>Team</div>
-        <div class="nav-item" data-sec="products" onclick="showSection('products')"><span class="ico">🛍️</span>Products</div>
-        <div class="nav-item" data-sec="withdraw" onclick="showSection('withdraw')"><span class="ico">💰</span>Withdraw</div>
-        <div class="nav-item" data-sec="history" onclick="showSection('history')"><span class="ico">📜</span>History</div>
-      </div>
+      <nav class="side-menu hidden" id="bottomNav" aria-label="Main navigation">
+        <button class="nav-item active" type="button" data-sec="home" onclick="showSection('home')"><span class="ico">🏠</span>Home</button>
+        <button class="nav-item" type="button" data-sec="team" onclick="showSection('team')"><span class="ico">👥</span>Team</button>
+        <button class="nav-item" type="button" data-sec="products" onclick="showSection('products')"><span class="ico">🛍️</span>Products</button>
+        <button class="nav-item" type="button" data-sec="withdraw" onclick="showSection('withdraw')"><span class="ico">💰</span>Withdraw</button>
+        <button class="nav-item" type="button" data-sec="history" onclick="showSection('history')"><span class="ico">📜</span>History</button>
+        <button class="nav-item" type="button" data-sec="notifications" onclick="showSection('notifications')"><span class="ico">🔔</span>Notifications</button>
+      </nav>
     </div>
 
   </div>
@@ -329,8 +339,10 @@
 
       if (profile.status === 'pending') {
         document.getElementById('bottomNav').classList.add('hidden');
+        document.getElementById('menuToggle').classList.add('hidden');
         await renderPaymentPage(profile);
       } else if (profile.status === 'active') {
+        document.getElementById('menuToggle').classList.remove('hidden');
         document.getElementById('bottomNav').classList.remove('hidden');
         showSection('home');
       } else {
@@ -428,9 +440,19 @@
     }
 
     // ============ SECTIONS ============
+    function toggleMenu() {
+      const menu = document.getElementById('bottomNav');
+      const toggle = document.getElementById('menuToggle');
+      const isOpen = menu.classList.toggle('hidden') === false;
+      toggle.setAttribute('aria-expanded', String(isOpen));
+    }
+
     function showSection(sec) {
       currentSection = sec;
       document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.sec === sec));
+      const menu = document.getElementById('bottomNav');
+      menu.classList.add('hidden');
+      document.getElementById('menuToggle').setAttribute('aria-expanded', 'false');
       if (sec === 'home') renderHome();
       else if (sec === 'team') renderTeam();
       else if (sec === 'products') renderProducts();
