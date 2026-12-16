@@ -27,10 +27,7 @@
       padding: 20px 14px;
     }
     .shell { max-width: 720px; margin: 0 auto; }
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 16px;
-    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .topbar h1 { font-size: 18px; font-weight: 800; color: var(--accent); }
     .topbar .sub { font-size: 12px; color: var(--muted); }
     .btn {
@@ -38,76 +35,43 @@
       font-size: 13px; font-weight: 700; color: #04120d;
       background: linear-gradient(135deg,#34f5c5,#22d3a7 55%,#3b82f6 130%);
     }
-    .btn.ghost {
-      background: transparent; color: var(--muted);
-      border: 1px solid rgba(148,163,184,.22);
-    }
+    .btn.ghost { background: transparent; color: var(--muted); border: 1px solid rgba(148,163,184,.22); }
     .btn.red { background: linear-gradient(135deg,#fb7185,#ef4444); color: #fff; }
     .btn.small { padding: 6px 10px; font-size: 12px; }
 
-    .stats {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
-      margin-bottom: 18px;
-    }
-    .stat {
-      background: var(--card); border: 1px solid var(--card-border);
-      border-radius: 12px; padding: 12px;
-      backdrop-filter: blur(16px);
-    }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+    .stat { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; backdrop-filter: blur(16px); }
     .stat span { font-size: 11.5px; color: var(--muted); display: block; }
     .stat strong { font-size: 18px; display: block; margin-top: 4px; }
 
-    .tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      padding: 6px; background: rgba(2,6,16,.55);
-      border: 1px solid rgba(148,163,184,.1); border-radius: 12px;
-      margin-bottom: 16px;
-    }
-    .tab {
-      padding: 9px 4px; text-align: center; border-radius: 8px;
-      font-size: 12px; font-weight: 600; color: var(--muted);
-      cursor: pointer; user-select: none; transition: .2s;
-    }
-    .tab.active {
-      color: #04120d;
-      background: linear-gradient(135deg,#34f5c5,#22d3a7 60%,#3b82f6 120%);
-    }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 6px; background: rgba(2,6,16,.55); border: 1px solid rgba(148,163,184,.1); border-radius: 12px; margin-bottom: 16px; }
+    .tab { padding: 9px 4px; text-align: center; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; user-select: none; transition: .2s; }
+    .tab.active { color: #04120d; background: linear-gradient(135deg,#34f5c5,#22d3a7 60%,#3b82f6 120%); }
 
     .panel { display: none; }
     .panel.active { display: block; }
 
-    .item {
-      background: var(--card); border: 1px solid var(--card-border);
-      border-radius: 12px; padding: 14px; margin-bottom: 10px;
-      backdrop-filter: blur(16px);
-    }
+    .item { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px; margin-bottom: 10px; backdrop-filter: blur(16px); }
     .item .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .item .name { font-weight: 700; font-size: 14.5px; }
     .item .meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
     .item .amount { font-weight: 800; font-size: 16px; color: var(--accent); }
     .item .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .pill {
-      display: inline-block; padding: 3px 8px; border-radius: 999px;
-      font-size: 11px; font-weight: 700;
-    }
+    .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .pill.pending { background: rgba(251,191,36,.15); color: var(--warn); }
     .pill.active { background: rgba(34,211,167,.15); color: var(--accent); }
     .pill.rejected { background: rgba(251,113,133,.15); color: var(--danger); }
+    .pill.paid { background: rgba(34,211,167,.15); color: var(--accent); }
 
-    .proof-img {
-      max-width: 100%; border-radius: 8px; margin-top: 8px;
-      border: 1px solid rgba(148,163,184,.2);
-    }
+    .proof-img { max-width: 100%; border-radius: 8px; margin-top: 8px; border: 1px solid rgba(148,163,184,.2); }
     .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: 13.5px; }
 
     .field { margin-bottom: 12px; }
     .field label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 5px; }
-    input, select {
-      width: 100%; padding: 11px 12px; border-radius: 10px;
-      border: 1px solid rgba(148,163,184,.18); background: rgba(4,9,20,.7);
-      color: var(--text); font-size: 14px;
-    }
+    input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(148,163,184,.18); background: rgba(4,9,20,.7); color: var(--text); font-size: 14px; }
     .note { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+
+    #errBox { color: #fb7185; font-size: 12.5px; padding: 10px; white-space: pre-wrap; }
   </style>
 </head>
 <body>
@@ -119,6 +83,8 @@
       </div>
       <button class="btn ghost" onclick="doLogout()">Logout</button>
     </div>
+
+    <div id="errBox"></div>
 
     <div id="notAdmin" class="item" style="display:none">
       <p class="empty">You are not an admin. Please login with the admin account.</p>
@@ -147,34 +113,42 @@
     const SUPABASE_ANON_KEY = "sb_publishable_r579OoDM_3o29UumPSoihw_JEo3niob";
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const ADMIN_EMAIL = "egberikeprince55@gmail.com";
     let currentUser = null;
 
+    function showErr(msg) {
+      const el = document.getElementById('errBox');
+      el.textContent += (el.textContent ? "\n" : "") + msg;
+    }
+
     async function boot() {
-      const { data } = await supabaseClient.auth.getUser();
-      if (!data || !data.user) {
-        alert("Please login first from the main page.");
-        location.href = "/";
-        return;
+      try {
+        const { data } = await supabaseClient.auth.getUser();
+        if (!data || !data.user) {
+          location.href = "/";
+          return;
+        }
+        currentUser = data.user;
+        document.getElementById('adminEmail').textContent = currentUser.email;
+
+        const { data: profile, error } = await supabaseClient
+          .from('users').select('role, full_name').eq('id', currentUser.id).single();
+
+        if (error) { showErr('Profile fetch error: ' + error.message); return; }
+        if (!profile || profile.role !== 'admin') {
+          document.getElementById('notAdmin').style.display = 'block';
+          return;
+        }
+
+        document.getElementById('adminApp').style.display = 'block';
+
+        await loadStats();
+        await loadPayments();
+        await loadWithdrawals();
+        await loadMembers();
+        await loadSettings();
+      } catch (err) {
+        showErr('BOOT ERROR: ' + (err && err.message ? err.message : String(err)));
       }
-      currentUser = data.user;
-      document.getElementById("adminEmail").textContent = currentUser.email;
-
-      // Check admin role from users table
-      const { data: profile, error } = await supabaseClient
-        .from("users").select("role, full_name").eq("id", currentUser.id).single();
-
-      if (error || !profile || profile.role !== "admin") {
-        document.getElementById("notAdmin").style.display = "block";
-        return;
-      }
-
-      document.getElementById("adminApp").style.display = "block";
-      await loadStats();
-      await loadPayments();
-      await loadWithdrawals();
-      await loadMembers();
-      await loadSettings();
     }
 
     async function doLogout() {
@@ -187,16 +161,15 @@
       document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
     }
 
-    // ---------- STATS ----------
     async function loadStats() {
-      const { data, error } = await supabaseClient.rpc("admin_dashboard_stats");
+      const { data, error } = await supabaseClient.rpc('admin_dashboard_stats');
       if (error || !data) {
-        document.getElementById("statsGrid").innerHTML =
-          `<div class="stat"><span>Error</span><strong style="font-size:13px;color:#fb7185">${error?.message || 'no data'}</strong></div>`;
+        document.getElementById('statsGrid').innerHTML =
+          `<div class="stat"><span>Stats error</span><strong style="font-size:12px;color:#fb7185">${error ? error.message : 'no data'}</strong></div>`;
         return;
       }
       const s = data;
-      document.getElementById("statsGrid").innerHTML = `
+      document.getElementById('statsGrid').innerHTML = `
         <div class="stat"><span>Total Users</span><strong>${s.total_users || 0}</strong></div>
         <div class="stat"><span>Active Users</span><strong>${s.active_users || 0}</strong></div>
         <div class="stat"><span>Pending Payments</span><strong>${s.pending_payments || 0}</strong></div>
@@ -208,111 +181,97 @@
       `;
     }
 
-    // ---------- PAYMENTS ----------
     async function loadPayments() {
-      const el = document.getElementById("panel-payments");
-      el.innerHTML = `<div class="empty">Loading payments...</div>`;
+      const el = document.getElementById('panel-payments');
+      el.innerHTML = '<div class="empty">Loading payments...</div>';
 
       const { data, error } = await supabaseClient
-        .from("payments")
-        .select("*, users!payments_user_id_fkey(full_name, email, referral_code)")
-        .order("created_at", { ascending: false })
+        .from('payments')
+        .select('*, users(full_name, email, referral_code)')
+        .order('created_at', { ascending: false })
         .limit(50);
 
       if (error) { el.innerHTML = `<div class="empty">Error: ${error.message}</div>`; return; }
-      if (!data || data.length === 0) { el.innerHTML = `<div class="empty">No payments yet.</div>`; return; }
+      if (!data || data.length === 0) { el.innerHTML = '<div class="empty">No payments yet.</div>'; return; }
 
-      el.innerHTML = data.map(p => {
-        const u = p.users || {};
-        const proofLink = p.proof_url
-          ? await getSignedUrl(p.proof_url) // we'll handle below
-          : null;
-        return renderPayment(p, u, proofLink);
-      }).join("");
-      // regenerate with async signed URLs
-      const htmlParts = [];
+      const parts = [];
       for (const p of data) {
         const u = p.users || {};
         let proofUrl = null;
         if (p.proof_url) {
           const { data: signed } = await supabaseClient.storage
-            .from("payment-proofs").createSignedUrl(p.proof_url, 3600);
+            .from('payment-proofs').createSignedUrl(p.proof_url, 3600);
           if (signed) proofUrl = signed.signedUrl;
         }
-        htmlParts.push(renderPayment(p, u, proofUrl));
+        parts.push(renderPayment(p, u, proofUrl));
       }
-      el.innerHTML = htmlParts.join("");
+      el.innerHTML = parts.join('');
     }
 
-    async function getSignedUrl() { return null; }
-
     function renderPayment(p, u, proofUrl) {
-      const canAct = p.status === "pending";
+      const canAct = p.status === 'pending';
       return `
         <div class="item">
           <div class="row">
             <div>
-              <div class="name">${u.full_name || "—"} <span class="pill ${p.status}">${p.status}</span></div>
-              <div class="meta">${u.email || ""} · ${u.referral_code || ""} · ${new Date(p.created_at).toLocaleString()}</div>
+              <div class="name">${u.full_name || '—'} <span class="pill ${p.status}">${p.status}</span></div>
+              <div class="meta">${u.email || ''} · ${u.referral_code || ''}</div>
+              <div class="meta">${new Date(p.created_at).toLocaleString()}</div>
             </div>
             <div class="amount">₦${Number(p.amount).toLocaleString()}</div>
           </div>
           <div class="meta">Tier: ${p.tier} · Method: ${p.payment_method}</div>
-          ${proofUrl ? `<img class="proof-img" src="${proofUrl}" alt="proof">` : `<div class="meta">(no proof uploaded)</div>`}
+          ${proofUrl ? `<img class="proof-img" src="${proofUrl}" alt="proof">` : '<div class="meta">(no proof)</div>'}
           ${canAct ? `
             <div class="actions">
               <button class="btn small" onclick="approvePayment('${p.id}')">Approve</button>
               <button class="btn small red" onclick="rejectPayment('${p.id}')">Reject</button>
-            </div>` : ""}
+            </div>` : ''}
         </div>
       `;
     }
 
     async function approvePayment(id) {
-      const { data, error } = await supabaseClient.rpc("approve_payment", {
-        p_payment_id: id,
-        p_admin_id: currentUser.id
+      const { data, error } = await supabaseClient.rpc('approve_payment', {
+        p_payment_id: id, p_admin_id: currentUser.id
       });
-      if (error) { alert("Error: " + error.message); return; }
-      alert("Payment approved! " + JSON.stringify(data));
+      if (error) { showErr('Approve error: ' + error.message); return; }
+      alert('Payment approved! ' + JSON.stringify(data));
       await loadStats(); await loadPayments(); await loadMembers();
     }
 
     async function rejectPayment(id) {
-      const note = prompt("Reason for rejection (optional):") || "";
-      const { error } = await supabaseClient.rpc("reject_payment", {
-        p_payment_id: id,
-        p_admin_id: currentUser.id,
-        p_admin_note: note
+      const note = prompt('Reason for rejection (optional):') || '';
+      const { error } = await supabaseClient.rpc('reject_payment', {
+        p_payment_id: id, p_admin_id: currentUser.id, p_admin_note: note
       });
-      if (error) { alert("Error: " + error.message); return; }
-      alert("Payment rejected.");
+      if (error) { showErr('Reject error: ' + error.message); return; }
+      alert('Payment rejected.');
       await loadStats(); await loadPayments();
     }
 
-    // ---------- WITHDRAWALS ----------
     async function loadWithdrawals() {
-      const el = document.getElementById("panel-withdrawals");
-      el.innerHTML = `<div class="empty">Loading withdrawals...</div>`;
+      const el = document.getElementById('panel-withdrawals');
+      el.innerHTML = '<div class="empty">Loading withdrawals...</div>';
 
       const { data, error } = await supabaseClient
-        .from("withdrawals")
-        .select("*, users!withdrawals_user_id_fkey(full_name, email, referral_code)")
-        .order("created_at", { ascending: false })
+        .from('withdrawals')
+        .select('*, users(full_name, email, referral_code)')
+        .order('created_at', { ascending: false })
         .limit(50);
 
       if (error) { el.innerHTML = `<div class="empty">Error: ${error.message}</div>`; return; }
-      if (!data || data.length === 0) { el.innerHTML = `<div class="empty">No withdrawals yet.</div>`; return; }
+      if (!data || data.length === 0) { el.innerHTML = '<div class="empty">No withdrawals yet.</div>'; return; }
 
       el.innerHTML = data.map(w => {
         const u = w.users || {};
-        const canAct = w.status === "pending";
+        const canAct = w.status === 'pending';
         return `
           <div class="item">
             <div class="row">
               <div>
-                <div class="name">${u.full_name || "—"} <span class="pill ${w.status === 'paid' ? 'active' : w.status}">${w.status}</span></div>
-                <div class="meta">${u.email || ""} · ${new Date(w.created_at).toLocaleString()}</div>
+                <div class="name">${u.full_name || '—'} <span class="pill ${w.status}">${w.status}</span></div>
+                <div class="meta">${u.email || ''} · ${new Date(w.created_at).toLocaleString()}</div>
               </div>
               <div class="amount">₦${Number(w.requested_amount).toLocaleString()}</div>
             </div>
@@ -322,100 +281,92 @@
               <div class="actions">
                 <button class="btn small" onclick="approveWithdrawal('${w.id}')">Mark Paid</button>
                 <button class="btn small red" onclick="rejectWithdrawal('${w.id}')">Reject</button>
-              </div>` : ""}
+              </div>` : ''}
           </div>
         `;
-      }).join("");
+      }).join('');
     }
 
     async function approveWithdrawal(id) {
-      const proof = prompt("Payment proof / transfer reference (optional):") || "";
-      const { data, error } = await supabaseClient.rpc("process_withdrawal", {
-        p_withdrawal_id: id,
-        p_admin_id: currentUser.id,
-        p_payment_proof: proof,
-        p_admin_note: null
+      const proof = prompt('Payment proof / transfer reference (optional):') || '';
+      const { data, error } = await supabaseClient.rpc('process_withdrawal', {
+        p_withdrawal_id: id, p_admin_id: currentUser.id, p_payment_proof: proof, p_admin_note: null
       });
-      if (error) { alert("Error: " + error.message); return; }
-      alert("Withdrawal marked paid. " + JSON.stringify(data));
+      if (error) { showErr('Withdrawal error: ' + error.message); return; }
+      alert('Withdrawal marked paid. ' + JSON.stringify(data));
       await loadStats(); await loadWithdrawals();
     }
 
     async function rejectWithdrawal(id) {
-      const note = prompt("Reason for rejection (optional):") || "";
-      const { error } = await supabaseClient.rpc("reject_withdrawal", {
-        p_withdrawal_id: id,
-        p_admin_id: currentUser.id,
-        p_admin_note: note
+      const note = prompt('Reason for rejection (optional):') || '';
+      const { error } = await supabaseClient.rpc('reject_withdrawal', {
+        p_withdrawal_id: id, p_admin_id: currentUser.id, p_admin_note: note
       });
-      if (error) { alert("Error: " + error.message); return; }
-      alert("Withdrawal rejected.");
+      if (error) { showErr('Reject error: ' + error.message); return; }
+      alert('Withdrawal rejected.');
       await loadStats(); await loadWithdrawals();
     }
 
-    // ---------- MEMBERS ----------
     async function loadMembers() {
-      const el = document.getElementById("panel-members");
-      el.innerHTML = `<div class="empty">Loading members...</div>`;
+      const el = document.getElementById('panel-members');
+      el.innerHTML = '<div class="empty">Loading members...</div>';
 
       const { data, error } = await supabaseClient
-        .from("users")
-        .select("id, full_name, email, referral_code, tier, level, status, wallet_balance, points, created_at")
-        .order("created_at", { ascending: false })
-        .limit(100);
+        .from('users')
+        .select('id, full_name, email, referral_code, tier, level, status, wallet_balance, points, created_at')
+        .order('created_at', { ascending: false }).limit(100);
 
       if (error) { el.innerHTML = `<div class="empty">Error: ${error.message}</div>`; return; }
-      if (!data || data.length === 0) { el.innerHTML = `<div class="empty">No members yet.</div>`; return; }
+      if (!data || data.length === 0) { el.innerHTML = '<div class="empty">No members yet.</div>'; return; }
 
       el.innerHTML = data.map(u => `
         <div class="item">
           <div class="row">
             <div>
-              <div class="name">${u.full_name || "—"} <span class="pill ${u.status === 'active' ? 'active' : u.status}">${u.status}</span></div>
+              <div class="name">${u.full_name || '—'} <span class="pill ${u.status}">${u.status}</span></div>
               <div class="meta">${u.email} · ${u.referral_code} · L${u.level} · ${u.tier}</div>
             </div>
             <div class="amount">₦${Number(u.wallet_balance || 0).toLocaleString()}</div>
           </div>
         </div>
-      `).join("");
+      `).join('');
     }
 
-    // ---------- SETTINGS ----------
     async function loadSettings() {
-      const el = document.getElementById("panel-settings");
-      el.innerHTML = `<div class="empty">Loading settings...</div>`;
+      const el = document.getElementById('panel-settings');
+      el.innerHTML = '<div class="empty">Loading settings...</div>';
 
       const { data, error } = await supabaseClient
-        .from("settings").select("key, value, description")
-        .order("key", { ascending: true });
+        .from('settings').select('key, value, description').order('key', { ascending: true });
 
       if (error) { el.innerHTML = `<div class="empty">Error: ${error.message}</div>`; return; }
 
       el.innerHTML = `
-        <div class="note">Edit settings below. Values are stored as JSON.</div>
+        <div class="note">Edit values below (JSON). Bank details, tier amounts, fees, etc.</div>
         ${data.map(s => `
           <div class="item">
             <div class="name">${s.key}</div>
-            <div class="meta">${s.description || ""}</div>
+            <div class="meta">${s.description || ''}</div>
             <div class="field" style="margin-top:8px">
               <label>Value (JSON)</label>
               <input type="text" id="set-${s.key}" value='${JSON.stringify(s.value).replace(/'/g, "&#39;")}' />
             </div>
             <button class="btn small" onclick="saveSetting('${s.key}')">Save</button>
           </div>
-        `).join("")}
+        `).join('')}
       `;
     }
 
     async function saveSetting(key) {
-      const raw = document.getElementById("set-" + key).value;
+      const raw = document.getElementById('set-' + key).value;
       let parsed;
-      try { parsed = JSON.parse(raw); } catch (e) { alert("Invalid JSON: " + e.message); return; }
+      try { parsed = JSON.parse(raw); } catch (e) { showErr('Invalid JSON: ' + e.message); return; }
       const { error } = await supabaseClient
-        .from("settings").update({ value: parsed, updated_by: currentUser.id, updated_at: new Date().toISOString() })
-        .eq("key", key);
-      if (error) { alert("Error: " + error.message); return; }
-      alert("Saved " + key);
+        .from('settings')
+        .update({ value: parsed, updated_by: currentUser.id, updated_at: new Date().toISOString() })
+        .eq('key', key);
+      if (error) { showErr('Save error: ' + error.message); return; }
+      alert('Saved ' + key);
     }
 
     boot();
