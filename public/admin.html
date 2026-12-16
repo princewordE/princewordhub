@@ -41,11 +41,12 @@
 
     .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
     .stat { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; backdrop-filter: blur(16px); }
+    .stat.highlight { border-color: rgba(34,211,167,.4); }
     .stat span { font-size: 11.5px; color: var(--muted); display: block; }
     .stat strong { font-size: 18px; display: block; margin-top: 4px; }
 
-    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 6px; background: rgba(2,6,16,.55); border: 1px solid rgba(148,163,184,.1); border-radius: 12px; margin-bottom: 16px; }
-    .tab { padding: 9px 4px; text-align: center; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; user-select: none; transition: .2s; }
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px; background: rgba(2,6,16,.55); border: 1px solid rgba(148,163,184,.1); border-radius: 12px; margin-bottom: 16px; }
+    .tab { padding: 9px 4px; text-align: center; border-radius: 8px; font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer; user-select: none; transition: .2s; }
     .tab.active { color: #04120d; background: linear-gradient(135deg,#34f5c5,#22d3a7 60%,#3b82f6 120%); }
 
     .panel { display: none; }
@@ -56,6 +57,7 @@
     .item .name { font-weight: 700; font-size: 14.5px; }
     .item .meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
     .item .amount { font-weight: 800; font-size: 16px; color: var(--accent); }
+    .item .amount.neg { color: var(--danger); }
     .item .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .pill.pending { background: rgba(251,191,36,.15); color: var(--warn); }
@@ -97,12 +99,14 @@
         <div class="tab active" data-tab="payments" onclick="switchTab('payments')">Payments</div>
         <div class="tab" data-tab="withdrawals" onclick="switchTab('withdrawals')">Withdrawals</div>
         <div class="tab" data-tab="members" onclick="switchTab('members')">Members</div>
+        <div class="tab" data-tab="ledger" onclick="switchTab('ledger')">Ledger</div>
         <div class="tab" data-tab="settings" onclick="switchTab('settings')">Settings</div>
       </div>
 
       <div class="panel active" id="panel-payments"></div>
       <div class="panel" id="panel-withdrawals"></div>
       <div class="panel" id="panel-members"></div>
+      <div class="panel" id="panel-ledger"></div>
       <div class="panel" id="panel-settings"></div>
     </div>
   </div>
@@ -145,6 +149,7 @@
         await loadPayments();
         await loadWithdrawals();
         await loadMembers();
+        await loadLedger();
         await loadSettings();
       } catch (err) {
         showErr('BOOT ERROR: ' + (err && err.message ? err.message : String(err)));
@@ -170,12 +175,14 @@
       }
       const s = data;
       document.getElementById('statsGrid').innerHTML = `
+        <div class="stat highlight"><span>Platform Wallet</span><strong>₦${Number(s.platform_balance || 0).toLocaleString()}</strong></div>
+        <div class="stat highlight"><span>Galaxy Pools (undistributed)</span><strong>₦${Number(s.total_galaxy_pool_balance || 0).toLocaleString()}</strong></div>
         <div class="stat"><span>Total Users</span><strong>${s.total_users || 0}</strong></div>
         <div class="stat"><span>Active Users</span><strong>${s.active_users || 0}</strong></div>
         <div class="stat"><span>Pending Payments</span><strong>${s.pending_payments || 0}</strong></div>
         <div class="stat"><span>Pending Withdrawals</span><strong>${s.pending_withdrawals || 0}</strong></div>
         <div class="stat"><span>Registration Revenue</span><strong>₦${Number(s.total_registration_revenue || 0).toLocaleString()}</strong></div>
-        <div class="stat"><span>Platform Fees</span><strong>₦${Number(s.total_platform_fees || 0).toLocaleString()}</strong></div>
+        <div class="stat"><span>Platform Fees (15%)</span><strong>₦${Number(s.total_platform_fees || 0).toLocaleString()}</strong></div>
         <div class="stat"><span>Wallet Balances</span><strong>₦${Number(s.total_wallet_balances || 0).toLocaleString()}</strong></div>
         <div class="stat"><span>Sales Volume</span><strong>₦${Number(s.total_sales_volume || 0).toLocaleString()}</strong></div>
       `;
@@ -246,7 +253,7 @@
       });
       if (error) { showErr('Approve error: ' + error.message); return; }
       alert('Payment approved! ' + JSON.stringify(data));
-      await loadStats(); await loadPayments(); await loadMembers();
+      await loadStats(); await loadPayments(); await loadMembers(); await loadLedger();
     }
 
     async function rejectPayment(id) {
@@ -303,7 +310,7 @@
       });
       if (error) { showErr('Withdrawal error: ' + error.message); return; }
       alert('Withdrawal marked paid. ' + JSON.stringify(data));
-      await loadStats(); await loadWithdrawals();
+      await loadStats(); await loadWithdrawals(); await loadLedger();
     }
 
     async function rejectWithdrawal(id) {
@@ -337,6 +344,52 @@
             </div>
             <div class="amount">₦${Number(u.wallet_balance || 0).toLocaleString()}</div>
           </div>
+          <div class="actions">
+            <button class="btn small" onclick="viewMemberLedger('${u.id}', '${(u.full_name||'').replace(/'/g,'')}')">View Ledger</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function viewMemberLedger(userId, name) {
+      const { data, error } = await supabaseClient
+        .from('wallet_ledger')
+        .select('*').eq('user_id', userId)
+        .order('created_at', { ascending: false }).limit(50);
+
+      if (error) { alert('Error: ' + error.message); return; }
+      if (!data || data.length === 0) { alert('No wallet ledger entries for ' + name); return; }
+
+      const text = data.map(e =>
+        `${new Date(e.created_at).toLocaleString()}\n${e.entry_type}: ${e.amount >= 0 ? '+' : ''}₦${Number(e.amount).toLocaleString()} (bal ₦${Number(e.balance_after).toLocaleString()})\n${e.description || ''}`
+      ).join('\n\n');
+      alert('Wallet Ledger — ' + name + '\n\n' + text);
+    }
+
+    async function loadLedger() {
+      const el = document.getElementById('panel-ledger');
+      el.innerHTML = '<div class="empty">Loading platform ledger...</div>';
+
+      const { data, error } = await supabaseClient
+        .from('platform_ledger')
+        .select('*').order('created_at', { ascending: false }).limit(100);
+
+      if (error) { el.innerHTML = `<div class="empty">Error: ${error.message}</div>`; return; }
+      if (!data || data.length === 0) { el.innerHTML = '<div class="empty">No platform entries yet.</div>'; return; }
+
+      el.innerHTML = data.map(e => `
+        <div class="item">
+          <div class="row">
+            <div>
+              <div class="name">${e.entry_type}</div>
+              <div class="meta">${new Date(e.created_at).toLocaleString()}</div>
+              <div class="meta">${e.description || ''}</div>
+            </div>
+            <div class="amount ${e.amount < 0 ? 'neg' : ''}">
+              ${e.amount >= 0 ? '+' : ''}₦${Number(e.amount).toLocaleString()}
+            </div>
+          </div>
+          <div class="meta">Balance after: ₦${Number(e.balance_after).toLocaleString()}</div>
         </div>
       `).join('');
     }
