@@ -280,7 +280,16 @@
       const email = document.getElementById('signupEmail').value.trim();
       const phone = document.getElementById('signupPhone').value.trim();
       const password = document.getElementById('signupPassword').value;
-      const refCode = document.getElementById('signupRef').value.trim().toUpperCase();
+      let refCode = document.getElementById('signupRef').value.trim().toUpperCase();
+      // Normalize numeric referral codes to the standard PWA-###### format.
+      if (refCode && !refCode.startsWith('PWA-')) {
+        if (/^\d+$/.test(refCode)) {
+          refCode = 'PWA-' + refCode.padStart(6, '0');
+        }
+      } else if (refCode.startsWith('PWA-')) {
+        const num = refCode.replace('PWA-', '').replace(/\D/g, '');
+        if (num) refCode = 'PWA-' + num.padStart(6, '0');
+      }
 
       const { error } = await supabaseClient.auth.signUp({
         email, password,
@@ -538,8 +547,15 @@
       const params = new URLSearchParams(location.search);
       const ref = params.get('ref');
       if (ref) {
+        let norm = ref.trim().toUpperCase();
+        if (!norm.startsWith('PWA-')) {
+          if (/^\d+$/.test(norm)) norm = 'PWA-' + norm.padStart(6, '0');
+        } else {
+          const num = norm.replace('PWA-', '').replace(/\D/g, '');
+          if (num) norm = 'PWA-' + num.padStart(6, '0');
+        }
         const el = document.getElementById('signupRef');
-        if (el) el.value = ref.toUpperCase();
+        if (el) el.value = norm;
         showTab('signup');
       }
     })();
