@@ -116,6 +116,17 @@
     .status-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
     .status-pending { background: rgba(251,191,36,.15); color: var(--warn); }
     .status-active { background: rgba(34,211,167,.15); color: var(--accent); }
+    .tier-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+    .tier-starter { background: rgba(180, 120, 60, .2); color: #d9a066; }
+    .tier-silver { background: rgba(192, 192, 192, .18); color: #cbd5e1; }
+    .tier-gold { background: rgba(255, 200, 50, .18); color: #facc15; }
 
     .section-title { font-size: 15px; font-weight: 700; margin: 16px 0 8px; }
     .bank-box {
@@ -274,6 +285,18 @@
     const SUPABASE_ANON_KEY = "sb_publishable_r579OoDM_3o29UumPSoihw_JEo3niob";
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const TIER_LABELS = {
+      starter: 'Starter (Bronze)',
+      silver: 'Silver',
+      gold: 'Gold'
+    };
+
+    const TIER_CEILINGS = {
+      starter: 160000,
+      silver: 240000,
+      gold: 400000
+    };
+
     let currentUser = null;
     let currentProfile = null;
     let currentSection = 'home';
@@ -292,6 +315,19 @@
       if (!el) return;
       el.textContent = text;
       el.className = 'msg ' + (type || '');
+    }
+
+    function tierLabel(t) {
+      return TIER_LABELS[t] || t || 'Starter (Bronze)';
+    }
+
+    function tierClass(t) {
+      const tier = Object.prototype.hasOwnProperty.call(TIER_LABELS, t) ? t : 'starter';
+      return 'tier-badge tier-' + tier;
+    }
+
+    function tierCeiling(t) {
+      return TIER_CEILINGS[t] || TIER_CEILINGS.starter;
     }
 
     function normalizeRef(raw) {
@@ -419,6 +455,9 @@
         </div>
         <p class="small-note">Hi ${profile.full_name || 'there'} — pay the registration fee and upload proof to activate.</p>
         <div class="section-title">Pay ₦${Number(amount).toLocaleString()}</div>
+        <div style="margin-bottom:8px">
+          <span class="${tierClass(profile.tier)}">${tierLabel(profile.tier)}</span>
+        </div>
         <div class="bank-box">
           <span>Bank</span><strong>${bank.bank_name || '—'}</strong>
           <div class="copy-row" style="margin-top:8px">
@@ -535,8 +574,16 @@
         </div>
         <div class="ref-link" id="refLink">${referralLink}</div>
         <button class="copy-btn" style="width:100%;margin-top:8px;padding:10px" onclick="copyRef()">Copy Referral Link</button>
-        <div class="section-title">Tier</div>
-        <div class="stat"><span>Current Tier</span><strong style="text-transform:capitalize">${profile.tier}</strong></div>
+        <div class="section-title">Your Plan</div>
+        <div class="bank-box" style="border-style:solid;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <span class="${tierClass(profile.tier)}">${tierLabel(profile.tier)}</span>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:6px">
+              Cycle ceiling: ₦${Number(tierCeiling(profile.tier)).toLocaleString()}
+            </div>
+          </div>
+          <button class="copy-btn" style="padding:8px 12px" onclick="showSection('products')">Upgrade later</button>
+        </div>
       `;
     }
 
@@ -549,7 +596,7 @@
       document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading team...</p>';
       const { data, error } = await supabaseClient
         .from('users')
-        .select('id, full_name, email, referral_code, level, status, created_at')
+        .select('id, full_name, email, referral_code, tier, level, status, created_at')
         .eq('referred_by', currentUser.id)
         .order('created_at', { ascending: false });
 
@@ -567,7 +614,10 @@
             <div style="display:flex;justify-content:space-between;align-items:center">
               <div>
                 <strong style="font-size:14px">${u.full_name || '—'}</strong>
-                <div style="font-size:12px;color:var(--muted);margin-top:2px">${u.email} · ${u.referral_code}</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px">${u.email} · ${u.referral_code} · L${u.level}</div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                  <span class="${tierClass(u.tier)}">${tierLabel(u.tier)}</span>
+                </div>
               </div>
               <span class="status-pill ${u.status === 'active' ? 'status-active' : 'status-pending'}">${u.status}</span>
             </div>
@@ -1004,6 +1054,9 @@
             <div>
               <strong>${member.full_name || '—'} <span class="pill ${member.status}">${member.status}</span></strong>
               <div style="font-size:12px;color:var(--muted)">${member.email || ''} · ${member.referral_code || ''} · L${member.level}</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:2px">
+                <span class="${tierClass(member.tier)}">${tierLabel(member.tier)}</span>
+              </div>
             </div>
             <strong style="color:var(--accent)">₦${Number(member.wallet_balance || 0).toLocaleString()}</strong>
           </div>
