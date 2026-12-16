@@ -14,6 +14,7 @@
       --accent: #22d3a7;
       --accent-2: #3b82f6;
       --danger: #fb7185;
+      --warn: #fbbf24;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -28,10 +29,11 @@
         radial-gradient(800px 500px at 90% 110%, rgba(59, 130, 246, 0.16), transparent 60%),
         linear-gradient(180deg, #05070f 0%, #080d1a 100%);
       min-height: 100vh;
-      padding: 22px 16px;
+      padding: 20px 14px 90px;
     }
     .shell { max-width: 430px; margin: 0 auto; animation: rise .5s ease; }
     @keyframes rise { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: translateY(0);} }
+
     .brand { text-align: center; margin-bottom: 20px; }
     .brand-badge {
       width: 54px; height: 54px; margin: 0 auto 10px; border-radius: 16px;
@@ -52,6 +54,7 @@
       border-radius: 18px; padding: 20px 18px 24px;
       backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       box-shadow: 0 24px 60px rgba(0,0,0,.55);
+      margin-bottom: 12px;
     }
     .tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px;
@@ -91,14 +94,13 @@
       background: transparent; color: var(--muted); border: 1px solid rgba(148,163,184,.22);
       box-shadow: none; margin-top: 10px;
     }
+    button.small { padding: 8px 12px; font-size: 13px; width: auto; margin: 0; }
     .msg { text-align: center; margin-top: 12px; font-size: 13.5px; line-height: 1.45; min-height: 16px; }
     .msg.error { color: var(--danger); }
     .msg.success { color: var(--accent); }
     .hidden { display: none !important; }
 
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
-    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .topbar .who { font-size: 12.5px; color: var(--muted); }
     .bell {
       position: relative; width: 38px; height: 38px; border-radius: 12px;
@@ -111,11 +113,8 @@
       font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;
     }
 
-    .status-pill {
-      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11.5px;
-      font-weight: 700; letter-spacing: .2px;
-    }
-    .status-pending { background: rgba(251,191,36,.15); color: #fbbf24; }
+    .status-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .status-pending { background: rgba(251,191,36,.15); color: var(--warn); }
     .status-active { background: rgba(34,211,167,.15); color: var(--accent); }
 
     .section-title { font-size: 15px; font-weight: 700; margin: 16px 0 8px; }
@@ -131,33 +130,14 @@
       width: auto; padding: 6px 10px; font-size: 12px; margin: 0; border-radius: 8px;
       background: rgba(34,211,167,.15); color: var(--accent); box-shadow: none;
     }
-    .btn-admin {
-      width: 100%;
-      margin-bottom: 14px;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(34, 211, 167, 0.35);
-      background: rgba(34, 211, 167, 0.1);
-      color: var(--accent);
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
     .upload-box {
       border: 1px dashed rgba(148,163,184,.3); border-radius: 12px; padding: 14px;
       text-align: center; color: var(--muted); font-size: 13.5px; cursor: pointer;
       background: rgba(4,9,20,.5);
     }
     .upload-box input { display: none; }
-
-    .dash-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;
-    }
-    .stat {
-      background: rgba(4,9,20,.65); border: 1px solid rgba(148,163,184,.14);
-      border-radius: 12px; padding: 12px;
-    }
+    .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .stat { background: rgba(4,9,20,.65); border: 1px solid rgba(148,163,184,.14); border-radius: 12px; padding: 12px; }
     .stat span { font-size: 11.5px; color: var(--muted); display: block; }
     .stat strong { font-size: 18px; display: block; margin-top: 4px; }
     .ref-link {
@@ -166,81 +146,83 @@
       word-break: break-all; margin-top: 8px;
     }
     .small-note { font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+
+    .bottom-nav {
+      position: fixed; bottom: 12px; left: 12px; right: 12px; max-width: 430px; margin: 0 auto;
+      background: rgba(10, 14, 26, 0.92); border: 1px solid rgba(148,163,184,.16);
+      border-radius: 16px; padding: 8px; display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 4px; backdrop-filter: blur(18px); z-index: 50;
+    }
+    .nav-item {
+      padding: 8px 4px; text-align: center; border-radius: 10px; font-size: 10.5px;
+      font-weight: 600; color: var(--muted); cursor: pointer; user-select: none;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .nav-item .ico { font-size: 16px; }
+    .nav-item.active { color: var(--accent); background: rgba(34,211,167,.12); }
+
+    .admin-banner {
+      width: 100%; margin-bottom: 12px; padding: 12px; border-radius: 10px;
+      border: 1px solid rgba(34,211,167,.35); background: rgba(34,211,167,.1);
+      color: var(--accent); font-size: 14px; font-weight: 700; cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div class="shell">
 
-    <!-- AUTH SCREEN -->
+    <!-- AUTH -->
     <div id="authScreen">
       <div class="brand">
         <div class="brand-badge">P</div>
         <h1>Prince Word Hub</h1>
         <p>Learn. Grow. Earn.</p>
       </div>
-
       <div class="card">
         <div class="tabs">
           <div class="tab active" id="tabLogin" onclick="showTab('login')">Login</div>
           <div class="tab" id="tabSignup" onclick="showTab('signup')">Sign Up</div>
         </div>
-
         <form id="loginForm" onsubmit="doLogin(event)">
-          <div class="field">
-            <label>Email Address</label>
-            <input type="email" id="loginEmail" placeholder="you@example.com" required />
-          </div>
-          <div class="field">
-            <label>Password</label>
-            <input type="password" id="loginPassword" placeholder="••••••••" required />
-          </div>
+          <div class="field"><label>Email Address</label><input type="email" id="loginEmail" placeholder="you@example.com" required /></div>
+          <div class="field"><label>Password</label><input type="password" id="loginPassword" placeholder="••••••••" required /></div>
           <button type="submit" id="loginBtn">Sign In</button>
           <div class="msg" id="loginMsg"></div>
         </form>
-
         <form id="signupForm" class="hidden" onsubmit="doSignup(event)">
-          <div class="field">
-            <label>Full Name</label>
-            <input type="text" id="signupName" placeholder="Your full name" required />
-          </div>
-          <div class="field">
-            <label>Email Address</label>
-            <input type="email" id="signupEmail" placeholder="you@example.com" required />
-          </div>
-          <div class="field">
-            <label>Phone Number</label>
-            <input type="tel" id="signupPhone" placeholder="080..." required />
-          </div>
-          <div class="field">
-            <label>Password</label>
-            <input type="password" id="signupPassword" placeholder="Minimum 6 characters" required minlength="6" />
-          </div>
-          <div class="field">
-            <label>Referral Code <span style="color:#5b6784">(optional)</span></label>
-            <input type="text" id="signupRef" placeholder="e.g. PWA-000001" />
-          </div>
+          <div class="field"><label>Full Name</label><input type="text" id="signupName" placeholder="Your full name" required /></div>
+          <div class="field"><label>Email Address</label><input type="email" id="signupEmail" placeholder="you@example.com" required /></div>
+          <div class="field"><label>Phone Number</label><input type="tel" id="signupPhone" placeholder="080..." required /></div>
+          <div class="field"><label>Password</label><input type="password" id="signupPassword" placeholder="Minimum 6 characters" required minlength="6" /></div>
+          <div class="field"><label>Referral Code <span style="color:#5b6784">(optional)</span></label><input type="text" id="signupRef" placeholder="PWA-000001" /></div>
           <button type="submit" id="signupBtn">Create Account</button>
           <div class="msg" id="signupMsg"></div>
         </form>
       </div>
     </div>
 
-    <!-- APP SCREEN -->
+    <!-- APP -->
     <div id="appScreen" class="hidden">
       <div class="topbar">
         <div>
-          <div style="font-weight:700;font-size:15px" id="appTitle">Prince Word Hub</div>
+          <div style="font-weight:700;font-size:15px">Prince Word Hub</div>
           <div class="who" id="whoEmail"></div>
         </div>
         <div style="display:flex;gap:8px;align-items:center">
-          <div class="bell" onclick="openNotifications()">
-            🔔<span class="dot hidden" id="notifDot">0</span>
-          </div>
+          <div class="bell" onclick="showSection('notifications')">🔔<span class="dot hidden" id="notifDot">0</span></div>
           <button class="ghost" style="width:auto;padding:8px 12px;margin:0;font-size:12.5px" onclick="doLogout()">Logout</button>
         </div>
       </div>
 
-      <div class="card" id="contentCard"></div>
+      <div id="contentCard" class="card"></div>
+
+      <div class="bottom-nav" id="bottomNav">
+        <div class="nav-item active" data-sec="home" onclick="showSection('home')"><span class="ico">🏠</span>Home</div>
+        <div class="nav-item" data-sec="team" onclick="showSection('team')"><span class="ico">👥</span>Team</div>
+        <div class="nav-item" data-sec="products" onclick="showSection('products')"><span class="ico">🛍️</span>Products</div>
+        <div class="nav-item" data-sec="withdraw" onclick="showSection('withdraw')"><span class="ico">💰</span>Withdraw</div>
+        <div class="nav-item" data-sec="history" onclick="showSection('history')"><span class="ico">📜</span>History</div>
+      </div>
     </div>
 
   </div>
@@ -252,8 +234,9 @@
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentUser = null;
+    let currentProfile = null;
+    let currentSection = 'home';
 
-    // ---------- TAB SWITCH ----------
     function showTab(which) {
       const isLogin = which === 'login';
       document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
@@ -269,7 +252,18 @@
       el.className = 'msg ' + (type || '');
     }
 
-    // ---------- SIGNUP ----------
+    function normalizeRef(raw) {
+      let v = (raw || '').trim().toUpperCase();
+      if (!v) return '';
+      if (!v.startsWith('PWA-')) {
+        if (/^\d+$/.test(v)) v = 'PWA-' + v.padStart(6, '0');
+      } else {
+        const num = v.replace('PWA-', '').replace(/\D/g, '');
+        if (num) v = 'PWA-' + num.padStart(6, '0');
+      }
+      return v;
+    }
+
     async function doSignup(e) {
       e.preventDefault();
       const btn = document.getElementById('signupBtn');
@@ -280,16 +274,7 @@
       const email = document.getElementById('signupEmail').value.trim();
       const phone = document.getElementById('signupPhone').value.trim();
       const password = document.getElementById('signupPassword').value;
-      let refCode = document.getElementById('signupRef').value.trim().toUpperCase();
-      // Normalize numeric referral codes to the standard PWA-###### format.
-      if (refCode && !refCode.startsWith('PWA-')) {
-        if (/^\d+$/.test(refCode)) {
-          refCode = 'PWA-' + refCode.padStart(6, '0');
-        }
-      } else if (refCode.startsWith('PWA-')) {
-        const num = refCode.replace('PWA-', '').replace(/\D/g, '');
-        if (num) refCode = 'PWA-' + num.padStart(6, '0');
-      }
+      const refCode = normalizeRef(document.getElementById('signupRef').value);
 
       const { error } = await supabaseClient.auth.signUp({
         email, password,
@@ -301,45 +286,37 @@
       setMsg('signupMsg', 'Account created! Check your email to confirm, then sign in.', 'success');
     }
 
-    // ---------- LOGIN ----------
     async function doLogin(e) {
       e.preventDefault();
       const btn = document.getElementById('loginBtn');
       btn.disabled = true;
       setMsg('loginMsg', 'Signing in...', '');
-
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value;
-
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       btn.disabled = false;
       if (error) { setMsg('loginMsg', error.message, 'error'); return; }
-
       loadApp(data.user);
     }
 
-    // ---------- LOGOUT ----------
     async function doLogout() {
       await supabaseClient.auth.signOut();
-      currentUser = null;
+      currentUser = null; currentProfile = null;
       document.getElementById('appScreen').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
     }
 
-    // ---------- BOOT ----------
     async function boot() {
       const { data } = await supabaseClient.auth.getUser();
       if (data && data.user) loadApp(data.user);
     }
 
-    // ---------- LOAD APP ----------
     async function loadApp(user) {
       currentUser = user;
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appScreen').classList.remove('hidden');
       document.getElementById('whoEmail').textContent = user.email;
 
-      // fetch profile row
       const { data: profile, error } = await supabaseClient
         .from('users').select('*').eq('id', user.id).single();
 
@@ -348,38 +325,40 @@
           `<p class="msg error">Profile not found. (${error ? error.message : 'no row'})</p>`;
         return;
       }
+      currentProfile = profile;
 
       if (profile.status === 'pending') {
+        document.getElementById('bottomNav').classList.add('hidden');
         await renderPaymentPage(profile);
       } else if (profile.status === 'active') {
-        await renderDashboard(profile);
+        document.getElementById('bottomNav').classList.remove('hidden');
+        showSection('home');
       } else {
         document.getElementById('contentCard').innerHTML =
           `<p class="msg error">Account status: ${profile.status}</p>`;
       }
-
       loadNotificationCount();
     }
 
-    // ---------- PAYMENT PAGE (pending) ----------
-    async function renderPaymentPage(profile) {
-      // load settings
-      const { data: settingsRows } = await supabaseClient
-        .from('settings').select('key,value')
-        .in('key', ['bank_details','tier_amounts']);
+    async function refreshProfile() {
+      const { data } = await supabaseClient.from('users').select('*').eq('id', currentUser.id).single();
+      if (data) currentProfile = data;
+      return currentProfile;
+    }
 
+    // ============ PAYMENT PAGE ============
+    async function renderPaymentPage(profile) {
+      const { data: settingsRows } = await supabaseClient
+        .from('settings').select('key,value').in('key', ['bank_details','tier_amounts']);
       const map = {};
       (settingsRows || []).forEach(r => map[r.key] = r.value);
-
       const bank = map.bank_details || {};
       const tierAmounts = map.tier_amounts || {};
       const amount = tierAmounts[profile.tier] || tierAmounts.starter || 20000;
 
-      // check latest payment
       const { data: payments } = await supabaseClient
         .from('payments').select('*').eq('user_id', profile.id)
         .order('created_at', { ascending: false }).limit(1);
-
       const latest = payments && payments[0];
 
       let html = `
@@ -387,11 +366,10 @@
           <div style="font-weight:700;font-size:16px">Complete Registration</div>
           <span class="status-pill status-pending">Pending</span>
         </div>
-        <p class="small-note">Hi ${profile.full_name || 'there'} — your account is created. Pay the registration fee below and upload proof to activate your account.</p>
-
+        <p class="small-note">Hi ${profile.full_name || 'there'} — pay the registration fee and upload proof to activate.</p>
         <div class="section-title">Pay ₦${Number(amount).toLocaleString()}</div>
         <div class="bank-box">
-          <span>Bank</span><strong>${bank.bank_name || '— not set —'}</strong>
+          <span>Bank</span><strong>${bank.bank_name || '—'}</strong>
           <div class="copy-row" style="margin-top:8px">
             <div><span>Account Number</span><strong id="acctNo">${bank.account_number || '—'}</strong></div>
             <button class="copy-btn" onclick="copyAcct()">Copy</button>
@@ -399,7 +377,6 @@
           <span style="margin-top:8px">Account Name</span><strong>${bank.account_name || '—'}</strong>
         </div>
       `;
-
       if (latest && latest.status === 'pending') {
         html += `<p class="msg success" style="margin-top:14px">Your payment proof was submitted. Waiting for admin approval.</p>`;
       } else {
@@ -413,14 +390,12 @@
           <button onclick="submitPayment('${profile.id}', ${amount})">Submit Payment Proof</button>
         `;
       }
-
       document.getElementById('contentCard').innerHTML = html;
     }
 
     function copyAcct() {
       const el = document.getElementById('acctNo');
-      if (!el) return;
-      navigator.clipboard?.writeText(el.textContent.trim());
+      if (el) navigator.clipboard?.writeText(el.textContent.trim());
     }
 
     let selectedProofFile = null;
@@ -434,126 +409,281 @@
     }
 
     async function submitPayment(userId, amount) {
-      if (!selectedProofFile) {
-        setMsg('payMsg', 'Please select your payment proof first.', 'error');
-        return;
-      }
+      if (!selectedProofFile) { setMsg('payMsg', 'Select your payment proof first.', 'error'); return; }
       setMsg('payMsg', 'Uploading proof...', '');
 
-      // Upload to private storage bucket: payment-proofs
       const filePath = `${userId}/${Date.now()}-${selectedProofFile.name}`;
       const { error: upErr } = await supabaseClient.storage
-        .from('payment-proofs')
-        .upload(filePath, selectedProofFile, { upsert: false });
-
-      if (upErr) {
-        setMsg('payMsg', 'Upload failed: ' + upErr.message + ' (make sure the "payment-proofs" bucket exists)', 'error');
-        return;
-      }
+        .from('payment-proofs').upload(filePath, selectedProofFile, { upsert: false });
+      if (upErr) { setMsg('payMsg', 'Upload failed: ' + upErr.message, 'error'); return; }
 
       const { error: payErr } = await supabaseClient.from('payments').insert({
-        user_id: userId,
-        tier: 'starter',
-        amount: amount,
-        payment_method: 'bank_transfer',
-        proof_url: filePath,
-        status: 'pending'
+        user_id: userId, tier: currentProfile.tier || 'starter',
+        amount, payment_method: 'bank_transfer', proof_url: filePath, status: 'pending'
       });
-
-      if (payErr) {
-        setMsg('payMsg', 'Could not save payment: ' + payErr.message, 'error');
-        return;
-      }
+      if (payErr) { setMsg('payMsg', 'Could not save: ' + payErr.message, 'error'); return; }
 
       setMsg('payMsg', 'Payment proof submitted! Waiting for admin approval.', 'success');
       setTimeout(() => loadApp(currentUser), 1200);
     }
 
-    // ---------- DASHBOARD (active) ----------
-    async function renderDashboard(profile) {
-      const referralLink = `${location.origin}/?ref=${profile.referral_code}`;
+    // ============ SECTIONS ============
+    function showSection(sec) {
+      currentSection = sec;
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.sec === sec));
+      if (sec === 'home') renderHome();
+      else if (sec === 'team') renderTeam();
+      else if (sec === 'products') renderProducts();
+      else if (sec === 'withdraw') renderWithdraw();
+      else if (sec === 'history') renderHistory();
+      else if (sec === 'notifications') renderNotifications();
+    }
 
+    async function renderHome() {
+      const profile = await refreshProfile();
+      const referralLink = `${location.origin}/?ref=${profile.referral_code}`;
       const { count: teamCount } = await supabaseClient
         .from('users').select('id', { count: 'exact', head: true })
         .eq('referred_by', profile.id);
 
-      const adminBanner = profile.role === 'admin'
-        ? `<button class="btn-admin" onclick="location.href='/admin.html'">⚙️ Open Admin Panel</button>`
-        : '';
+      const adminBtn = profile.role === 'admin'
+        ? `<button class="admin-banner" onclick="location.href='/admin.html'">⚙️ Open Admin Panel</button>` : '';
 
       document.getElementById('contentCard').innerHTML = `
-        ${adminBanner}
+        ${adminBtn}
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <div style="font-weight:700;font-size:16px">Welcome, ${profile.full_name || 'Member'}</div>
           <span class="status-pill status-active">Active</span>
         </div>
-
         <div class="dash-grid">
-          <div class="stat"><span>Wallet Balance</span><strong>₦${Number(profile.wallet_balance||0).toLocaleString()}</strong></div>
+          <div class="stat"><span>Wallet</span><strong>₦${Number(profile.wallet_balance||0).toLocaleString()}</strong></div>
           <div class="stat"><span>Level</span><strong>L${profile.level||1}</strong></div>
           <div class="stat"><span>Points</span><strong>${profile.points||0}</strong></div>
           <div class="stat"><span>Direct Team</span><strong>${teamCount||0}</strong></div>
         </div>
-
         <div class="section-title">Your ID & Referral Link</div>
         <div class="bank-box" style="border-style:solid">
           <span>Your ID / Referral Code</span><strong>${profile.referral_code}</strong>
         </div>
         <div class="ref-link" id="refLink">${referralLink}</div>
         <button class="copy-btn" style="width:100%;margin-top:8px;padding:10px" onclick="copyRef()">Copy Referral Link</button>
-
         <div class="section-title">Tier</div>
         <div class="stat"><span>Current Tier</span><strong style="text-transform:capitalize">${profile.tier}</strong></div>
-
-        <p class="small-note">Dashboard modules (Team, Products, Withdrawals, Notifications) will appear here next.</p>
       `;
     }
 
     function copyRef() {
       const el = document.getElementById('refLink');
-      navigator.clipboard?.writeText(el.textContent.trim());
+      if (el) navigator.clipboard?.writeText(el.textContent.trim());
     }
 
-    // ---------- NOTIFICATIONS ----------
+    async function renderTeam() {
+      document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading team...</p>';
+      const { data, error } = await supabaseClient
+        .from('users')
+        .select('id, full_name, email, referral_code, level, status, created_at')
+        .eq('referred_by', currentUser.id)
+        .order('created_at', { ascending: false });
+
+      if (error) { document.getElementById('contentCard').innerHTML = `<p class="msg error">${error.message}</p>`; return; }
+      if (!data || data.length === 0) {
+        document.getElementById('contentCard').innerHTML = `<div class="section-title">My Team</div>
+          <p class="small-note">No direct referrals yet. Share your referral link to build your team.</p>`;
+        return;
+      }
+
+      document.getElementById('contentCard').innerHTML = `
+        <div class="section-title">My Direct Team (${data.length})</div>
+        ${data.map(u => `
+          <div class="stat" style="margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <strong style="font-size:14px">${u.full_name || '—'}</strong>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px">${u.email} · ${u.referral_code}</div>
+              </div>
+              <span class="status-pill ${u.status === 'active' ? 'status-active' : 'status-pending'}">${u.status}</span>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    async function renderProducts() {
+      document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading products...</p>';
+      const { data, error } = await supabaseClient
+        .from('products').select('*').eq('is_active', true).order('created_at', { ascending: false });
+
+      if (error) { document.getElementById('contentCard').innerHTML = `<p class="msg error">${error.message}</p>`; return; }
+      if (!data || data.length === 0) {
+        document.getElementById('contentCard').innerHTML = `<div class="section-title">Products</div>
+          <p class="small-note">No products available yet. Admin will add them soon.</p>`;
+        return;
+      }
+
+      document.getElementById('contentCard').innerHTML = `
+        <div class="section-title">Available Products</div>
+        ${data.map(p => `
+          <div class="stat" style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <strong style="font-size:14px">${p.title}</strong>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px">${p.description || ''}</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:4px">Seller earns ${p.seller_percent}%</div>
+              </div>
+              <strong style="color:var(--accent)">₦${Number(p.price).toLocaleString()}</strong>
+            </div>
+            <button class="small" style="margin-top:10px;width:100%" onclick="openSalePrompt('${p.id}', '${p.title.replace(/'/g,'')}', ${p.price})">
+              Sell This Product
+            </button>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    async function openSalePrompt(productId, title, price) {
+      const buyerName = prompt(`Selling: ${title} (₦${price})\n\nBuyer's name:`) || '';
+      if (!buyerName) return;
+      const buyerContact = prompt('Buyer contact (phone/email, optional):') || '';
+      const { data, error } = await supabaseClient.rpc('record_sale', {
+        p_product_id: productId,
+        p_sale_amount: price,
+        p_buyer_name: buyerName,
+        p_buyer_contact: buyerContact
+      });
+      if (error) { alert('Error: ' + error.message); return; }
+      alert('Sale recorded! ' + JSON.stringify(data));
+      renderProducts();
+      loadNotificationCount();
+    }
+
+    async function renderWithdraw() {
+      const profile = await refreshProfile();
+      const { data: settingsRows } = await supabaseClient
+        .from('settings').select('key,value').in('key', ['withdrawal_fee','min_withdrawal']);
+      const map = {};
+      (settingsRows || []).forEach(r => map[r.key] = r.value);
+      const fee = Number(map.withdrawal_fee || 50);
+      const min = Number(map.min_withdrawal || 1000);
+
+      const { data: history } = await supabaseClient
+        .from('withdrawals').select('*').eq('user_id', profile.id)
+        .order('created_at', { ascending: false }).limit(20);
+
+      document.getElementById('contentCard').innerHTML = `
+        <div class="section-title">Request Withdrawal</div>
+        <div class="dash-grid">
+          <div class="stat"><span>Wallet Balance</span><strong>₦${Number(profile.wallet_balance||0).toLocaleString()}</strong></div>
+          <div class="stat"><span>Fee</span><strong>₦${fee}</strong></div>
+        </div>
+        <p class="small-note">Minimum withdrawal: ₦${min}. A flat ₦${fee} fee is deducted.</p>
+        <div class="field"><label>Amount (₦)</label><input type="number" id="wAmount" placeholder="${min}" min="${min}" /></div>
+        <div class="field"><label>Bank Name</label><input type="text" id="wBank" placeholder="e.g. First Bank" /></div>
+        <div class="field"><label>Account Number</label><input type="text" id="wAcct" placeholder="0123456789" /></div>
+        <div class="field"><label>Account Name</label><input type="text" id="wName" placeholder="Your name" /></div>
+        <button onclick="submitWithdrawal()">Request Withdrawal</button>
+        <div class="msg" id="wMsg"></div>
+        <div class="section-title">Withdrawal History</div>
+        ${(!history || history.length === 0) ? '<p class="small-note">No withdrawals yet.</p>' : history.map(w => `
+          <div class="stat" style="margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <strong>₦${Number(w.requested_amount).toLocaleString()}</strong>
+                <div style="font-size:12px;color:var(--muted)">${new Date(w.created_at).toLocaleString()}</div>
+              </div>
+              <span class="status-pill ${w.status === 'paid' ? 'status-active' : w.status === 'pending' ? 'status-pending' : 'status-pending'}">${w.status}</span>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    async function submitWithdrawal() {
+      const amount = Number(document.getElementById('wAmount').value);
+      const bank = document.getElementById('wBank').value.trim();
+      const acct = document.getElementById('wAcct').value.trim();
+      const name = document.getElementById('wName').value.trim();
+      if (!amount || !bank || !acct || !name) { setMsg('wMsg', 'Fill all fields.', 'error'); return; }
+      setMsg('wMsg', 'Submitting...', '');
+      const { data, error } = await supabaseClient.rpc('request_withdrawal', {
+        p_amount: amount, p_bank_name: bank, p_account_number: acct, p_account_name: name
+      });
+      if (error) { setMsg('wMsg', error.message, 'error'); return; }
+      if (data.status !== 'pending') { setMsg('wMsg', data.status + ': ' + JSON.stringify(data), 'error'); return; }
+      setMsg('wMsg', 'Withdrawal requested. Admin will process it.', 'success');
+      setTimeout(renderWithdraw, 1200);
+    }
+
+    async function renderHistory() {
+      const { data, error } = await supabaseClient
+        .from('wallet_ledger').select('*').eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false }).limit(50);
+      if (error) { document.getElementById('contentCard').innerHTML = `<p class="msg error">${error.message}</p>`; return; }
+      if (!data || data.length === 0) {
+        document.getElementById('contentCard').innerHTML = `<div class="section-title">Wallet History</div>
+          <p class="small-note">No transactions yet.</p>`;
+        return;
+      }
+      document.getElementById('contentCard').innerHTML = `
+        <div class="section-title">Wallet History</div>
+        ${data.map(e => `
+          <div class="stat" style="margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between">
+              <div>
+                <strong style="font-size:13px">${e.entry_type}</strong>
+                <div style="font-size:11.5px;color:var(--muted)">${new Date(e.created_at).toLocaleString()}</div>
+                <div style="font-size:11.5px;color:var(--muted)">${e.description || ''}</div>
+              </div>
+              <strong style="color:${e.amount >= 0 ? 'var(--accent)' : 'var(--danger)'}">
+                ${e.amount >= 0 ? '+' : ''}₦${Number(e.amount).toLocaleString()}
+              </strong>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    async function renderNotifications() {
+      const { data, error } = await supabaseClient
+        .from('notifications').select('*').eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false }).limit(50);
+      if (error) { document.getElementById('contentCard').innerHTML = `<p class="msg error">${error.message}</p>`; return; }
+      if (!data || data.length === 0) {
+        document.getElementById('contentCard').innerHTML = `<div class="section-title">Notifications</div>
+          <p class="small-note">No notifications yet.</p>`;
+        return;
+      }
+      document.getElementById('contentCard').innerHTML = `
+        <div class="section-title">Notifications</div>
+        ${data.map(n => `
+          <div class="stat" style="margin-bottom:8px">
+            <strong style="font-size:13px">${n.title}</strong>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px">${n.message}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">${new Date(n.created_at).toLocaleString()}</div>
+          </div>
+        `).join('')}
+      `;
+      // mark all as read
+      await supabaseClient.from('notifications')
+        .update({ is_read: true }).eq('user_id', currentUser.id).eq('is_read', false);
+      loadNotificationCount();
+    }
+
     async function loadNotificationCount() {
       if (!currentUser) return;
       const { count } = await supabaseClient
         .from('notifications').select('id', { count: 'exact', head: true })
         .eq('user_id', currentUser.id).eq('is_read', false);
       const dot = document.getElementById('notifDot');
-      if (count && count > 0) {
-        dot.textContent = count;
-        dot.classList.remove('hidden');
-      } else {
-        dot.classList.add('hidden');
-      }
+      if (count && count > 0) { dot.textContent = count; dot.classList.remove('hidden'); }
+      else dot.classList.add('hidden');
     }
 
-    async function openNotifications() {
-      const { data } = await supabaseClient
-        .from('notifications').select('*').eq('user_id', currentUser.id)
-        .order('created_at', { ascending: false }).limit(20);
-      if (!data || data.length === 0) {
-        alert('No notifications yet.');
-        return;
-      }
-      const text = data.map(n => `• ${n.title}\n${n.message}`).join('\n\n');
-      alert(text);
-    }
-
-    // ---------- REFERRAL CAPTURE ----------
-    // If user lands with ?ref=CODE, prefill signup referral field
+    // referral capture from URL
     (function() {
       const params = new URLSearchParams(location.search);
       const ref = params.get('ref');
       if (ref) {
-        let norm = ref.trim().toUpperCase();
-        if (!norm.startsWith('PWA-')) {
-          if (/^\d+$/.test(norm)) norm = 'PWA-' + norm.padStart(6, '0');
-        } else {
-          const num = norm.replace('PWA-', '').replace(/\D/g, '');
-          if (num) norm = 'PWA-' + num.padStart(6, '0');
-        }
+        const norm = normalizeRef(ref);
         const el = document.getElementById('signupRef');
         if (el) el.value = norm;
         showTab('signup');
