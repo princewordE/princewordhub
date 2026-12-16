@@ -300,6 +300,7 @@
         <button class="nav-item" type="button" data-sec="withdraw" onclick="showSection('withdraw')"><span class="ico">💰</span>Withdraw</button>
         <button class="nav-item" type="button" data-sec="history" onclick="showSection('history')"><span class="ico">📜</span>History</button>
         <button class="nav-item" type="button" data-sec="rushhour" onclick="showSection('rushhour')"><span class="ico">⚡</span>Rush Hour</button>
+        <button class="nav-item" type="button" data-sec="profile" onclick="showSection('profile')"><span class="ico">👤</span>Profile</button>
         <button class="nav-item" type="button" data-sec="notifications" onclick="showSection('notifications')"><span class="ico">🔔</span>Notifications</button>
       </nav>
     </div>
@@ -576,6 +577,7 @@
       else if (sec === 'history') renderHistory();
       else if (sec === 'notifications') renderNotifications();
       else if (sec === 'admin') renderAdmin();
+      else if (sec === 'profile') renderProfile();
     }
 
     async function renderHome() {
@@ -1059,6 +1061,90 @@
       alert('Rush Hour simulated: ' + JSON.stringify(data));
       await renderRushHour();
       loadNotificationCount();
+    }
+
+    async function renderProfile() {
+      document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading profile...</p>';
+      const profile = await refreshProfile();
+      if (!profile) {
+        document.getElementById('contentCard').innerHTML = '<p class="msg error">Could not load your profile.</p>';
+        return;
+      }
+
+      const referralUrl = `${location.origin}/?ref=${encodeURIComponent(profile.referral_code || '')}`;
+      document.getElementById('contentCard').innerHTML = `
+        <div class="section-title">My Profile</div>
+
+        <div class="bank-box" style="border-style:solid">
+          <span>Email</span><strong>${escapeHtml(profile.email || '')}</strong>
+          <div style="height:8px"></div>
+          <span>Referral Code</span><strong>${escapeHtml(profile.referral_code || '')}</strong>
+          <div style="height:8px"></div>
+          <span>Role</span><strong style="text-transform:capitalize">${escapeHtml(profile.role || 'member')}</strong>
+          <div style="height:8px"></div>
+          <span>Account Status</span><strong style="text-transform:capitalize">${escapeHtml(profile.status || '')}</strong>
+          <div style="height:8px"></div>
+          <span>Joined</span><strong>${profile.created_at ? new Date(profile.created_at).toLocaleString() : '—'}</strong>
+        </div>
+
+        <div class="section-title">Edit Profile</div>
+        <div class="field"><label for="profName">Full Name</label><input type="text" id="profName" value="${escapeHtml(profile.full_name || '')}" /></div>
+        <div class="field"><label for="profPhone">Phone</label><input type="tel" id="profPhone" value="${escapeHtml(profile.phone || '')}" /></div>
+        <button type="button" onclick="saveProfile()">Save Profile</button>
+        <div class="msg" id="profMsg"></div>
+
+        <div class="section-title">Change Password</div>
+        <div class="field"><label for="profPass">New Password (min 6)</label><input type="password" id="profPass" placeholder="••••••••" minlength="6" autocomplete="new-password" /></div>
+        <button type="button" onclick="changePassword()">Update Password</button>
+        <div class="msg" id="passMsg"></div>
+
+        <div class="section-title">Referral Link</div>
+        <div class="ref-link" id="profRefLink">${escapeHtml(referralUrl)}</div>
+        <button type="button" class="copy-btn" style="width:100%;margin-top:8px;padding:10px" onclick="copyProfRef()">Copy Referral Link</button>
+
+        ${profile.role === 'admin' ? '<button type="button" class="small" style="margin-top:12px" onclick="showSection(\'admin\')">⚙️ Go to Admin Dashboard</button>' : ''}
+      `;
+    }
+
+    function copyProfRef() {
+      const element = document.getElementById('profRefLink');
+      if (element) navigator.clipboard?.writeText(element.textContent.trim());
+    }
+
+    async function saveProfile() {
+      const full_name = document.getElementById('profName').value.trim();
+      const phone = document.getElementById('profPhone').value.trim();
+      setMsg('profMsg', 'Saving...', '');
+
+      const { error } = await supabaseClient
+        .from('users')
+        .update({ full_name, phone })
+        .eq('id', currentUser.id);
+
+      if (error) {
+        setMsg('profMsg', error.message, 'error');
+        return;
+      }
+      setMsg('profMsg', 'Profile updated.', 'success');
+      await refreshProfile();
+      loadNotificationCount();
+    }
+
+    async function changePassword() {
+      const password = document.getElementById('profPass').value;
+      if (!password || password.length < 6) {
+        setMsg('passMsg', 'Password must be at least 6 characters.', 'error');
+        return;
+      }
+      setMsg('passMsg', 'Updating...', '');
+
+      const { error } = await supabaseClient.auth.updateUser({ password });
+      if (error) {
+        setMsg('passMsg', error.message, 'error');
+        return;
+      }
+      setMsg('passMsg', 'Password updated successfully.', 'success');
+      document.getElementById('profPass').value = '';
     }
 
     async function renderNotifications() {
