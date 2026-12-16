@@ -169,11 +169,29 @@
     .nav-item .ico { font-size: 17px; }
     .nav-item.active { color: var(--accent); background: rgba(34,211,167,.12); }
 
-    .admin-banner {
-      width: 100%; margin-bottom: 12px; padding: 12px; border-radius: 10px;
-      border: 1px solid rgba(34,211,167,.35); background: rgba(34,211,167,.1);
-      color: var(--accent); font-size: 14px; font-weight: 700; cursor: pointer;
+    .admin-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .admin-stat { background: rgba(4,9,20,.65); border: 1px solid rgba(148,163,184,.14); border-radius: 12px; padding: 12px; }
+    .admin-stat span { font-size: 11.5px; color: var(--muted); display: block; }
+    .admin-stat strong { font-size: 17px; display: block; margin-top: 4px; }
+    .admin-subtabs {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      padding: 6px; background: rgba(2,6,16,.55);
+      border: 1px solid rgba(148,163,184,.1); border-radius: 12px; margin-bottom: 14px;
     }
+    .admin-subtab {
+      padding: 8px 4px; text-align: center; border-radius: 8px; font-size: 11.5px;
+      font-weight: 600; color: var(--muted); cursor: pointer; user-select: none;
+    }
+    .admin-subtab.active {
+      color: #04120d; background: linear-gradient(135deg,#34f5c5,#22d3a7 60%,#3b82f6 120%);
+    }
+    .proof-img { max-width: 100%; border-radius: 8px; margin-top: 8px; border: 1px solid rgba(148,163,184,.2); }
+    .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill.pending { background: rgba(251,191,36,.15); color: var(--warn); }
+    .pill.active { background: rgba(34,211,167,.15); color: var(--accent); }
+    .pill.rejected { background: rgba(251,113,133,.15); color: var(--danger); }
+    .pill.paid { background: rgba(34,211,167,.15); color: var(--accent); }
+    button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff; box-shadow:none; }
   </style>
 </head>
 <body>
@@ -232,6 +250,7 @@
         <button class="nav-item" type="button" data-sec="withdraw" onclick="showSection('withdraw')"><span class="ico">💰</span>Withdraw</button>
         <button class="nav-item" type="button" data-sec="history" onclick="showSection('history')"><span class="ico">📜</span>History</button>
         <button class="nav-item" type="button" data-sec="notifications" onclick="showSection('notifications')"><span class="ico">🔔</span>Notifications</button>
+        <button class="nav-item hidden" type="button" id="adminNavItem" data-sec="admin" onclick="showSection('admin')"><span class="ico">⚙️</span>Admin</button>
       </nav>
     </div>
 
@@ -246,6 +265,7 @@
     let currentUser = null;
     let currentProfile = null;
     let currentSection = 'home';
+    let adminSubTab = 'payments';
 
     function showTab(which) {
       const isLogin = which === 'login';
@@ -314,6 +334,9 @@
       currentUser = null; currentProfile = null;
       document.getElementById('appScreen').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('menuToggle').classList.remove('hidden');
+      document.getElementById('menuToggle').setAttribute('aria-expanded', 'false');
     }
 
     async function boot() {
@@ -336,6 +359,8 @@
         return;
       }
       currentProfile = profile;
+      const adminNav = document.getElementById('adminNavItem');
+      if (adminNav) adminNav.classList.toggle('hidden', profile.role !== 'admin');
 
       if (profile.status === 'pending') {
         document.getElementById('bottomNav').classList.add('hidden');
@@ -343,7 +368,7 @@
         await renderPaymentPage(profile);
       } else if (profile.status === 'active') {
         document.getElementById('menuToggle').classList.remove('hidden');
-        document.getElementById('bottomNav').classList.remove('hidden');
+        document.getElementById('bottomNav').classList.add('hidden');
         showSection('home');
       } else {
         document.getElementById('contentCard').innerHTML =
@@ -459,6 +484,7 @@
       else if (sec === 'withdraw') renderWithdraw();
       else if (sec === 'history') renderHistory();
       else if (sec === 'notifications') renderNotifications();
+      else if (sec === 'admin') renderAdmin();
     }
 
     async function renderHome() {
@@ -468,11 +494,7 @@
         .from('users').select('id', { count: 'exact', head: true })
         .eq('referred_by', profile.id);
 
-      const adminBtn = profile.role === 'admin'
-        ? `<button class="admin-banner" onclick="location.href='/admin.html'">⚙️ Open Admin Panel</button>` : '';
-
       document.getElementById('contentCard').innerHTML = `
-        ${adminBtn}
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <div style="font-weight:700;font-size:16px">Welcome, ${profile.full_name || 'Member'}</div>
           <span class="status-pill status-active">Active</span>
@@ -698,6 +720,264 @@
       const dot = document.getElementById('notifDot');
       if (count && count > 0) { dot.textContent = count; dot.classList.remove('hidden'); }
       else dot.classList.add('hidden');
+    }
+
+    // ============ ADMIN SECTION ============
+    async function renderAdmin() {
+      if (!currentProfile || currentProfile.role !== 'admin') {
+        document.getElementById('contentCard').innerHTML = '<p class="msg error">Admin access only.</p>';
+        return;
+      }
+
+      document.getElementById('contentCard').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div style="font-weight:700;font-size:16px">Admin Panel</div>
+          <span class="status-pill status-active">Admin</span>
+        </div>
+        <div class="admin-stats" id="adminStats"></div>
+        <div class="admin-subtabs">
+          <div class="admin-subtab" data-admin-tab="payments" onclick="adminSub('payments')">Payments</div>
+          <div class="admin-subtab" data-admin-tab="withdrawals" onclick="adminSub('withdrawals')">Withdrawals</div>
+          <div class="admin-subtab" data-admin-tab="members" onclick="adminSub('members')">Members</div>
+          <div class="admin-subtab" data-admin-tab="ledger" onclick="adminSub('ledger')">Ledger</div>
+          <div class="admin-subtab" data-admin-tab="settings" onclick="adminSub('settings')">Settings</div>
+        </div>
+        <div id="adminPanel"></div>
+      `;
+
+      await loadAdminStats();
+      adminSub(adminSubTab);
+    }
+
+    function adminSub(tab) {
+      adminSubTab = tab;
+      document.querySelectorAll('.admin-subtab').forEach(item =>
+        item.classList.toggle('active', item.dataset.adminTab === tab)
+      );
+      const panel = document.getElementById('adminPanel');
+      if (!panel) return;
+      if (tab === 'payments') loadAdminPayments(panel);
+      else if (tab === 'withdrawals') loadAdminWithdrawals(panel);
+      else if (tab === 'members') loadAdminMembers(panel);
+      else if (tab === 'ledger') loadAdminLedger(panel);
+      else if (tab === 'settings') loadAdminSettings(panel);
+    }
+
+    async function loadAdminStats() {
+      const el = document.getElementById('adminStats');
+      if (!el) return;
+      const { data, error } = await supabaseClient.rpc('admin_dashboard_stats');
+      if (error || !data) {
+        el.innerHTML = `<div class="admin-stat"><span>Stats error</span><strong style="font-size:12px;color:var(--danger)">${error ? error.message : 'no data'}</strong></div>`;
+        return;
+      }
+      el.innerHTML = `
+        <div class="admin-stat"><span>Platform Wallet</span><strong>₦${Number(data.platform_balance || 0).toLocaleString()}</strong></div>
+        <div class="admin-stat"><span>Galaxy Pools</span><strong>₦${Number(data.total_galaxy_pool_balance || 0).toLocaleString()}</strong></div>
+        <div class="admin-stat"><span>Total Users</span><strong>${data.total_users || 0}</strong></div>
+        <div class="admin-stat"><span>Active Users</span><strong>${data.active_users || 0}</strong></div>
+        <div class="admin-stat"><span>Pending Payments</span><strong>${data.pending_payments || 0}</strong></div>
+        <div class="admin-stat"><span>Pending Withdrawals</span><strong>${data.pending_withdrawals || 0}</strong></div>
+        <div class="admin-stat"><span>Registration Revenue</span><strong>₦${Number(data.total_registration_revenue || 0).toLocaleString()}</strong></div>
+        <div class="admin-stat"><span>Platform Fees</span><strong>₦${Number(data.total_platform_fees || 0).toLocaleString()}</strong></div>
+      `;
+    }
+
+    async function loadAdminPayments(el) {
+      el.innerHTML = '<p class="small-note">Loading payments...</p>';
+      const { data, error } = await supabaseClient
+        .from('payments')
+        .select('*, users!payments_user_id_fkey(full_name, email, referral_code)')
+        .order('created_at', { ascending: false }).limit(50);
+      if (error) { el.innerHTML = `<p class="msg error">${error.message}</p>`; return; }
+      if (!data || data.length === 0) { el.innerHTML = '<p class="small-note">No payments yet.</p>'; return; }
+
+      const rows = [];
+      for (const payment of data) {
+        const member = payment.users || {};
+        let proofUrl = null;
+        if (payment.proof_url) {
+          const { data: signed } = await supabaseClient.storage
+            .from('payment-proofs').createSignedUrl(payment.proof_url, 3600);
+          if (signed) proofUrl = signed.signedUrl;
+        }
+        const canAct = payment.status === 'pending';
+        rows.push(`
+          <div class="stat" style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between">
+              <div>
+                <strong>${member.full_name || '—'} <span class="pill ${payment.status}">${payment.status}</span></strong>
+                <div style="font-size:12px;color:var(--muted)">${member.email || ''} · ${member.referral_code || ''}</div>
+                <div style="font-size:12px;color:var(--muted)">${new Date(payment.created_at).toLocaleString()}</div>
+              </div>
+              <strong style="color:var(--accent)">₦${Number(payment.amount).toLocaleString()}</strong>
+            </div>
+            ${proofUrl ? `
+              <div style="margin-top:8px">
+                <img class="proof-img" src="${proofUrl}" alt="Payment proof" onclick="window.open('${proofUrl}','_blank')" style="cursor:pointer">
+                <button class="small" style="width:100%;margin-top:6px" onclick="window.open('${proofUrl}','_blank')">🔍 View Full Proof</button>
+              </div>
+            ` : '<div style="font-size:12px;color:var(--muted);margin-top:6px">(no proof)</div>'}
+            ${canAct ? `
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="small" style="flex:1" onclick="adminApprovePayment('${payment.id}')">Approve</button>
+                <button class="small danger" style="flex:1" onclick="adminRejectPayment('${payment.id}')">Reject</button>
+              </div>` : ''}
+          </div>
+        `);
+      }
+      el.innerHTML = rows.join('');
+    }
+
+    async function adminApprovePayment(id) {
+      const { data, error } = await supabaseClient.rpc('approve_payment', {
+        p_payment_id: id, p_admin_id: currentUser.id
+      });
+      if (error) { alert('Error: ' + error.message); return; }
+      alert('Approved: ' + JSON.stringify(data));
+      adminSub('payments');
+      await loadAdminStats();
+    }
+
+    async function adminRejectPayment(id) {
+      const note = prompt('Reason (optional):') || '';
+      const { error } = await supabaseClient.rpc('reject_payment', {
+        p_payment_id: id, p_admin_id: currentUser.id, p_admin_note: note
+      });
+      if (error) { alert('Error: ' + error.message); return; }
+      alert('Rejected.');
+      adminSub('payments');
+      await loadAdminStats();
+    }
+
+    async function loadAdminWithdrawals(el) {
+      el.innerHTML = '<p class="small-note">Loading withdrawals...</p>';
+      const { data, error } = await supabaseClient
+        .from('withdrawals')
+        .select('*, users!withdrawals_user_id_fkey(full_name, email, referral_code)')
+        .order('created_at', { ascending: false }).limit(50);
+      if (error) { el.innerHTML = `<p class="msg error">${error.message}</p>`; return; }
+      if (!data || data.length === 0) { el.innerHTML = '<p class="small-note">No withdrawals yet.</p>'; return; }
+
+      el.innerHTML = data.map(withdrawal => {
+        const member = withdrawal.users || {};
+        const canAct = withdrawal.status === 'pending';
+        return `
+          <div class="stat" style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between">
+              <div>
+                <strong>${member.full_name || '—'} <span class="pill ${withdrawal.status}">${withdrawal.status}</span></strong>
+                <div style="font-size:12px;color:var(--muted)">${member.email || ''}</div>
+                <div style="font-size:12px;color:var(--muted)">${withdrawal.bank_name} · ${withdrawal.account_number} · ${withdrawal.account_name}</div>
+              </div>
+              <strong style="color:var(--accent)">₦${Number(withdrawal.requested_amount).toLocaleString()}</strong>
+            </div>
+            <div style="font-size:12px;color:var(--muted)">Net: ₦${Number(withdrawal.net_payout).toLocaleString()} (fee ₦${withdrawal.withdrawal_fee})</div>
+            ${canAct ? `
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="small" style="flex:1" onclick="adminApproveWithdrawal('${withdrawal.id}')">Mark Paid</button>
+                <button class="small danger" style="flex:1" onclick="adminRejectWithdrawal('${withdrawal.id}')">Reject</button>
+              </div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function adminApproveWithdrawal(id) {
+      const proof = prompt('Proof / transfer ref (optional):') || '';
+      const { data, error } = await supabaseClient.rpc('process_withdrawal', {
+        p_withdrawal_id: id, p_admin_id: currentUser.id, p_payment_proof: proof, p_admin_note: null
+      });
+      if (error) { alert('Error: ' + error.message); return; }
+      alert('Paid: ' + JSON.stringify(data));
+      adminSub('withdrawals');
+      await loadAdminStats();
+    }
+
+    async function adminRejectWithdrawal(id) {
+      const note = prompt('Reason (optional):') || '';
+      const { error } = await supabaseClient.rpc('reject_withdrawal', {
+        p_withdrawal_id: id, p_admin_id: currentUser.id, p_admin_note: note
+      });
+      if (error) { alert('Error: ' + error.message); return; }
+      alert('Rejected.');
+      adminSub('withdrawals');
+      await loadAdminStats();
+    }
+
+    async function loadAdminMembers(el) {
+      el.innerHTML = '<p class="small-note">Loading members...</p>';
+      const { data, error } = await supabaseClient
+        .from('users')
+        .select('id, full_name, email, referral_code, tier, level, status, wallet_balance')
+        .order('created_at', { ascending: false }).limit(100);
+      if (error) { el.innerHTML = `<p class="msg error">${error.message}</p>`; return; }
+      if (!data || data.length === 0) { el.innerHTML = '<p class="small-note">No members yet.</p>'; return; }
+
+      el.innerHTML = data.map(member => `
+        <div class="stat" style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between">
+            <div>
+              <strong>${member.full_name || '—'} <span class="pill ${member.status}">${member.status}</span></strong>
+              <div style="font-size:12px;color:var(--muted)">${member.email || ''} · ${member.referral_code || ''} · L${member.level}</div>
+            </div>
+            <strong style="color:var(--accent)">₦${Number(member.wallet_balance || 0).toLocaleString()}</strong>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadAdminLedger(el) {
+      el.innerHTML = '<p class="small-note">Loading ledger...</p>';
+      const { data, error } = await supabaseClient
+        .from('platform_ledger').select('*').order('created_at', { ascending: false }).limit(100);
+      if (error) { el.innerHTML = `<p class="msg error">${error.message}</p>`; return; }
+      if (!data || data.length === 0) { el.innerHTML = '<p class="small-note">No platform ledger entries yet.</p>'; return; }
+
+      el.innerHTML = data.map(entry => `
+        <div class="stat" style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between">
+            <div>
+              <strong style="font-size:13px">${entry.entry_type}</strong>
+              <div style="font-size:11.5px;color:var(--muted)">${new Date(entry.created_at).toLocaleString()}</div>
+              <div style="font-size:11.5px;color:var(--muted)">${entry.description || ''}</div>
+            </div>
+            <strong style="color:${entry.amount >= 0 ? 'var(--accent)' : 'var(--danger)'}">
+              ${entry.amount >= 0 ? '+' : ''}₦${Number(entry.amount).toLocaleString()}
+            </strong>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:4px">Balance after: ₦${Number(entry.balance_after).toLocaleString()}</div>
+        </div>
+      `).join('');
+    }
+
+    async function loadAdminSettings(el) {
+      el.innerHTML = '<p class="small-note">Loading settings...</p>';
+      const { data, error } = await supabaseClient
+        .from('settings').select('key, value, description').order('key');
+      if (error) { el.innerHTML = `<p class="msg error">${error.message}</p>`; return; }
+      if (!data || data.length === 0) { el.innerHTML = '<p class="small-note">No settings found.</p>'; return; }
+
+      el.innerHTML = data.map(setting => `
+        <div class="stat" style="margin-bottom:10px">
+          <strong style="font-size:13px">${setting.key}</strong>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">${setting.description || ''}</div>
+          <input type="text" id="set-${setting.key}" value='${JSON.stringify(setting.value).replace(/'/g, "&#39;")}' />
+          <button class="small" style="margin-top:6px" onclick="adminSaveSetting('${setting.key}')">Save</button>
+        </div>
+      `).join('');
+    }
+
+    async function adminSaveSetting(key) {
+      const raw = document.getElementById('set-' + key).value;
+      let parsed;
+      try { parsed = JSON.parse(raw); } catch (error) { alert('Invalid JSON: ' + error.message); return; }
+      const { error } = await supabaseClient
+        .from('settings')
+        .update({ value: parsed, updated_by: currentUser.id, updated_at: new Date().toISOString() })
+        .eq('key', key);
+      if (error) { alert('Error: ' + error.message); return; }
+      alert('Saved ' + key);
     }
 
     // referral capture from URL
