@@ -187,7 +187,7 @@
 
       const { data, error } = await supabaseClient
         .from('payments')
-        .select('*, users(full_name, email, referral_code)')
+        .select('*, users!payments_user_id_fkey(full_name, email, referral_code)')
         .order('created_at', { ascending: false })
         .limit(50);
 
@@ -256,7 +256,7 @@
 
       const { data, error } = await supabaseClient
         .from('withdrawals')
-        .select('*, users(full_name, email, referral_code)')
+        .select('*, users!withdrawals_user_id_fkey(full_name, email, referral_code)')
         .order('created_at', { ascending: false })
         .limit(50);
 
