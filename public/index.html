@@ -628,92 +628,137 @@
 
     async function renderProducts() {
       document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading products...</p>';
-      const { data, error } = await supabaseClient
-        .from('products').select('*').eq('is_active', true).order('created_at', { ascending: false });
+      const isAdmin = currentProfile && currentProfile.role === 'admin';
+      let productsQuery = supabaseClient
+        .from('products').select('*').order('created_at', { ascending: false });
+      if (!isAdmin) productsQuery = productsQuery.eq('is_active', true);
 
-      const adminForm = currentProfile && currentProfile.role === 'admin' ? `
-        <div class="section-title">Add Product</div>
-        <form id="productForm" onsubmit="addProduct(event)">
-          <div class="field"><label for="productTitle">Title</label><input id="productTitle" type="text" required /></div>
-          <div class="field"><label for="productDescription">Description</label><input id="productDescription" type="text" /></div>
-          <div class="field"><label for="productPrice">Price</label><input id="productPrice" type="number" min="0" step="0.01" required /></div>
-          <div class="field"><label for="productSellerPercent">Seller Percent</label><input id="productSellerPercent" type="number" min="0" max="100" step="0.01" required /></div>
-          <div class="field"><label for="productPlatformPercent">Platform Percent</label><input id="productPlatformPercent" type="number" min="0" max="100" step="0.01" required /></div>
+      const { data, error } = await productsQuery;
+      if (error) {
+        document.getElementById('contentCard').innerHTML = `<p class="msg error">${error.message}</p>`;
+        return;
+      }
+      const products = data || [];
+      let html = '';
+
+      if (isAdmin) {
+        html += `
+          <div class="section-title">Add New Product</div>
+          <div class="field"><label>Title</label><input type="text" id="pTitle" placeholder="e.g. AI Sales Ebook" /></div>
+          <div class="field"><label>Description</label><input type="text" id="pDesc" placeholder="Short description" /></div>
+          <div class="field"><label>Price (₦)</label><input type="number" id="pPrice" placeholder="20000" min="0" step="0.01" /></div>
+          <div class="field"><label>Seller %</label><input type="number" id="pSeller" placeholder="10" min="0" max="100" /></div>
+          <div class="field"><label>Platform %</label><input type="number" id="pPlatform" placeholder="90" min="0" max="100" /></div>
           <div class="field">
-            <label for="productAccessRule">Access Rule</label>
-            <select id="productAccessRule" required>
+            <label>Access Rule</label>
+            <select id="pAccess">
               <option value="all">All members</option>
-              <option value="level_2">Level 2</option>
-              <option value="level_3">Level 3</option>
-              <option value="silver">Silver</option>
-              <option value="gold">Gold</option>
+              <option value="level_2">Level 2+</option>
+              <option value="level_3">Level 3+</option>
+              <option value="silver">Silver tier+</option>
+              <option value="gold">Gold tier only</option>
             </select>
           </div>
-          <label style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin:0 0 12px">
-            <input id="productIsActive" type="checkbox" checked style="width:auto" /> Active
-          </label>
-          <button type="submit" id="addProductBtn">Add Product</button>
-          <div class="msg" id="productMsg"></div>
-        </form>
-      ` : '';
+          <button type="button" onclick="adminAddProduct()">Add Product</button>
+          <div class="msg" id="pMsg"></div>
+          <div class="section-title">Existing Products (${products.length})</div>
+        `;
+      } else {
+        html += `<div class="section-title">Available Products (${products.length})</div>`;
+      }
 
-      const productList = error
-        ? `<p class="msg error">${error.message}</p>`
-        : !data || data.length === 0
-          ? '<p class="small-note">No products available yet. Admin will add them soon.</p>'
-          : `
-            <div class="section-title">Available Products</div>
-            ${data.map(p => `
+      if (products.length === 0) {
+        html += '<p class="small-note">No products available yet. Admin will add them soon.</p>';
+      } else {
+        html += products.map(product => `
           <div class="stat" style="margin-bottom:10px">
             <div style="display:flex;justify-content:space-between;align-items:flex-start">
               <div>
-                <strong style="font-size:14px">${p.title}</strong>
-                <div style="font-size:12px;color:var(--muted);margin-top:2px">${p.description || ''}</div>
-                <div style="font-size:12px;color:var(--muted);margin-top:4px">Seller earns ${p.seller_percent}%</div>
+                <strong style="font-size:14px">${product.title}</strong>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px">${product.description || ''}</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:4px">
+                  Seller earns ${product.seller_percent}% · ${product.access_rule === 'all' ? 'All members' : product.access_rule}
+                </div>
+                ${!product.is_active ? '<div class="msg error">Inactive</div>' : ''}
               </div>
-              <strong style="color:var(--accent)">₦${Number(p.price).toLocaleString()}</strong>
+              <strong style="color:var(--accent)">₦${Number(product.price).toLocaleString()}</strong>
             </div>
-            <button class="small" style="margin-top:10px;width:100%" onclick="openSalePrompt('${p.id}', '${encodeURIComponent(p.title).replace(/'/g, '%27')}', ${Number(p.price)})">
-              Sell This Product
-            </button>
+            ${isAdmin ? `
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="small" style="flex:1" onclick="adminToggleProduct('${product.id}', ${Boolean(product.is_active)})">
+                  ${product.is_active ? 'Deactivate' : 'Activate'}
+                </button>
+                <button class="small danger" style="flex:1" onclick="adminDeleteProduct('${product.id}')">Delete</button>
+              </div>
+            ` : `
+              <button class="small" style="margin-top:10px;width:100%" onclick="openSalePrompt('${product.id}', '${encodeURIComponent(product.title || '').replace(/'/g, '%27')}', ${Number(product.price)})">
+                Sell This Product
+              </button>
+            `}
           </div>
-        `).join('')}
-          `;
+        `).join('');
+      }
 
-      document.getElementById('contentCard').innerHTML = `
-        ${adminForm}
-        <div class="section-title">Products</div>
-        ${productList}
-      `;
+      document.getElementById('contentCard').innerHTML = html;
     }
 
-    async function addProduct(event) {
-      event.preventDefault();
+    async function adminAddProduct() {
       if (!currentProfile || currentProfile.role !== 'admin') {
-        setMsg('productMsg', 'Admin access only.', 'error');
+        setMsg('pMsg', 'Admin access only.', 'error');
         return;
       }
 
-      const button = document.getElementById('addProductBtn');
-      button.disabled = true;
-      setMsg('productMsg', 'Adding product...', '');
+      const title = document.getElementById('pTitle').value.trim();
+      const desc = document.getElementById('pDesc').value.trim();
+      const price = Number(document.getElementById('pPrice').value);
+      const seller = Number(document.getElementById('pSeller').value);
+      const platform = Number(document.getElementById('pPlatform').value);
+      const access = document.getElementById('pAccess').value;
 
+      if (!title || !price) {
+        setMsg('pMsg', 'Title and price are required.', 'error');
+        return;
+      }
+      if (!seller || !platform || seller + platform !== 100) {
+        setMsg('pMsg', 'Seller % + Platform % must equal 100.', 'error');
+        return;
+      }
+
+      setMsg('pMsg', 'Saving...', '');
       const { error } = await supabaseClient.from('products').insert({
-        title: document.getElementById('productTitle').value.trim(),
-        description: document.getElementById('productDescription').value.trim(),
-        price: Number(document.getElementById('productPrice').value),
-        seller_percent: Number(document.getElementById('productSellerPercent').value),
-        platform_percent: Number(document.getElementById('productPlatformPercent').value),
-        access_rule: document.getElementById('productAccessRule').value,
-        is_active: document.getElementById('productIsActive').checked,
+        title, description: desc, price,
+        seller_percent: seller, platform_percent: platform,
+        access_rule: access, is_active: true,
         created_by: currentUser.id
       });
 
       if (error) {
-        button.disabled = false;
-        setMsg('productMsg', error.message, 'error');
+        setMsg('pMsg', error.message, 'error');
         return;
       }
+      setMsg('pMsg', 'Product added successfully!', 'success');
+      setTimeout(renderProducts, 900);
+    }
+
+    async function adminToggleProduct(id, currentlyActive) {
+      if (!currentProfile || currentProfile.role !== 'admin') {
+        alert('Admin access only.');
+        return;
+      }
+      const { error } = await supabaseClient
+        .from('products').update({ is_active: !currentlyActive }).eq('id', id);
+      if (error) { alert('Error: ' + error.message); return; }
+      await renderProducts();
+    }
+
+    async function adminDeleteProduct(id) {
+      if (!currentProfile || currentProfile.role !== 'admin') {
+        alert('Admin access only.');
+        return;
+      }
+      if (!confirm('Delete this product? This cannot be undone.')) return;
+      const { error } = await supabaseClient.from('products').delete().eq('id', id);
+      if (error) { alert('Error: ' + error.message); return; }
       await renderProducts();
     }
 
