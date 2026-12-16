@@ -296,6 +296,7 @@
         <button class="nav-item hidden" type="button" id="adminNavItem" data-sec="admin" onclick="showSection('admin')"><span class="ico">⚙️</span>Admin Dashboard</button>
         <button class="nav-item active" type="button" data-sec="home" onclick="showSection('home')"><span class="ico">🏠</span>Home</button>
         <button class="nav-item" type="button" data-sec="team" onclick="showSection('team')"><span class="ico">👥</span>Team</button>
+        <button class="nav-item" type="button" data-sec="rushhour" onclick="showSection('rushhour')"><span class="ico">⚡</span>Rush Hour</button>
         <button class="nav-item" type="button" data-sec="products" onclick="showSection('products')"><span class="ico">🛍️</span>Products</button>
         <button class="nav-item" type="button" data-sec="withdraw" onclick="showSection('withdraw')"><span class="ico">💰</span>Withdraw</button>
         <button class="nav-item" type="button" data-sec="history" onclick="showSection('history')"><span class="ico">📜</span>History</button>
@@ -569,6 +570,7 @@
       document.getElementById('menuToggle').setAttribute('aria-expanded', 'false');
       if (sec === 'home') renderHome();
       else if (sec === 'team') renderTeam();
+      else if (sec === 'rushhour') renderRushHour();
       else if (sec === 'products') renderProducts();
       else if (sec === 'withdraw') renderWithdraw();
       else if (sec === 'history') renderHistory();
@@ -582,8 +584,30 @@
       const { count: teamCount } = await supabaseClient
         .from('users').select('id', { count: 'exact', head: true })
         .eq('referred_by', profile.id);
+      const { data: rhNotif, error: rhNotifError } = await supabaseClient
+        .from('notifications')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .eq('notification_type', 'rush_hour_ready')
+        .eq('is_read', false)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      let rushHourBanner = '';
+      if (rhNotifError) {
+        rushHourBanner = `<p class="msg error">${escapeHtml(rhNotifError.message)}</p>`;
+      } else if (rhNotif && rhNotif[0]) {
+        rushHourBanner = `
+          <div class="bank-box" style="border-style:solid;border-color:rgba(34,211,167,.5);background:rgba(34,211,167,.08);margin-bottom:10px">
+            <strong style="color:var(--accent);font-size:14px">🎉 Rush Hour Ready!</strong>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:4px">${escapeHtml(rhNotif[0].message)}</div>
+            <button class="small" style="margin-top:8px" onclick="showSection('rushhour')">View Rush Hour</button>
+          </div>
+        `;
+      }
 
       document.getElementById('contentCard').innerHTML = `
+        ${rushHourBanner}
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <div style="font-weight:700;font-size:16px">Welcome, ${profile.full_name || 'Member'}</div>
           <span class="status-pill status-active">Active</span>
@@ -934,6 +958,107 @@
           </div>
         `).join('')}
       `;
+    }
+
+    async function renderRushHour() {
+      document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading Rush Hour...</p>';
+      const { data, error } = await supabaseClient
+        .from('rush_hour_log')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false })
+        .limit(30);
+
+      if (error) {
+        document.getElementById('contentCard').innerHTML = `<p class="msg error">${escapeHtml(error.message)}</p>`;
+        return;
+      }
+      const logs = data || [];
+
+      const { data: members, error: memberError } = await supabaseClient
+        .from('matrix_members').select('galaxy_id, slot_number, depth_level')
+        .eq('user_id', currentUser.id).limit(1);
+      if (memberError) {
+        document.getElementById('contentCard').innerHTML = `<p class="msg error">${escapeHtml(memberError.message)}</p>`;
+        return;
+      }
+      const memberRow = members && members[0];
+
+      let galaxyInfo = '<p class="small-note">You are not placed in a Galaxy yet.</p>';
+      if (memberRow) {
+        const { data: galaxy, error: galaxyError } = await supabaseClient
+          .from('galaxies').select('*').eq('id', memberRow.galaxy_id).single();
+        if (galaxyError) {
+          galaxyInfo = `<p class="msg error">${escapeHtml(galaxyError.message)}</p>`;
+        } else if (galaxy) {
+          const totalSlots = Number(galaxy.total_slots) || 0;
+          const filledSlots = Number(galaxy.filled_slots) || 0;
+          const pct = totalSlots > 0 ? Math.min(100, Math.max(0, Math.round((filledSlots / totalSlots) * 100))) : 0;
+          galaxyInfo = `
+            <div class="dash-grid">
+              <div class="stat"><span>Your Galaxy</span><strong>#${escapeHtml(String(galaxy.id).slice(0, 6))}</strong></div>
+              <div class="stat"><span>Cycle</span><strong>${escapeHtml(galaxy.cycle_number)}</strong></div>
+              <div class="stat"><span>Filled</span><strong>${filledSlots} / ${totalSlots}</strong></div>
+              <div class="stat"><span>Progress</span><strong>${pct}%</strong></div>
+            </div>
+            <div style="height:8px;background:rgba(148,163,184,.15);border-radius:999px;margin-top:8px;overflow:hidden">
+              <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#34f5c5,#22d3a7,#3b82f6)"></div>
+            </div>
+          `;
+        }
+      }
+
+      const adminTest = currentProfile && currentProfile.role === 'admin'
+        ? '<button class="small" style="margin-top:10px;width:100%" onclick="adminSimulateRushHour()">🧪 Admin: Simulate Galaxy Complete</button>'
+        : '';
+
+      document.getElementById('contentCard').innerHTML = `
+        <div class="section-title">⚡ Rush Hour</div>
+        <p class="small-note">When your Galaxy fills all 127 slots, your cycle completes automatically — cycle reward is credited, the re-entry fee is debited, and you are re-seated as root of a new Galaxy (Cycle +1).</p>
+
+        <div class="section-title">Current Galaxy</div>
+        ${galaxyInfo}
+
+        ${adminTest}
+
+        <div class="section-title">Cycle History (${logs.length})</div>
+        ${logs.length === 0 ? '<p class="small-note">No completed cycles yet.</p>' : logs.map(log => `
+          <div class="stat" style="margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between">
+              <div>
+                <strong style="font-size:13.5px">${escapeHtml(log.action)} · Cycle ${escapeHtml(log.cycle_number)}</strong>
+                <div style="font-size:11.5px;color:var(--muted)">${new Date(log.created_at).toLocaleString()}</div>
+                <div style="font-size:11.5px;color:var(--muted)">${escapeHtml(log.notes)}</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:12px;color:var(--accent)">+₦${Number(log.cycle_reward || 0).toLocaleString()}</div>
+                <div style="font-size:11.5px;color:var(--danger)">−₦${Number(log.wallet_debit || 0).toLocaleString()}</div>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    async function adminSimulateRushHour() {
+      if (!currentProfile || currentProfile.role !== 'admin') {
+        alert('Admin only.');
+        return;
+      }
+      if (!confirm('This will run complete_galaxy() on YOUR current Galaxy — it will release a cycle reward, debit the re-entry fee, and re-seat you in a new Galaxy. Continue?')) return;
+
+      const { data: members, error: memberError } = await supabaseClient
+        .from('matrix_members').select('galaxy_id').eq('user_id', currentUser.id).limit(1);
+      if (memberError) { alert('Error: ' + memberError.message); return; }
+      if (!members || !members[0]) { alert('You are not placed in a Galaxy.'); return; }
+
+      const { data, error } = await supabaseClient.rpc('trigger_rush_hour', {
+        p_galaxy_id: members[0].galaxy_id
+      });
+      if (error) { alert('Error: ' + error.message); return; }
+      alert('Rush Hour simulated: ' + JSON.stringify(data));
+      await renderRushHour();
+      loadNotificationCount();
     }
 
     async function renderNotifications() {
