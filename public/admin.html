@@ -240,15 +240,16 @@
           ` : '<div class="meta" style="margin-top:8px">(no proof uploaded)</div>'}
           ${canAct ? `
             <div class="actions">
-              <button class="btn small" onclick="approvePayment('${p.id}')">Approve</button>
+              <button class="btn small" onclick="approvePayment('${p.id}', '${p.payment_method === 'upgrade' ? 'upgrade' : 'registration'}')">Approve</button>
               <button class="btn small red" onclick="rejectPayment('${p.id}')">Reject</button>
             </div>` : ''}
         </div>
       `;
     }
 
-    async function approvePayment(id) {
-      const { data, error } = await supabaseClient.rpc('approve_payment', {
+    async function approvePayment(id, method) {
+      const approvalFunction = method === 'upgrade' ? 'approve_upgrade_payment' : 'approve_payment';
+      const { data, error } = await supabaseClient.rpc(approvalFunction, {
         p_payment_id: id, p_admin_id: currentUser.id
       });
       if (error) { showErr('Approve error: ' + error.message); return; }

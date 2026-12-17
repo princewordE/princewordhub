@@ -297,6 +297,7 @@
         <button class="nav-item active" type="button" data-sec="home" onclick="showSection('home')"><span class="ico">🏠</span>Home</button>
         <button class="nav-item" type="button" data-sec="team" onclick="showSection('team')"><span class="ico">👥</span>Team</button>
         <button class="nav-item" type="button" data-sec="products" onclick="showSection('products')"><span class="ico">🛍️</span>Products</button>
+        <button class="nav-item" type="button" data-sec="upgrade" onclick="showSection('upgrade')"><span class="ico">⬆️</span>Upgrade</button>
         <button class="nav-item" type="button" data-sec="withdraw" onclick="showSection('withdraw')"><span class="ico">💰</span>Withdraw</button>
         <button class="nav-item" type="button" data-sec="history" onclick="showSection('history')"><span class="ico">📜</span>History</button>
         <button class="nav-item" type="button" data-sec="rushhour" onclick="showSection('rushhour')"><span class="ico">⚡</span>Rush Hour</button>
@@ -328,6 +329,9 @@
     let currentUser = null;
     let currentProfile = null;
     let currentSection = 'home';
+    let upgradeProofFile = null;
+    let pendingUpgradeTier = null;
+    let pendingUpgradeAmount = null;
     let adminSubTab = 'payments';
 
     function showTab(which) {
@@ -573,6 +577,7 @@
       else if (sec === 'team') renderTeam();
       else if (sec === 'rushhour') renderRushHour();
       else if (sec === 'products') renderProducts();
+      else if (sec === 'upgrade') renderUpgrade();
       else if (sec === 'withdraw') renderWithdraw();
       else if (sec === 'history') renderHistory();
       else if (sec === 'notifications') renderNotifications();
@@ -634,7 +639,7 @@
               Cycle ceiling: ₦${Number(tierCeiling(profile.tier)).toLocaleString()}
             </div>
           </div>
-          <button class="copy-btn" style="padding:8px 12px" onclick="showSection('products')">Upgrade later</button>
+          <button class="copy-btn" style="padding:8px 12px" onclick="showSection('upgrade')">Upgrade</button>
         </div>
       `;
     }
@@ -1147,6 +1152,174 @@
       document.getElementById('profPass').value = '';
     }
 
+    async function renderUpgrade() {
+      document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading upgrade options...</p>';
+      const profile = await refreshProfile();
+      if (!profile) {
+        document.getElementById('contentCard').innerHTML = '<p class="msg error">Could not load your profile.</p>';
+        return;
+      }
+
+      const { data: settingsRows, error } = await supabaseClient
+        .from('settings').select('key,value').in('key', ['tier_amounts', 'bank_details']);
+      if (error) {
+        document.getElementById('contentCard').innerHTML = `<p class="msg error">${escapeHtml(error.message)}</p>`;
+        return;
+      }
+
+      const settings = {};
+      (settingsRows || []).forEach(row => { settings[row.key] = row.value; });
+      const tierAmounts = settings.tier_amounts || {};
+      const bank = settings.bank_details || {};
+      const currentTier = profile.tier || 'starter';
+      const currentAmount = Number(tierAmounts[currentTier] || 0);
+      const tiers = [
+        { key: 'starter', label: 'Starter (Bronze)' },
+        { key: 'silver', label: 'Silver' },
+        { key: 'gold', label: 'Gold' }
+      ];
+
+      const options = tiers.flatMap(tier => {
+        if (tier.key === currentTier) return [];
+        const targetAmount = Number(tierAmounts[tier.key] || 0);
+        const difference = targetAmount - currentAmount;
+        if (!Number.isFinite(difference) || difference <= 0) return [];
+        return [`
+          <div class="stat" style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <strong>${escapeHtml(tier.label)}</strong>
+                <div style="font-size:12px;color:var(--muted)">Total: ₦${targetAmount.toLocaleString()}</div>
+              </div>
+              <strong style="color:var(--accent)">Pay ₦${difference.toLocaleString()}</strong>
+            </div>
+            <button type="button" class="small" style="margin-top:8px;width:100%" onclick="submitUpgrade('${tier.key}', ${difference})">
+              Upgrade to ${escapeHtml(tier.label)}
+            </button>
+          </div>
+        `];
+      }).join('');
+
+      document.getElementById('contentCard').innerHTML = `
+        <div class="section-title">Upgrade Plan</div>
+        <div class="bank-box" style="border-style:solid">
+          <span>Current Plan</span>
+          <strong><span class="${tierClass(currentTier)}">${escapeHtml(tierLabel(currentTier))}</span></strong>
+        </div>
+
+        <div class="section-title">Available Upgrades</div>
+        ${options || '<p class="small-note">You are on the highest tier.</p>'}
+
+        ${options ? `
+          <div class="section-title">Payment Details</div>
+          <div class="bank-box">
+            <span>Bank</span><strong>${escapeHtml(bank.bank_name || '—')}</strong>
+            <div class="copy-row" style="margin-top:8px">
+              <div><span>Account Number</span><strong id="acctNo">${escapeHtml(bank.account_number || '—')}</strong></div>
+              <button type="button" class="copy-btn" onclick="copyAcct()">Copy</button>
+            </div>
+            <span style="margin-top:8px">Account Name</span><strong>${escapeHtml(bank.account_name || '—')}</strong>
+          </div>
+          <div id="upgradeProof" style="margin-top:14px">
+            <div class="section-title">After Paying</div>
+            <label class="upload-box" for="upProofInput" id="upUploadBox">
+              📎 Tap to upload upgrade proof
+              <input type="file" id="upProofInput" accept="image/*" onchange="onUpgradeProofSelected()" />
+            </label>
+            <div id="upFileName" class="small-note"></div>
+            <div class="msg" id="upMsg"></div>
+            <button type="button" id="submitUpgradeBtn" onclick="confirmUpgrade()">Submit Upgrade Payment</button>
+          </div>
+        ` : ''}
+      `;
+
+      pendingUpgradeTier = null;
+      pendingUpgradeAmount = null;
+      upgradeProofFile = null;
+    }
+
+    function submitUpgrade(tierKey, amount) {
+      const availableTier = ['starter', 'silver', 'gold'].includes(tierKey);
+      if (!availableTier || !Number.isFinite(amount) || amount <= 0) {
+        setMsg('upMsg', 'That upgrade option is invalid.', 'error');
+        return;
+      }
+      pendingUpgradeTier = tierKey;
+      pendingUpgradeAmount = amount;
+      document.getElementById('upgradeProof').scrollIntoView({ behavior: 'smooth' });
+      setMsg('upMsg', `Ready to pay ₦${amount.toLocaleString()} for ${tierLabel(tierKey)}. Upload proof then submit.`, 'success');
+    }
+
+    function onUpgradeProofSelected() {
+      const input = document.getElementById('upProofInput');
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        upgradeProofFile = null;
+        input.value = '';
+        document.getElementById('upFileName').textContent = '';
+        setMsg('upMsg', 'Upload an image file as payment proof.', 'error');
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        upgradeProofFile = null;
+        input.value = '';
+        document.getElementById('upFileName').textContent = '';
+        setMsg('upMsg', 'Payment proof must be 10 MB or smaller.', 'error');
+        return;
+      }
+      upgradeProofFile = file;
+      document.getElementById('upFileName').textContent = `Selected: ${file.name}`;
+      setMsg('upMsg', '', '');
+    }
+
+    async function confirmUpgrade() {
+      if (!pendingUpgradeTier || !pendingUpgradeAmount) {
+        setMsg('upMsg', 'Pick a tier first.', 'error');
+        return;
+      }
+      if (!upgradeProofFile) {
+        setMsg('upMsg', 'Upload payment proof first.', 'error');
+        return;
+      }
+      const button = document.getElementById('submitUpgradeBtn');
+      button.disabled = true;
+      setMsg('upMsg', 'Uploading proof...', '');
+
+      const safeName = upgradeProofFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const filePath = `${currentUser.id}/upgrade-${Date.now()}-${safeName}`;
+      const { error: uploadError } = await supabaseClient.storage
+        .from('payment-proofs').upload(filePath, upgradeProofFile, { upsert: false });
+      if (uploadError) {
+        button.disabled = false;
+        setMsg('upMsg', 'Upload failed: ' + uploadError.message, 'error');
+        return;
+      }
+
+      const { error: paymentError } = await supabaseClient.from('payments').insert({
+        user_id: currentUser.id,
+        tier: pendingUpgradeTier,
+        amount: pendingUpgradeAmount,
+        payment_method: 'upgrade',
+        proof_url: filePath,
+        status: 'pending'
+      });
+      if (paymentError) {
+        const { error: cleanupError } = await supabaseClient.storage.from('payment-proofs').remove([filePath]);
+        button.disabled = false;
+        const cleanupMessage = cleanupError ? ` (Could not remove uploaded proof: ${cleanupError.message})` : '';
+        setMsg('upMsg', 'Could not save: ' + paymentError.message + cleanupMessage, 'error');
+        return;
+      }
+
+      setMsg('upMsg', 'Upgrade payment submitted. Waiting for admin approval.', 'success');
+      pendingUpgradeTier = null;
+      pendingUpgradeAmount = null;
+      upgradeProofFile = null;
+      document.getElementById('upProofInput').value = '';
+      document.getElementById('upFileName').textContent = '';
+    }
+
     async function renderNotifications() {
       document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading notifications...</p>';
       const { data, error } = await supabaseClient
@@ -1297,6 +1470,7 @@
                 <strong>${member.full_name || '—'} <span class="pill ${payment.status}">${payment.status}</span></strong>
                 <div style="font-size:12px;color:var(--muted)">${member.email || ''} · ${member.referral_code || ''}</div>
                 <div style="font-size:12px;color:var(--muted)">${new Date(payment.created_at).toLocaleString()}</div>
+                <div style="font-size:12px;color:var(--muted)">Tier: ${escapeHtml(payment.tier || '')} · Method: ${escapeHtml(payment.payment_method || '')}</div>
               </div>
               <strong style="color:var(--accent)">₦${Number(payment.amount).toLocaleString()}</strong>
             </div>
@@ -1308,7 +1482,7 @@
             ` : '<div style="font-size:12px;color:var(--muted);margin-top:6px">(no proof)</div>'}
             ${canAct ? `
               <div style="display:flex;gap:8px;margin-top:8px">
-                <button class="small" style="flex:1" onclick="adminApprovePayment('${payment.id}')">Approve</button>
+                <button class="small" style="flex:1" onclick="adminApprovePayment('${payment.id}', '${payment.payment_method === 'upgrade' ? 'upgrade' : 'registration'}')">Approve</button>
                 <button class="small danger" style="flex:1" onclick="adminRejectPayment('${payment.id}')">Reject</button>
               </div>` : ''}
           </div>
@@ -1317,8 +1491,13 @@
       el.innerHTML = rows.join('');
     }
 
-    async function adminApprovePayment(id) {
-      const { data, error } = await supabaseClient.rpc('approve_payment', {
+    async function adminApprovePayment(id, method) {
+      if (!currentProfile || currentProfile.role !== 'admin') {
+        alert('Admin access only.');
+        return;
+      }
+      const approvalFunction = method === 'upgrade' ? 'approve_upgrade_payment' : 'approve_payment';
+      const { data, error } = await supabaseClient.rpc(approvalFunction, {
         p_payment_id: id, p_admin_id: currentUser.id
       });
       if (error) { alert('Error: ' + error.message); return; }
