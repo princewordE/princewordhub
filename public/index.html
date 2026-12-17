@@ -302,6 +302,7 @@
         <button class="nav-item" type="button" data-sec="history" onclick="showSection('history')"><span class="ico">📜</span>History</button>
         <button class="nav-item" type="button" data-sec="rushhour" onclick="showSection('rushhour')"><span class="ico">⚡</span>Rush Hour</button>
         <button class="nav-item" type="button" data-sec="profile" onclick="showSection('profile')"><span class="ico">👤</span>Profile</button>
+        <button class="nav-item" type="button" data-sec="legal" onclick="showSection('legal')"><span class="ico">📘</span>Legal / About</button>
         <button class="nav-item" type="button" data-sec="notifications" onclick="showSection('notifications')"><span class="ico">🔔</span>Notifications</button>
       </nav>
     </div>
@@ -329,6 +330,7 @@
     let currentUser = null;
     let currentProfile = null;
     let currentSection = 'home';
+    let legalTab = 'how';
     let upgradeProofFile = null;
     let pendingUpgradeTier = null;
     let pendingUpgradeAmount = null;
@@ -583,6 +585,7 @@
       else if (sec === 'notifications') renderNotifications();
       else if (sec === 'admin') renderAdmin();
       else if (sec === 'profile') renderProfile();
+      else if (sec === 'legal') renderLegal();
     }
 
     async function renderHome() {
@@ -1318,6 +1321,147 @@
       upgradeProofFile = null;
       document.getElementById('upProofInput').value = '';
       document.getElementById('upFileName').textContent = '';
+    }
+
+    function renderLegal() {
+      const tabs = [
+        { key: 'how', label: 'How It Works' },
+        { key: 'terms', label: 'Terms' },
+        { key: 'privacy', label: 'Privacy' }
+      ];
+      const body = legalTab === 'terms'
+        ? legalTerms()
+        : legalTab === 'privacy'
+          ? legalPrivacy()
+          : legalHowItWorks();
+
+      document.getElementById('contentCard').innerHTML = `
+        <div class="section-title">Legal / About</div>
+        <div class="tabs" style="grid-template-columns: repeat(3, 1fr)">
+          ${tabs.map(tab => `
+            <div class="tab ${legalTab === tab.key ? 'active' : ''}" onclick="setLegalTab('${tab.key}')">${tab.label}</div>
+          `).join('')}
+        </div>
+        <div style="font-size:13.5px;line-height:1.7;color:var(--text)">${body}</div>
+      `;
+    }
+
+    function setLegalTab(key) {
+      if (!['how', 'terms', 'privacy'].includes(key)) return;
+      legalTab = key;
+      renderLegal();
+    }
+
+    function legalHowItWorks() {
+      return `
+        <h3 style="color:var(--accent);font-size:15px;margin:10px 0 6px">1. Membership &amp; Tiers</h3>
+        <p>Prince Word Hub offers three membership plans:</p>
+        <ul style="margin:6px 0 10px 18px">
+          <li><b>Starter (Bronze)</b> — ₦20,000 registration</li>
+          <li><b>Silver</b> — ₦30,000 registration</li>
+          <li><b>Gold</b> — ₦50,000 registration</li>
+        </ul>
+        <p>Each tier has its own Galaxy pool and its own cycle ceiling. Members may upgrade at any time by paying the difference between their current tier and the target tier (subject to admin approval).</p>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">2. Galaxy Structure</h3>
+        <p>Each Galaxy is a <b>2-wide × 7-level binary matrix</b> holding <b>127 positions</b> (1 root + 126 downline). New referrals fill the leftmost open slot (spillover), and you earn override commissions from every registration in your downline at their corresponding levels (L1–L7).</p>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">3. Where Your Registration Fee Goes</h3>
+        <p>Every registration fee is split as follows:</p>
+        <ul style="margin:6px 0 10px 18px">
+          <li><b>85% — Payout Pool</b> distributed to uplines (L1–L7) using the published payout ladder.</li>
+          <li><b>15% — Platform Fee</b>, of which 12% covers operations and 3% funds member bonuses.</li>
+        </ul>
+        <p>Every payout is backed by a real registration. If no upline exists (you joined without a referral), the 85% pool stays in your Galaxy pool for future distribution.</p>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">4. How You Earn</h3>
+        <p>Two income streams:</p>
+        <ul style="margin:6px 0 10px 18px">
+          <li><b>Network income</b> — overrides from registrations placed in your Galaxy's downline at L1–L7.</li>
+          <li><b>Product income</b> — commission from selling ebooks, courses, and partner products. The seller share is set per product by the admin (e.g. 10%, 20%, or 50% for promo products).</li>
+        </ul>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">5. Withdrawals</h3>
+        <p>You may request a withdrawal from your wallet at any time (minimum ₦1,000). A flat fee of ₦50 applies per withdrawal. The admin approves and pays to your bank account.</p>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">6. Rush Hour (Cycle Reset)</h3>
+        <p>When a Galaxy fills all 127 slots, the cycle completes:</p>
+        <ul style="margin:6px 0 10px 18px">
+          <li>The root's cycle reward is released (Starter ~₦160,000 · Silver ~₦240,000 · Gold ~₦400,000).</li>
+          <li>The re-entry fee (tier amount) is debited from the root's wallet.</li>
+          <li>A new Galaxy is created for the root (Cycle +1) and you may continue earning.</li>
+          <li>You may also choose to upgrade your tier at Rush Hour.</li>
+        </ul>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">7. Transparency &amp; Fairness</h3>
+        <p>Prince Word Hub does not promise fixed returns. All earnings depend on real registrations, real product sales, and your own activity. Every money movement is recorded in the wallet ledger and platform ledger and can be reviewed by the admin. Nothing in this platform is a guarantee of income — earnings depend on the activities you and your team perform.</p>
+      `;
+    }
+
+    function legalTerms() {
+      return `
+        <h3 style="color:var(--accent);font-size:15px;margin:10px 0 6px">1. Acceptance</h3>
+        <p>By creating an account on Prince Word Hub you agree to these Terms. If you do not agree, do not use the platform.</p>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">2. Eligibility</h3>
+        <p>You must be at least 18 years old and legally able to enter into contracts in your jurisdiction.</p>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">3. Your Account</h3>
+        <p>You are responsible for keeping your login credentials safe and for all activity that happens under your account. Provide accurate information during signup.</p>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">4. Payments &amp; Registrations</h3>
+        <p>Registration payments are made via bank transfer and approved by the admin. The platform reserves the right to reject any payment that cannot be verified. Fees are non-refundable once a membership is activated, except where required by law.</p>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">5. Withdrawals</h3>
+        <p>Withdrawal requests are processed manually by the admin. A flat ₦50 fee is deducted per request. Minimum withdrawal is ₦1,000. The admin is not responsible for delays caused by banks or payment processors.</p>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">6. Prohibited Conduct</h3>
+        <ul style="margin:6px 0 10px 18px">
+          <li>Creating multiple accounts to game the system.</li>
+          <li>Falsifying payment proof.</li>
+          <li>Harassing other members or publishing misleading claims about earnings.</li>
+          <li>Attempting to hack, reverse-engineer, or disrupt the platform.</li>
+        </ul>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">7. Termination</h3>
+        <p>We may suspend or terminate accounts that violate these Terms. Terminated accounts forfeit pending bonuses and access to the platform.</p>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">8. Limitation of Liability</h3>
+        <p>Prince Word Hub is provided "as is". We are not liable for any indirect or consequential loss arising from your use of the platform.</p>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">9. Changes</h3>
+        <p>We may update these Terms from time to time. Continued use of the platform means you accept the updated Terms.</p>
+      `;
+    }
+
+    function legalPrivacy() {
+      return `
+        <h3 style="color:var(--accent);font-size:15px;margin:10px 0 6px">1. What We Collect</h3>
+        <ul style="margin:6px 0 10px 18px">
+          <li>Your email, full name, and phone number (signup).</li>
+          <li>Payment proof images you upload (stored in a private Supabase bucket).</li>
+          <li>Bank details you provide for withdrawals.</li>
+          <li>Activity records (wallet ledger, commissions, notifications).</li>
+        </ul>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">2. How We Use It</h3>
+        <p>To run your account, process payments and withdrawals, send notifications, prevent fraud, and comply with applicable law.</p>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">3. Where Data Is Stored</h3>
+        <p>Data is stored in Supabase (Postgres database + private storage). Only you and the admin can view your records. Payment proof images are accessible only via temporary signed URLs.</p>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">4. Sharing</h3>
+        <p>We do not sell your data. We share data only with service providers necessary to run the platform (e.g. Supabase, Cloudflare) and where required by law.</p>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">5. Your Rights</h3>
+        <p>You may update your profile information at any time. To request deletion of your account, contact the admin.</p>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">6. Cookies / Storage</h3>
+        <p>We use browser storage for login sessions only. No third-party tracking cookies are used.</p>
+
+        <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">7. Contact</h3>
+        <p>For privacy-related requests, contact the admin via the contact details shown on the platform.</p>
+      `;
     }
 
     async function renderNotifications() {
