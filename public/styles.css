@@ -105,17 +105,36 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
 .hidden { display: none !important; }
 
 /* ===== TOP BAR ===== */
-.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-.topbar .who { font-size: 12.5px; color: var(--muted); }
-.bell {
-  position: relative; width: 38px; height: 38px; border-radius: 12px;
-  background: rgba(4,9,20,.7); border: 1px solid rgba(148,163,184,.18);
-  display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer;
+.topbar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
 }
-.bell .dot {
-  position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px;
-  padding: 0 4px; border-radius: 999px; background: var(--danger); color: #fff;
-  font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+.topbar .brand-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.3px;
+  background: linear-gradient(90deg,#eafff7,#7ef3d6 55%,#8ab8ff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-align: center;
+}
+.topbar .who {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.topbar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 
 /* ===== STATUS + TIER PILLS ===== */
@@ -185,10 +204,16 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
 
 /* ===== MENU / DRAWER ===== */
 .menu-toggle {
-  width: auto; margin: 0 0 12px; padding: 9px 12px;
-  border: 1px solid rgba(148,163,184,.2); border-radius: 10px;
-  background: rgba(10,14,26,.92); color: var(--text); box-shadow: none;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(148,163,184,.2);
+  border-radius: 10px;
+  background: rgba(10,14,26,.92);
+  color: var(--text);
+  box-shadow: none;
   font-size: 14px;
+  text-align: center;
 }
 .side-menu {
   position: fixed; top: 0; left: 0; bottom: 0;
