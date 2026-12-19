@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prince Word Hub</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+
+    <!-- AUTH -->
+    <div id="authScreen">
+      <div class="brand">
+        <div class="brand-badge">P</div>
+        <h1>Prince Word Hub</h1>
+        <p>Learn. Grow. Earn.</p>
+      </div>
+      <div class="card">
+        <div class="tabs">
+          <div class="tab active" id="tabLogin" onclick="showTab('login')">Login</div>
+          <div class="tab" id="tabSignup" onclick="showTab('signup')">Sign Up</div>
+        </div>
+        <form id="loginForm" onsubmit="doLogin(event)">
+          <div class="field"><label>Email Address</label><input type="email" id="loginEmail" placeholder="you@example.com" required /></div>
+          <div class="field"><label>Password</label><input type="password" id="loginPassword" placeholder="••••••••" required /></div>
+          <button type="submit" id="loginBtn">Sign In</button>
+          <div class="msg" id="loginMsg"></div>
+        </form>
+        <form id="signupForm" class="hidden" onsubmit="doSignup(event)">
+          <div class="field"><label>Full Name</label><input type="text" id="signupName" placeholder="Your full name" required /></div>
+          <div class="field"><label>Email Address</label><input type="email" id="signupEmail" placeholder="you@example.com" required /></div>
+          <div class="field"><label>Phone Number</label><input type="tel" id="signupPhone" placeholder="080..." required /></div>
+          <div class="field"><label>Password</label><input type="password" id="signupPassword" placeholder="Minimum 6 characters" required minlength="6" /></div>
+          <div class="field"><label>Referral Code <span style="color:#5b6784">(optional)</span></label><input type="text" id="signupRef" placeholder="PWA-000001" /></div>
+          <button type="submit" id="signupBtn">Create Account</button>
+          <div class="msg" id="signupMsg"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- APP -->
+    <div id="appScreen" class="hidden">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="bottomNav" onclick="toggleMenu()">☰</button>
+      <div class="topbar">
+        <div>
+          <div style="font-weight:700;font-size:15px">Prince Word Hub</div>
+          <div class="who" id="whoEmail"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="bell" onclick="showSection('notifications')">🔔<span class="dot hidden" id="notifDot">0</span></div>
+          <button class="ghost" style="width:auto;padding:8px 12px;margin:0;font-size:12.5px" onclick="doLogout()">Logout</button>
+        </div>
+      </div>
+
+      <div id="contentCard" class="card"></div>
+
+      <div class="menu-backdrop" id="menuBackdrop" onclick="toggleMenu()"></div>
+      <nav class="side-menu hidden" id="bottomNav" aria-label="Main navigation">
+        <button class="nav-item hidden" type="button" id="adminNavItem" data-sec="admin" onclick="showSection('admin')"><span class="ico">⚙️</span>Admin Dashboard</button>
+        <button class="nav-item active" type="button" data-sec="home" onclick="showSection('home')"><span class="ico">🏠</span>Home</button>
+        <button class="nav-item" type="button" data-sec="team" onclick="showSection('team')"><span class="ico">👥</span>Team</button>
+        <button class="nav-item" type="button" data-sec="products" onclick="showSection('products')"><span class="ico">🛍️</span>Products</button>
+        <button class="nav-item" type="button" data-sec="upgrade" onclick="showSection('upgrade')"><span class="ico">⬆️</span>Upgrade</button>
+        <button class="nav-item" type="button" data-sec="withdraw" onclick="showSection('withdraw')"><span class="ico">💰</span>Withdraw</button>
+        <button class="nav-item" type="button" data-sec="history" onclick="showSection('history')"><span class="ico">📜</span>History</button>
+        <button class="nav-item" type="button" data-sec="rushhour" onclick="showSection('rushhour')"><span class="ico">⚡</span>Rush Hour</button>
+        <button class="nav-item" type="button" data-sec="profile" onclick="showSection('profile')"><span class="ico">👤</span>Profile</button>
+        <button class="nav-item" type="button" data-sec="legal" onclick="showSection('legal')"><span class="ico">📘</span>Legal / About</button>
+        <button class="nav-item" type="button" data-sec="notifications" onclick="showSection('notifications')"><span class="ico">🔔</span>Notifications</button>
+      </nav>
+    </div>
+
+  </div>
+
+  <!-- Supabase library first, then your app script -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
