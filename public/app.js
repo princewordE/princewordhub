@@ -127,19 +127,26 @@ async function doLogin(e) {
 }
 
 /* ---------- 3.3 Logout ---------- */
+/* ---------- 3.3 Logout ---------- */
 async function doLogout() {
   await supabaseClient.auth.signOut();
   currentUser = null;
   currentProfile = null;
 
   document.getElementById('appScreen').classList.add('hidden');
-  document.getElementById('authScreen').classList.remove('hidden');
   document.getElementById('bottomNav').classList.add('hidden');
   document.getElementById('menuBackdrop').classList.remove('active');
   document.getElementById('menuToggle').classList.remove('hidden');
   document.getElementById('menuToggle').setAttribute('aria-expanded', 'false');
-}
 
+  /* Back to landing page */
+  document.getElementById('authScreen').classList.add('hidden');
+  if (typeof renderLanding === 'function') {
+    renderLanding();
+  } else {
+    document.getElementById('authScreen').classList.remove('hidden');
+  }
+}
 /* ---------- 3.4 Boot (check existing session) ---------- */
 /* ---------- 3.4 Boot (check existing session) ---------- */
 async function boot() {
