@@ -7,35 +7,61 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="shell">
 
-    
-<!-- ============================================================
-     LANDING SCREEN (shown to visitors who are not logged in)
-     ============================================================ -->
-<div id="landingScreen" class="hidden"></div>
-<!-- ============================================================
-         AUTH SCREEN  (shown before login)
-         ============================================================ -->
-    <div id="authScreen">
+  <!-- ============================================================
+       WORLD 1 — LANDING PAGE (public, shown when not logged in)
+       The whole landing is built by landing.js inside #landingScreen.
+       ============================================================ -->
+  <div id="landingScreen" class="hidden">
 
-      <!-- ---------- Brand block ---------- -->
+    <!-- Landing header (sticky) -->
+    <header class="lp-header">
+      <div class="lp-header-inner">
+        <div class="lp-brand">
+          <span class="lp-brand-badge" id="lpBrandBadge">P</span>
+          <span class="lp-brand-name">PrinceWordHub</span>
+        </div>
+        <button class="lp-header-btn" type="button" aria-label="Menu" onclick="landingGoSignup()">
+          Get Started
+        </button>
+      </div>
+    </header>
+
+    <!-- Tagline strip (dark green) -->
+    <div class="lp-tagline-strip" id="lpTaglineStrip">Learn. Grow. Earn.</div>
+
+    <!-- Sticky nav pills -->
+    <nav class="lp-pills" id="lpPills" aria-label="Landing sections"></nav>
+
+    <!-- Sections container — landing.js fills this -->
+    <main id="lpSections"></main>
+
+    <!-- Floating chat button (shown if Telegram/WhatsApp link set) -->
+    <a class="lp-chat-bubble" id="lpChatBubble" href="#" target="_blank" rel="noopener" aria-label="Chat on Telegram">
+      💬
+    </a>
+  </div>
+
+
+  <!-- ============================================================
+       WORLD 2 — AUTH SCREEN (login / signup) — hidden by default
+       Shown only when user clicks "Sign In" / "Create Free Account"
+       ============================================================ -->
+  <div id="authScreen" class="hidden">
+    <div class="shell">
       <div class="brand">
         <div class="brand-badge">P</div>
         <h1>PrinceWordHub</h1>
         <p>Learn. Grow. Earn.</p>
       </div>
 
-      <!-- ---------- Auth card: tabs + forms ---------- -->
       <div class="card">
-
-        <!-- ---------- Tabs: Login / Sign Up ---------- -->
         <div class="tabs">
           <div class="tab active" id="tabLogin" onclick="showTab('login')">Login</div>
           <div class="tab" id="tabSignup" onclick="showTab('signup')">Sign Up</div>
         </div>
 
-        <!-- ---------- Login form ---------- -->
+        <!-- Login form -->
         <form id="loginForm" onsubmit="doLogin(event)">
           <div class="field">
             <label>Email Address</label>
@@ -47,9 +73,10 @@
           </div>
           <button type="submit" id="loginBtn">Sign In</button>
           <div class="msg" id="loginMsg"></div>
+          <button type="button" class="ghost" onclick="backToLanding()">← Back to home</button>
         </form>
 
-        <!-- ---------- Sign Up form ---------- -->
+        <!-- Signup form -->
         <form id="signupForm" class="hidden" onsubmit="doSignup(event)">
           <div class="field">
             <label>Full Name</label>
@@ -73,109 +100,65 @@
           </div>
           <button type="submit" id="signupBtn">Create Account</button>
           <div class="msg" id="signupMsg"></div>
+          <button type="button" class="ghost" onclick="backToLanding()">← Back to home</button>
         </form>
-
       </div>
-      <!-- ---------- end auth card ---------- -->
-
-    </div>
-    <!-- ============================================================
-         end AUTH SCREEN
-         ============================================================ -->
-
-
-    <!-- ============================================================
-         APP SCREEN  (shown after login)
-         ============================================================ -->
-    <div id="appScreen" class="hidden">
-
-      <!-- ---------- HEADER: brand title centered, menu row below ---------- -->
-      <!-- ---------- HEADER: brand title centered, menu + actions in one row ---------- -->
-<div class="topbar">
-
-  <!-- Brand title (centered, bold, gradient) -->
-  <div class="brand-title">PrinceWordHub</div>
-
-  <!-- Row: menu toggle on the LEFT, bell + logout on the RIGHT -->
-  <div class="topbar-row">
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="bottomNav" onclick="toggleMenu()">☰</button>
-    <div class="topbar-actions">
-      <div class="bell" onclick="showSection('notifications')">🔔<span class="dot hidden" id="notifDot">0</span></div>
-      <button class="ghost" style="width:auto;padding:8px 12px;margin:0;font-size:12.5px" onclick="doLogout()">Logout</button>
     </div>
   </div>
 
-  <!-- Logged-in email (centered, muted) -->
-  <div class="who" id="whoEmail"></div>
-
-</div>
-<!-- ---------- end HEADER ---------- -->
-
-      <!-- ---------- MAIN CONTENT CARD (every section renders here) ---------- -->
-      <div id="contentCard" class="card"></div>
-
-      <!-- ---------- MENU BACKDROP (dark overlay, tap to close) ---------- -->
-      <div class="menu-backdrop" id="menuBackdrop" onclick="toggleMenu()"></div>
-
-      <!-- ---------- SLIDE-IN MENU DRAWER ---------- -->
-      <nav class="side-menu hidden" id="bottomNav" aria-label="Main navigation">
-
-        <!-- Admin Dashboard — hidden unless role = admin -->
-        <button class="nav-item hidden" type="button" id="adminNavItem" data-sec="admin" onclick="showSection('admin')">
-          <span class="ico">⚙️</span>Admin Dashboard
-        </button>
-
-        <!-- Member section items -->
-        <button class="nav-item active" type="button" data-sec="home" onclick="showSection('home')">
-          <span class="ico">🏠</span>Home
-        </button>
-        <button class="nav-item" type="button" data-sec="team" onclick="showSection('team')">
-          <span class="ico">👥</span>Team
-        </button>
-        <button class="nav-item" type="button" data-sec="products" onclick="showSection('products')">
-          <span class="ico">🛍️</span>Products
-        </button>
-        <button class="nav-item" type="button" data-sec="upgrade" onclick="showSection('upgrade')">
-          <span class="ico">⬆️</span>Upgrade
-        </button>
-        <button class="nav-item" type="button" data-sec="withdraw" onclick="showSection('withdraw')">
-          <span class="ico">💰</span>Withdraw
-        </button>
-        <button class="nav-item" type="button" data-sec="history" onclick="showSection('history')">
-          <span class="ico">📜</span>History
-        </button>
-        <button class="nav-item" type="button" data-sec="rushhour" onclick="showSection('rushhour')">
-          <span class="ico">⚡</span>Rush Hour
-        </button>
-        <button class="nav-item" type="button" data-sec="profile" onclick="showSection('profile')">
-          <span class="ico">👤</span>Profile
-        </button>
-        <button class="nav-item" type="button" data-sec="legal" onclick="showSection('legal')">
-          <span class="ico">📘</span>Legal / About
-        </button>
-        <button class="nav-item" type="button" data-sec="notifications" onclick="showSection('notifications')">
-          <span class="ico">🔔</span>Notifications
-        </button>
-
-      </nav>
-      <!-- ---------- end SLIDE-IN MENU ---------- -->
-
-    </div>
-    <!-- ============================================================
-         end APP SCREEN
-         ============================================================ -->
-
-  </div>
 
   <!-- ============================================================
-       SCRIPTS
-       Order matters: Supabase library first, then app.js
+       WORLD 3 — APP SCREEN (after login) — hidden by default
+       Shown only after a valid session is detected
+       ============================================================ -->
+  <div id="appScreen" class="hidden">
+    <div class="shell">
+
+      <!-- Header: brand title, menu, bell, logout -->
+      <div class="topbar">
+        <div class="brand-title">PrinceWordHub</div>
+        <div class="topbar-row">
+          <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="bottomNav" onclick="toggleMenu()">☰</button>
+          <div class="topbar-actions">
+            <div class="bell" onclick="showSection('notifications')">🔔<span class="dot hidden" id="notifDot">0</span></div>
+            <button class="ghost" style="width:auto;padding:8px 12px;margin:0;font-size:12.5px" onclick="doLogout()">Logout</button>
+          </div>
+        </div>
+        <div class="who" id="whoEmail"></div>
+      </div>
+
+      <!-- Main content card -->
+      <div id="contentCard" class="card"></div>
+
+      <!-- Menu backdrop + drawer -->
+      <div class="menu-backdrop" id="menuBackdrop" onclick="toggleMenu()"></div>
+      <nav class="side-menu hidden" id="bottomNav" aria-label="Main navigation">
+        <button class="nav-item hidden" type="button" id="adminNavItem" data-sec="admin" onclick="showSection('admin')"><span class="ico">⚙️</span>Admin Dashboard</button>
+        <button class="nav-item active" type="button" data-sec="home" onclick="showSection('home')"><span class="ico">🏠</span>Home</button>
+        <button class="nav-item" type="button" data-sec="team" onclick="showSection('team')"><span class="ico">👥</span>Team</button>
+        <button class="nav-item" type="button" data-sec="products" onclick="showSection('products')"><span class="ico">🛍️</span>Products</button>
+        <button class="nav-item" type="button" data-sec="upgrade" onclick="showSection('upgrade')"><span class="ico">⬆️</span>Upgrade</button>
+        <button class="nav-item" type="button" data-sec="withdraw" onclick="showSection('withdraw')"><span class="ico">💰</span>Withdraw</button>
+        <button class="nav-item" type="button" data-sec="history" onclick="showSection('history')"><span class="ico">📜</span>History</button>
+        <button class="nav-item" type="button" data-sec="rushhour" onclick="showSection('rushhour')"><span class="ico">⚡</span>Rush Hour</button>
+        <button class="nav-item" type="button" data-sec="profile" onclick="showSection('profile')"><span class="ico">👤</span>Profile</button>
+        <button class="nav-item" type="button" data-sec="legal" onclick="showSection('legal')"><span class="ico">📘</span>Legal / About</button>
+        <button class="nav-item" type="button" data-sec="notifications" onclick="showSection('notifications')"><span class="ico">🔔</span>Notifications</button>
+      </nav>
+
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       SCRIPTS — load order matters
+       1) Supabase library
+       2) landing.js (builds the landing page)
+       3) app.js (auth + app + boot logic)
        ============================================================ -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/landing.js"></script>
-<script src="/app.js"></script>
+  <script src="/landing.js"></script>
+  <script src="/app.js"></script>
 
 </body>
 </html>
