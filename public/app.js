@@ -141,11 +141,26 @@ async function doLogout() {
 }
 
 /* ---------- 3.4 Boot (check existing session) ---------- */
+/* ---------- 3.4 Boot (check existing session) ---------- */
 async function boot() {
   const { data } = await supabaseClient.auth.getUser();
-  if (data && data.user) loadApp(data.user);
-}
 
+  if (data && data.user) {
+    /* Logged in → go straight to the app */
+    document.getElementById('landingScreen')?.classList.add('hidden');
+    loadApp(data.user);
+  } else {
+    /* Not logged in → show landing page */
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('appScreen').classList.add('hidden');
+    if (typeof renderLanding === 'function') {
+      renderLanding();
+    } else {
+      document.getElementById('landingScreen')?.classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
+  }
+}
 
 /* ============================================================
    4. APP BOOTSTRAP (after login)
