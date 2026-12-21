@@ -85,25 +85,26 @@
     <div id="appScreen" class="hidden">
 
       <!-- ---------- HEADER: brand title centered, menu row below ---------- -->
-      <div class="topbar">
+      <!-- ---------- HEADER: brand title centered, menu + actions in one row ---------- -->
+<div class="topbar">
 
-        <!-- Brand title (centered, bold, gradient) -->
-        <div class="brand-title">PrinceWordHub</div>
+  <!-- Brand title (centered, bold, gradient) -->
+  <div class="brand-title">PrinceWordHub</div>
 
-        <!-- Row: menu toggle on the left, bell + logout on the right -->
-        <div class="topbar-row">
-          <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="bottomNav" onclick="toggleMenu()">☰</button>
-          <div class="topbar-actions">
-            <div class="bell" onclick="showSection('notifications')">🔔<span class="dot hidden" id="notifDot">0</span></div>
-            <button class="ghost" style="width:auto;padding:8px 12px;margin:0;font-size:12.5px" onclick="doLogout()">Logout</button>
-          </div>
-        </div>
+  <!-- Row: menu toggle on the LEFT, bell + logout on the RIGHT -->
+  <div class="topbar-row">
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="bottomNav" onclick="toggleMenu()">☰</button>
+    <div class="topbar-actions">
+      <div class="bell" onclick="showSection('notifications')">🔔<span class="dot hidden" id="notifDot">0</span></div>
+      <button class="ghost" style="width:auto;padding:8px 12px;margin:0;font-size:12.5px" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
 
-        <!-- Logged-in email (centered, muted) -->
-        <div class="who" id="whoEmail"></div>
+  <!-- Logged-in email (centered, muted) -->
+  <div class="who" id="whoEmail"></div>
 
-      </div>
-      <!-- ---------- end HEADER ---------- -->
+</div>
+<!-- ---------- end HEADER ---------- -->
 
       <!-- ---------- MAIN CONTENT CARD (every section renders here) ---------- -->
       <div id="contentCard" class="card"></div>
