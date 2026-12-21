@@ -128,43 +128,47 @@ async function doLogin(e) {
 
 /* ---------- 3.3 Logout ---------- */
 /* ---------- 3.3 Logout ---------- */
+/* ---------- 3.3 Logout ---------- */
 async function doLogout() {
   await supabaseClient.auth.signOut();
   currentUser = null;
   currentProfile = null;
 
+  /* Hide everything app-related */
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('bottomNav').classList.add('hidden');
   document.getElementById('menuBackdrop').classList.remove('active');
   document.getElementById('menuToggle').classList.remove('hidden');
   document.getElementById('menuToggle').setAttribute('aria-expanded', 'false');
 
-  /* Back to landing page */
+  /* Back to landing */
   document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('landingScreen').classList.remove('hidden');
   if (typeof renderLanding === 'function') {
     renderLanding();
-  } else {
-    document.getElementById('authScreen').classList.remove('hidden');
   }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
 /* ---------- 3.4 Boot (check existing session) ---------- */
-/* ---------- 3.4 Boot (check existing session) ---------- */
+/* ---------- 3.4 Boot — strict single source of truth ---------- */
+
 async function boot() {
   const { data } = await supabaseClient.auth.getUser();
 
+  /* Always start with all three hidden — then show exactly ONE */
+  document.getElementById('landingScreen').classList.add('hidden');
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.add('hidden');
+
   if (data && data.user) {
-    /* Logged in → go straight to the app */
-    document.getElementById('landingScreen')?.classList.add('hidden');
+    /* Logged in → show the app */
     loadApp(data.user);
   } else {
-    /* Not logged in → show landing page */
-    document.getElementById('authScreen').classList.add('hidden');
-    document.getElementById('appScreen').classList.add('hidden');
+    /* Logged out → show the landing page */
+    document.getElementById('landingScreen').classList.remove('hidden');
     if (typeof renderLanding === 'function') {
       renderLanding();
-    } else {
-      document.getElementById('landingScreen')?.classList.add('hidden');
-      document.getElementById('authScreen').classList.remove('hidden');
     }
   }
 }
@@ -176,9 +180,12 @@ async function boot() {
 /* ---------- 4.1 Load app for a logged-in user ---------- */
 async function loadApp(user) {
   currentUser = user;
+
+  /* Strict separation — hide the other two worlds */
+  document.getElementById('landingScreen').classList.add('hidden');
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.remove('hidden');
-  document.getElementById('whoEmail').textContent = user.email;
+ document.getElementById('whoEmail').textContent = user.email;
 
   const { data: profile, error } = await supabaseClient
     .from('users').select('*').eq('id', user.id).single();
