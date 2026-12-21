@@ -275,3 +275,283 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
 .pill.active { background: rgba(34,211,167,.15); color: var(--accent); }
 .pill.rejected { background: rgba(251,113,133,.15); color: var(--danger); }
 .pill.paid { background: rgba(34,211,167,.15); color: var(--accent); }
+/* ============================================================
+   LANDING PAGE STYLES
+   ============================================================ */
+
+.lp-container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+
+/* ---------- Hero ---------- */
+.lp-hero {
+  text-align: center;
+  padding: 32px 12px 28px;
+  border-bottom: 1px solid rgba(148,163,184,.12);
+  margin-bottom: 20px;
+}
+.lp-badge {
+  width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 800; color: #04120d;
+  background: linear-gradient(135deg, #34f5c5, #22d3a7 45%, #3b82f6);
+  box-shadow: 0 12px 32px rgba(34,211,167,.32);
+}
+.lp-headline {
+  font-size: 28px; font-weight: 800; line-height: 1.2; letter-spacing: -.4px;
+  background: linear-gradient(90deg,#eafff7,#7ef3d6 55%,#8ab8ff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  margin-bottom: 12px;
+}
+.lp-sub {
+  font-size: 15px; color: var(--muted); max-width: 520px;
+  margin: 0 auto 20px; line-height: 1.55;
+}
+.lp-cta {
+  display: inline-block;
+  width: 100%;
+  max-width: 340px;
+  padding: 15px 24px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #04120d;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: linear-gradient(135deg,#34f5c5,#22d3a7 55%,#3b82f6 130%);
+  box-shadow: 0 12px 32px rgba(34,211,167,.32);
+  transition: transform .15s;
+}
+.lp-cta:active { transform: scale(.98); }
+.lp-signin-row {
+  margin-top: 14px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.lp-signin-row a {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---------- Sections ---------- */
+.lp-section { margin-bottom: 32px; }
+.lp-h2 {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 14px;
+  text-align: center;
+  color: var(--text);
+}
+.lp-footnote {
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+/* ---------- Stats ---------- */
+.lp-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.lp-stat {
+  background: rgba(4,9,20,.65);
+  border: 1px solid rgba(148,163,184,.14);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+.lp-stat strong {
+  display: block;
+  font-size: 22px;
+  color: var(--accent);
+}
+.lp-stat span {
+  font-size: 11.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+
+/* ---------- Benefits ---------- */
+.lp-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.lp-card {
+  background: rgba(4,9,20,.65);
+  border: 1px solid rgba(148,163,184,.14);
+  border-radius: 12px;
+  padding: 14px;
+}
+.lp-card-icon { font-size: 22px; margin-bottom: 6px; }
+.lp-card-title { font-size: 14.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.lp-card-text { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* ---------- How steps ---------- */
+.lp-steps { display: flex; flex-direction: column; gap: 10px; }
+.lp-step {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: rgba(4,9,20,.65);
+  border: 1px solid rgba(148,163,184,.14);
+  border-radius: 12px;
+  padding: 14px;
+}
+.lp-step-num {
+  flex-shrink: 0;
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #04120d;
+  background: linear-gradient(135deg, #34f5c5, #22d3a7);
+}
+
+/* ---------- Tiers ---------- */
+.lp-tiers {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.lp-tier {
+  background: rgba(4,9,20,.65);
+  border: 1px solid rgba(148,163,184,.18);
+  border-radius: 14px;
+  padding: 18px 16px;
+  text-align: center;
+}
+.lp-tier-featured {
+  border-color: rgba(34,211,167,.4);
+  background: rgba(34,211,167,.06);
+  box-shadow: 0 10px 30px rgba(34,211,167,.14);
+}
+.lp-tier-name { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.lp-tier-price { font-size: 26px; font-weight: 800; color: var(--text); margin: 6px 0; }
+.lp-tier-meta { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+.lp-tier-btn {
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #04120d;
+  background: linear-gradient(135deg,#34f5c5,#22d3a7 55%,#3b82f6 130%);
+  cursor: pointer;
+}
+
+/* ---------- Expect ---------- */
+.lp-expect { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.lp-expect-col {
+  background: rgba(4,9,20,.65);
+  border-radius: 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(148,163,184,.14);
+}
+.lp-expect-yes { border-color: rgba(34,211,167,.28); }
+.lp-expect-no { border-color: rgba(251,113,133,.28); }
+.lp-expect-col h3 { font-size: 14px; margin-bottom: 8px; }
+.lp-expect-yes h3 { color: var(--accent); }
+.lp-expect-no h3 { color: var(--danger); }
+.lp-expect-col ul { padding-left: 18px; }
+.lp-expect-col li { font-size: 13px; color: var(--muted); margin-bottom: 6px; line-height: 1.5; }
+
+/* ---------- Community ---------- */
+.lp-community { text-align: center; }
+.lp-social-btn {
+  display: inline-block;
+  margin: 6px 6px 0;
+  padding: 11px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #04120d;
+  text-decoration: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg,#34f5c5,#22d3a7);
+}
+
+/* ---------- Founder ---------- */
+.lp-founder-card {
+  display: flex; gap: 14px; align-items: center;
+  background: rgba(4,9,20,.65);
+  border: 1px solid rgba(148,163,184,.14);
+  border-radius: 14px;
+  padding: 16px;
+}
+.lp-founder-photo {
+  width: 72px; height: 72px; border-radius: 50%; object-fit: cover;
+  border: 2px solid rgba(34,211,167,.35);
+  flex-shrink: 0;
+}
+.lp-founder-name { font-size: 15px; font-weight: 800; color: var(--text); }
+.lp-founder-msg { font-size: 13px; color: var(--muted); line-height: 1.55; margin-top: 4px; }
+
+/* ---------- FAQ ---------- */
+.lp-faq { display: flex; flex-direction: column; gap: 8px; }
+.lp-faq-item {
+  background: rgba(4,9,20,.65);
+  border: 1px solid rgba(148,163,184,.14);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.lp-faq-item summary {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+.lp-faq-item summary::-webkit-details-marker { display: none; }
+.lp-faq-item summary::after {
+  content: "+";
+  float: right;
+  color: var(--accent);
+  font-weight: 800;
+}
+.lp-faq-item[open] summary::after { content: "−"; }
+.lp-faq-item p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+/* ---------- Final CTA ---------- */
+.lp-final { text-align: center; }
+
+/* ---------- Footer ---------- */
+.lp-footer {
+  text-align: center;
+  padding: 24px 12px 12px;
+  border-top: 1px solid rgba(148,163,184,.12);
+  margin-top: 24px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.lp-footer-brand {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.lp-footer-links { margin-bottom: 6px; }
+.lp-footer-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+}
+.lp-footer-links a:hover { color: var(--accent); }
+.lp-footer-contact { margin-bottom: 6px; }
+.lp-footer-contact a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.lp-footer-copy { font-size: 11.5px; opacity: .8; }
+
+/* ---------- Larger screens: 2-column benefits ---------- */
+@media (min-width: 520px) {
+  .lp-grid { grid-template-columns: 1fr 1fr; }
+  .lp-tiers { grid-template-columns: repeat(3, 1fr); }
+  .lp-expect { grid-template-columns: 1fr 1fr; }
+}
