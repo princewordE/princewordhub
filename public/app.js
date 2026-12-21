@@ -534,17 +534,23 @@ async function renderProducts() {
       <div class="field"><label>Price (₦)</label><input type="number" id="pPrice" placeholder="20000" min="0" step="0.01" /></div>
       <div class="field"><label>Seller %</label><input type="number" id="pSeller" placeholder="10" min="0" max="100" /></div>
       <div class="field"><label>Platform %</label><input type="number" id="pPlatform" placeholder="90" min="0" max="100" /></div>
-      <div class="field">
-        <label>Access Rule</label>
-        <select id="pAccess">
-          <option value="all">All members</option>
-          <option value="level_2">Level 2+</option>
-          <option value="level_3">Level 3+</option>
-          <option value="silver">Silver tier+</option>
-          <option value="gold">Gold tier only</option>
-        </select>
-      </div>
-      <button type="button" onclick="adminAddProduct()">Add Product</button>
+    <div class="field">
+  <label>Access Rule</label>
+  <select id="pAccess">
+    <option value="all">All members</option>
+    <option value="level_2">Level 2+</option>
+    <option value="level_3">Level 3+</option>
+    <option value="silver">Silver tier+</option>
+    <option value="gold">Gold tier only</option>
+  </select>
+</div>
+<div class="field">
+  <label>Delivery — either upload a file OR paste a link</label>
+  <input type="file" id="pFile" accept="*/*" onchange="onProductFileSelected()" />
+  <div class="small-note" id="pFileName"></div>
+  <input type="text" id="pUrl" placeholder="…or paste a link (Google Drive, YouTube, etc.)" style="margin-top:6px" />
+</div>
+<button type="button" onclick="adminAddProduct()">Add Product</button>
       <div class="msg" id="pMsg"></div>
       <div class="section-title">Existing Products (${products.length})</div>
     `;
