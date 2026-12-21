@@ -258,4 +258,8 @@ function landingGoLegal(tab) {
 }
 
 /* ---------- Auto-run on page load ---------- */
-renderLanding();
+/* Wait a tick so boot() in app.js has a chance to check the session first.
+   If boot() finds a logged-in user, it will hide the landing. */
+setTimeout(() => {
+  renderLanding();
+}, 50);
