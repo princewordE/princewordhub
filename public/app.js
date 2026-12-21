@@ -661,9 +661,12 @@ async function openSalePrompt(productId, title, price) {
 /* ============================================================
    10. MEMBER: WITHDRAW
    ============================================================ */
+
+/* ---------- 10.0 Render withdraw page ---------- */
 async function renderWithdraw() {
   const profile = await refreshProfile();
 
+  /* Load fee + min */
   const { data: settingsRows } = await supabaseClient
     .from('settings').select('key,value').in('key', ['withdrawal_fee', 'min_withdrawal']);
   const map = {};
@@ -671,39 +674,78 @@ async function renderWithdraw() {
   const fee = Number(map.withdrawal_fee || 50);
   const min = Number(map.min_withdrawal || 1000);
 
+  /* Load withdrawal history */
   const { data: history } = await supabaseClient
     .from('withdrawals').select('*').eq('user_id', profile.id)
     .order('created_at', { ascending: false }).limit(20);
 
+  /* Prefill bank details from saved profile */
+  const savedBank = profile.bank_name || '';
+  const savedAcct = profile.account_number || '';
+  const savedName = profile.account_name || '';
+
   document.getElementById('contentCard').innerHTML = `
     <div class="section-title">Request Withdrawal</div>
+
+    <!-- Wallet + fee summary -->
     <div class="dash-grid">
       <div class="stat"><span>Wallet Balance</span><strong>₦${Number(profile.wallet_balance || 0).toLocaleString()}</strong></div>
       <div class="stat"><span>Fee</span><strong>₦${fee}</strong></div>
     </div>
-    <p class="small-note">Minimum withdrawal: ₦${min}. A flat ₦${fee} fee is deducted.</p>
+    <p class="small-note">Minimum withdrawal: ₦${min}. A flat ₦${fee} fee is deducted. Net payout = amount − ₦${fee}.</p>
 
-    <div class="field"><label>Amount (₦)</label><input type="number" id="wAmount" placeholder="${min}" min="${min}" /></div>
-    <div class="field"><label>Bank Name</label><input type="text" id="wBank" placeholder="e.g. First Bank" /></div>
-    <div class="field"><label>Account Number</label><input type="text" id="wAcct" placeholder="0123456789" /></div>
-    <div class="field"><label>Account Name</label><input type="text" id="wName" placeholder="Your name" /></div>
+    <!-- Amount -->
+    <div class="field">
+      <label>Amount (₦)</label>
+      <input type="number" id="wAmount" placeholder="${min}" min="${min}" oninput="updateWithdrawPreview(${fee})" />
+    </div>
+    <div class="small-note" id="wPreview"></div>
+
+    <!-- Bank details (prefilled from profile if saved) -->
+    <div class="section-title" style="margin-top:14px">Bank Details</div>
+    <div class="field"><label>Bank Name</label><input type="text" id="wBank" value="${escapeHtml(savedBank)}" placeholder="e.g. First Bank" /></div>
+    <div class="field"><label>Account Number</label><input type="text" id="wAcct" value="${escapeHtml(savedAcct)}" placeholder="0123456789" /></div>
+    <div class="field"><label>Account Name</label><input type="text" id="wName" value="${escapeHtml(savedName)}" placeholder="Your name" /></div>
 
     <button onclick="submitWithdrawal()">Request Withdrawal</button>
     <div class="msg" id="wMsg"></div>
 
+    <!-- Withdrawal history -->
     <div class="section-title">Withdrawal History</div>
-    ${(!history || history.length === 0) ? '<p class="small-note">No withdrawals yet.</p>' : history.map(w => `
-      <div class="stat" style="margin-bottom:8px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div>
-            <strong>₦${Number(w.requested_amount).toLocaleString()}</strong>
-            <div style="font-size:12px;color:var(--muted)">${new Date(w.created_at).toLocaleString()}</div>
+    ${(!history || history.length === 0) ? '<p class="small-note">No withdrawals yet.</p>' : history.map(w => {
+      const proofHtml = w.status === 'paid' && w.payment_proof
+        ? `<button class="small" style="margin-top:6px" data-proof="${escapeHtml(w.payment_proof)}">📄 View Payment Proof</button>`
+        : '';
+      return `
+        <div class="stat" style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <strong>₦${Number(w.requested_amount).toLocaleString()}</strong>
+              <div style="font-size:12px;color:var(--muted)">Net: ₦${Number(w.net_payout).toLocaleString()} (fee ₦${w.withdrawal_fee})</div>
+              <div style="font-size:12px;color:var(--muted)">${new Date(w.created_at).toLocaleString()}</div>
+            </div>
+            <span class="status-pill ${w.status === 'paid' ? 'status-active' : 'status-pending'}">${w.status}</span>
           </div>
-          <span class="status-pill ${w.status === 'paid' ? 'status-active' : 'status-pending'}">${w.status}</span>
+          ${proofHtml}
         </div>
-      </div>
-    `).join('')}
+      `;
+    }).join('')}
   `;
+
+  /* Wire "view proof" buttons after render */
+  document.querySelectorAll('[data-proof]').forEach(btn => {
+    btn.addEventListener('click', () => openProof(btn.dataset.proof));
+  });
+}
+
+/* ---------- 10.0.1 Live net payout preview ---------- */
+function updateWithdrawPreview(fee) {
+  const el = document.getElementById('wPreview');
+  const amount = Number(document.getElementById('wAmount').value || 0);
+  if (!el) return;
+  if (!amount) { el.textContent = ''; return; }
+  const net = amount - fee;
+  el.textContent = `You will receive ₦${net > 0 ? net.toLocaleString() : 0} after ₦${fee} fee.`;
 }
 
 /* ---------- 10.1 Submit withdrawal request ---------- */
@@ -713,9 +755,29 @@ async function submitWithdrawal() {
   const acct = document.getElementById('wAcct').value.trim();
   const name = document.getElementById('wName').value.trim();
 
-  if (!amount || !bank || !acct || !name) { setMsg('wMsg', 'Fill all fields.', 'error'); return; }
+  if (!amount || !bank || !acct || !name) {
+    setMsg('wMsg', 'Fill all fields.', 'error'); return;
+  }
+
+  /* Confirmation step */
+  const fee = 50; // matches default; the real fee is computed by the RPC anyway
+  if (!confirm(`Withdraw ₦${amount.toLocaleString()}?\n\nNet payout: ₦${(amount - fee).toLocaleString()} after fee.`)) {
+    return;
+  }
+
   setMsg('wMsg', 'Submitting...', '');
 
+  /* Save bank details to profile so next time it's prefilled */
+  const { error: saveErr } = await supabaseClient
+    .from('users')
+    .update({ bank_name: bank, account_number: acct, account_name: name })
+    .eq('id', currentUser.id);
+  if (saveErr) {
+    setMsg('wMsg', 'Could not save bank details: ' + saveErr.message, 'error');
+    return;
+  }
+
+  /* Call the RPC */
   const { data, error } = await supabaseClient.rpc('request_withdrawal', {
     p_amount: amount,
     p_bank_name: bank,
@@ -724,13 +786,15 @@ async function submitWithdrawal() {
   });
 
   if (error) { setMsg('wMsg', error.message, 'error'); return; }
-  if (data.status !== 'pending') { setMsg('wMsg', data.status + ': ' + JSON.stringify(data), 'error'); return; }
+  if (data.status !== 'pending') {
+    setMsg('wMsg', data.status + ': ' + JSON.stringify(data), 'error');
+    return;
+  }
 
   setMsg('wMsg', 'Withdrawal requested. Admin will process it.', 'success');
-  setTimeout(renderWithdraw, 1200);
+  await refreshProfile();
+  setTimeout(renderWithdraw, 1000);
 }
-
-
 /* ============================================================
    11. MEMBER: HISTORY (wallet ledger)
    ============================================================ */
