@@ -506,7 +506,8 @@ async function renderTeam() {
 }
 
 
-/* ============================================================
+/*
+ ============================================================
    9. MEMBER: PRODUCTS (admin add-form + member sell)
    ============================================================ */
 async function renderProducts() {
@@ -595,6 +596,22 @@ async function renderProducts() {
 }
 
 /* ---------- 9.1 Admin: add product ---------- */
+/* ---------- 9.1a Handle product file selection ---------- */
+let productFileToUpload = null;
+function onProductFileSelected() {
+  const input = document.getElementById('pFile');
+  const file = input && input.files && input.files[0];
+  if (!file) { productFileToUpload = null; document.getElementById('pFileName').textContent = ''; return; }
+  if (file.size > 50 * 1024 * 1024) {
+    productFileToUpload = null; input.value = '';
+    document.getElementById('pFileName').textContent = 'File must be 50 MB or smaller.';
+    return;
+  }
+  productFileToUpload = file;
+  document.getElementById('pFileName').textContent = `Selected: ${file.name} (${(file.size/1024/1024).toFixed(2)} MB)`;
+}
+
+
 async function adminAddProduct() {
   if (!currentProfile || currentProfile.role !== 'admin') {
     setMsg('pMsg', 'Admin access only.', 'error'); return;
@@ -606,22 +623,42 @@ async function adminAddProduct() {
   const seller = Number(document.getElementById('pSeller').value);
   const platform = Number(document.getElementById('pPlatform').value);
   const access = document.getElementById('pAccess').value;
+  const urlInput = document.getElementById('pUrl').value.trim();
 
   if (!title || !price) { setMsg('pMsg', 'Title and price are required.', 'error'); return; }
   if (!seller || !platform || seller + platform !== 100) {
     setMsg('pMsg', 'Seller % + Platform % must equal 100.', 'error'); return;
   }
+  if (!productFileToUpload && !urlInput) {
+    setMsg('pMsg', 'Provide a file to upload OR paste a delivery link.', 'error'); return;
+  }
 
   setMsg('pMsg', 'Saving...', '');
+
+  /* If admin uploaded a file, push it to product-files bucket first */
+  let fileUrl = urlInput || null;
+  if (productFileToUpload) {
+    const safeName = productFileToUpload.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const path = `${Date.now()}-${safeName}`;
+    const { error: upErr } = await supabaseClient.storage
+      .from('product-files').upload(path, productFileToUpload, { upsert: false });
+    if (upErr) { setMsg('pMsg', 'Upload failed: ' + upErr.message, 'error'); return; }
+    const { data: publicUrl } = supabaseClient.storage.from('product-files').getPublicUrl(path);
+    fileUrl = publicUrl.publicUrl;
+  }
+
   const { error } = await supabaseClient.from('products').insert({
     title, description: desc, price,
     seller_percent: seller, platform_percent: platform,
     access_rule: access, is_active: true,
+    file_url: fileUrl,
     created_by: currentUser.id
   });
 
   if (error) { setMsg('pMsg', error.message, 'error'); return; }
+
   setMsg('pMsg', 'Product added successfully!', 'success');
+  productFileToUpload = null;
   setTimeout(renderProducts, 900);
 }
 
@@ -658,11 +695,28 @@ async function openSalePrompt(productId, title, price) {
   });
 
   if (error) { alert('Error: ' + error.message); return; }
-  alert('Sale recorded! ' + JSON.stringify(data));
+
+  /* Build the buyer delivery link */
+  const saleId = data && data.sale_id;
+  const deliveryLink = saleId
+    ? `${location.origin}/deliver.html?sale=${saleId}`
+    : null;
+
+  if (deliveryLink) {
+    const msg =
+      `Sale recorded ✅\n\n` +
+      `Seller earns: ₦${Number(data.seller_share || 0).toLocaleString()}\n` +
+      `Platform share: ₦${Number(data.platform_share || 0).toLocaleString()}\n\n` +
+      `Send this link to the buyer so they can access the product:\n\n` +
+      `${deliveryLink}`;
+    prompt('Copy and send this link to the buyer:', deliveryLink);
+  } else {
+    alert('Sale recorded! ' + JSON.stringify(data));
+  }
+
   renderProducts();
   loadNotificationCount();
 }
-
 
 /* ============================================================
    10. MEMBER: WITHDRAW
