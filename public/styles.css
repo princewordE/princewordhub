@@ -1147,3 +1147,25 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
   margin-top: auto;
   padding-top: 24px;
 }
+
+/* ============================================================
+   LANDING EDITOR TOGGLES (in Admin → Settings)
+   ============================================================ */
+.lp-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text);
+  padding: 8px 10px;
+  background: rgba(4,9,20,.5);
+  border: 1px solid rgba(148,163,184,.14);
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.lp-toggle input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
