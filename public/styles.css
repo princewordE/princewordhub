@@ -1117,3 +1117,33 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
   .lp-headline { font-size: 52px; }
   .lp-sec-title { font-size: 40px; }
 }
+
+/* ============================================================
+   PAGE-BY-PAGE LANDING (v3)
+   Only one .lp-sec visible at a time
+   ============================================================ */
+
+/* All sections hidden by default */
+.lp-sec { display: none; }
+.lp-sec-active { display: block; animation: lpFade .28s ease; }
+
+@keyframes lpFade {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Footer stays visible on every page — small margin from the section above */
+.lp-footer { margin-top: 0; }
+
+/* Landing page body — no page-wide vertical scroll between sections */
+#landingScreen .lp-container {
+  min-height: calc(100vh - 160px);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Prev / Next bar sticks to bottom of the page */
+.lp-prevnext {
+  margin-top: auto;
+  padding-top: 24px;
+}
