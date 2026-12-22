@@ -1647,14 +1647,73 @@ async function loadAdminLedger(el) {
   `).join('');
 }
 
+/* ---------- 17.12 Admin: settings editor (Landing form + raw JSON) ---------- */
 async function loadAdminSettings(el) {
   el.innerHTML = '<p class="small-note">Loading settings...</p>';
+
   const { data, error } = await supabaseClient
     .from('settings').select('key, value, description').order('key');
+
   if (error) { el.innerHTML = `<p class="msg error">${error.message}</p>`; return; }
   if (!data || data.length === 0) { el.innerHTML = '<p class="small-note">No settings found.</p>'; return; }
 
-  el.innerHTML = data.map(setting => `
+  /* Find the landing_content row */
+  const landingRow = data.find(r => r.key === 'landing_content');
+  const landing = landingRow ? landingRow.value : {};
+  const otherSettings = data.filter(r => r.key !== 'landing_content');
+
+  /* ---------- Landing editor HTML ---------- */
+  const landingEditor = `
+    <div class="stat" style="margin-bottom:14px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:10px">Landing Page Editor</div>
+      <p class="small-note" style="margin-bottom:12px">Edit what visitors see on the public landing page. Changes are saved to <code>settings.landing_content</code>.</p>
+
+      <!-- Basics -->
+      <div class="field"><label>Headline</label><input type="text" id="lpEdHeadline" value="${escapeHtml(landing.headline || '')}" /></div>
+      <div class="field"><label>Subheadline</label><input type="text" id="lpEdSubheadline" value="${escapeHtml(landing.subheadline || '')}" /></div>
+      <div class="field"><label>Kicker (small text above headline)</label><input type="text" id="lpEdKicker" value="${escapeHtml(landing.kicker || '')}" /></div>
+      <div class="field"><label>Hero CTA button text</label><input type="text" id="lpEdHeroCta" value="${escapeHtml(landing.hero_cta_text || '')}" /></div>
+
+      <!-- Toggles row -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <label class="lp-toggle"><input type="checkbox" id="lpEdEnabled" ${landing.enabled !== false ? 'checked' : ''}/> Show landing page</label>
+        <label class="lp-toggle"><input type="checkbox" id="lpEdShowStats" ${landing.show_stats !== false ? 'checked' : ''}/> Show stats</label>
+        <label class="lp-toggle"><input type="checkbox" id="lpEdShowBenefits" ${landing.show_benefits !== false ? 'checked' : ''}/> Show benefits</label>
+        <label class="lp-toggle"><input type="checkbox" id="lpEdShowHow" ${landing.show_how !== false ? 'checked' : ''}/> Show how steps</label>
+        <label class="lp-toggle"><input type="checkbox" id="lpEdShowTiers" ${landing.show_tiers !== false ? 'checked' : ''}/> Show plans</label>
+        <label class="lp-toggle"><input type="checkbox" id="lpEdShowExpect" ${landing.show_expect !== false ? 'checked' : ''}/> Show what-to-expect</label>
+        <label class="lp-toggle"><input type="checkbox" id="lpEdShowFaq" ${landing.show_faq !== false ? 'checked' : ''}/> Show FAQ</label>
+        <label class="lp-toggle"><input type="checkbox" id="lpEdShowCommunity" ${landing.show_community !== false ? 'checked' : ''}/> Show community</label>
+        <label class="lp-toggle"><input type="checkbox" id="lpEdShowFounder" ${landing.show_founder === true ? 'checked' : ''}/> Show founder</label>
+        <label class="lp-toggle"><input type="checkbox" id="lpEdShowFooter" ${landing.show_footer !== false ? 'checked' : ''}/> Show footer</label>
+      </div>
+
+      <!-- Links -->
+      <div class="field"><label>Telegram link</label><input type="text" id="lpEdTelegram" value="${escapeHtml(landing.telegram_link || '')}" placeholder="https://t.me/yourchannel" /></div>
+      <div class="field"><label>WhatsApp link</label><input type="text" id="lpEdWhatsapp" value="${escapeHtml(landing.whatsapp_link || '')}" placeholder="https://wa.me/..." /></div>
+      <div class="field"><label>Contact email</label><input type="text" id="lpEdContactEmail" value="${escapeHtml(landing.contact_email || '')}" /></div>
+      <div class="field"><label>Contact WhatsApp (text)</label><input type="text" id="lpEdContactWhats" value="${escapeHtml(landing.contact_whatsapp || '')}" /></div>
+
+      <!-- Images -->
+      <div class="field"><label>Logo URL (replaces "P" badge in landing header)</label><input type="text" id="lpEdLogo" value="${escapeHtml(landing.logo_url || '')}" /></div>
+      <div class="field"><label>Hero image URL (replaces the CSS mockup)</label><input type="text" id="lpEdHeroImage" value="${escapeHtml(landing.hero_image || '')}" /></div>
+
+      <!-- Founder -->
+      <div class="field"><label>Founder name</label><input type="text" id="lpEdFounderName" value="${escapeHtml(landing.founder_name || '')}" /></div>
+      <div class="field"><label>Founder photo URL</label><input type="text" id="lpEdFounderPhoto" value="${escapeHtml(landing.founder_photo || '')}" /></div>
+      <div class="field"><label>Founder message</label><input type="text" id="lpEdFounderMsg" value="${escapeHtml(landing.founder_message || '')}" /></div>
+
+      <!-- Footer -->
+      <div class="field"><label>Footer text (short brand tagline)</label><input type="text" id="lpEdFooterText" value="${escapeHtml(landing.footer_text || '')}" /></div>
+      <div class="field"><label>Copyright</label><input type="text" id="lpEdCopyright" value="${escapeHtml(landing.copyright_text || '')}" /></div>
+
+      <button type="button" class="small" onclick="adminSaveLandingEditor()">Save Landing Content</button>
+      <div class="msg" id="lpEdMsg"></div>
+    </div>
+  `;
+
+  /* ---------- Raw JSON editor for the other settings ---------- */
+  const otherEditor = otherSettings.map(setting => `
     <div class="stat" style="margin-bottom:10px">
       <strong style="font-size:13px">${setting.key}</strong>
       <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">${setting.description || ''}</div>
@@ -1662,6 +1721,60 @@ async function loadAdminSettings(el) {
       <button class="small" style="margin-top:6px" onclick="adminSaveSetting('${setting.key}')">Save</button>
     </div>
   `).join('');
+
+  el.innerHTML = `
+    ${landingEditor}
+    <div class="section-title" style="margin-top:20px">Other Settings (raw JSON)</div>
+    ${otherEditor}
+  `;
+}
+
+/* ---------- 17.13b Admin: save landing editor fields ---------- */
+async function adminSaveLandingEditor() {
+  const { data: row } = await supabaseClient
+    .from('settings').select('value').eq('key', 'landing_content').single();
+
+  const current = (row && row.value) || {};
+
+  /* Build updated object — preserve keys we don't edit here (benefits, how_steps, faq, gallery) */
+  const updated = {
+    ...current,
+    headline: document.getElementById('lpEdHeadline').value.trim(),
+    subheadline: document.getElementById('lpEdSubheadline').value.trim(),
+    kicker: document.getElementById('lpEdKicker').value.trim(),
+    hero_cta_text: document.getElementById('lpEdHeroCta').value.trim(),
+    enabled: document.getElementById('lpEdEnabled').checked,
+    show_stats: document.getElementById('lpEdShowStats').checked,
+    show_benefits: document.getElementById('lpEdShowBenefits').checked,
+    show_how: document.getElementById('lpEdShowHow').checked,
+    show_tiers: document.getElementById('lpEdShowTiers').checked,
+    show_expect: document.getElementById('lpEdShowExpect').checked,
+    show_faq: document.getElementById('lpEdShowFaq').checked,
+    show_community: document.getElementById('lpEdShowCommunity').checked,
+    show_founder: document.getElementById('lpEdShowFounder').checked,
+    show_footer: document.getElementById('lpEdShowFooter').checked,
+    telegram_link: document.getElementById('lpEdTelegram').value.trim(),
+    whatsapp_link: document.getElementById('lpEdWhatsapp').value.trim(),
+    contact_email: document.getElementById('lpEdContactEmail').value.trim(),
+    contact_whatsapp: document.getElementById('lpEdContactWhats').value.trim(),
+    logo_url: document.getElementById('lpEdLogo').value.trim(),
+    hero_image: document.getElementById('lpEdHeroImage').value.trim(),
+    founder_name: document.getElementById('lpEdFounderName').value.trim(),
+    founder_photo: document.getElementById('lpEdFounderPhoto').value.trim(),
+    founder_message: document.getElementById('lpEdFounderMsg').value.trim(),
+    footer_text: document.getElementById('lpEdFooterText').value.trim(),
+    copyright_text: document.getElementById('lpEdCopyright').value.trim()
+  };
+
+  setMsg('lpEdMsg', 'Saving...', '');
+
+  const { error } = await supabaseClient
+    .from('settings')
+    .update({ value: updated, updated_by: currentUser.id, updated_at: new Date().toISOString() })
+    .eq('key', 'landing_content');
+
+  if (error) { setMsg('lpEdMsg', error.message, 'error'); return; }
+  setMsg('lpEdMsg', 'Landing content saved ✓ (refresh landing to see)', 'success');
 }
 
 async function adminSaveSetting(key) {
