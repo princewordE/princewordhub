@@ -1721,31 +1721,57 @@ async function adminRejectWithdrawal(id) {
 
 /* ---------- 17.10 Admin: members list ---------- */
 async function loadAdminMembers(el) {
-  el.innerHTML = '<p class="small-note">Loading members...</p>';
-
-  const { data, error } = await supabaseClient
-    .from('users')
-    .select('id, full_name, email, referral_code, tier, level, status, wallet_balance')
-    .order('created_at', { ascending: false }).limit(100);
-
-  if (error) { el.innerHTML = `<p class="msg error">${error.message}</p>`; return; }
-  if (!data || data.length === 0) { el.innerHTML = '<p class="small-note">No members yet.</p>'; return; }
-
   el.innerHTML = data.map(member => `
-    <div class="stat" style="margin-bottom:8px">
-      <div style="display:flex;justify-content:space-between">
-        <div>
-          <strong>${member.full_name || '—'} <span class="pill ${member.status}">${member.status}</span></strong>
-          <div style="font-size:12px;color:var(--muted)">${member.email || ''} · ${member.referral_code || ''} · L${member.level}</div>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:2px">
-            <span class="${tierClass(member.tier)}">${tierLabel(member.tier)}</span>
-          </div>
+  <div class="stat" style="margin-bottom:8px">
+    <div style="display:flex;justify-content:space-between">
+      <div>
+        <strong>${member.full_name || '—'} <span class="pill ${member.status}">${member.status}</span></strong>
+        <div style="font-size:12px;color:var(--muted)">${member.email || ''} · ${member.referral_code || ''} · L${member.level}</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:2px">
+          <span class="${tierClass(member.tier)}">${tierLabel(member.tier)}</span>
         </div>
-        <strong style="color:var(--accent)">₦${Number(member.wallet_balance || 0).toLocaleString()}</strong>
       </div>
+      <strong style="color:var(--accent)">₦${Number(member.wallet_balance || 0).toLocaleString()}</strong>
     </div>
-  `).join('');
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <button class="small" style="flex:1" onclick="adminReseatUser('${member.id}', '${escapeHtml(member.full_name || member.email || '')}')">Re-seat in Galaxy</button>
+    </div>
+  </div>
+`).join('');
+
+/* ---------- Admin: re-seat a user into another Galaxy ---------- */
+async function adminReseatUser(userId, userName) {
+  if (!currentProfile || currentProfile.role !== 'admin') {
+    alert('Admin only.'); return;
+  }
+
+  const targetGalaxyId = prompt(
+    `Re-seat "${userName}" into which Galaxy?\n\n` +
+    `Paste the full Galaxy ID (UUID) — you can find it on the member's Rush Hour page.\n` +
+    `e.g. copy the #xxxxxx short ID → but paste the FULL uuid here.`
+  );
+  if (!targetGalaxyId) return;
+
+  const trimmed = targetGalaxyId.trim();
+  /* Basic uuid format check */
+  const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuidRe.test(trimmed)) {
+    alert('That does not look like a valid Galaxy UUID.\n\nTip: open the target user\'s Rush Hour page in another tab, open DevTools (or inspect), and copy the full galaxy id from the request. Or run this in Supabase:\n\nselect id, root_user_id, cycle_number, filled_slots from galaxies order by created_at desc limit 10;');
+    return;
+  }
+
+  if (!confirm(`Move "${userName}" into Galaxy ${trimmed.slice(0,8)}…?\n\nThis will:\n• Remove them from their current Galaxy\n• Place them in the target Galaxy (next free slot)\n• Set their upline = the target Galaxy\'s root\n\nTheir wallet, level, points are NOT affected.`)) return;
+
+  const { data, error } = await supabaseClient.rpc('reseat_user', {
+    p_user_id: userId,
+    p_target_galaxy_id: trimmed
+  });
+
+  if (error) { alert('Error: ' + error.message); return; }
+  alert('Re-seated: ' + JSON.stringify(data));
+  loadAdminMembers(document.getElementById('adminPanel'));
 }
+
 
 /* ---------- 17.11 Admin: platform ledger ---------- */
 async function loadAdminLedger(el) {
