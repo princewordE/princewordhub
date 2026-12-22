@@ -541,4 +541,5 @@ function backToLanding() {
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('landingScreen').classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
-}
+
+
