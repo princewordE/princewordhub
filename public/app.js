@@ -10,11 +10,9 @@ const SUPABASE_URL = "https://eapqhsewqefusmefezvb.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_r579OoDM_3o29UumPSoihw_JEo3niob";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-/* Tier display metadata */
 const TIER_LABELS = { starter: 'Starter (Bronze)', silver: 'Silver', gold: 'Gold' };
 const TIER_CEILINGS = { starter: 160000, silver: 240000, gold: 400000 };
 
-/* Runtime state */
 let currentUser = null;
 let currentProfile = null;
 let currentSection = 'home';
@@ -24,13 +22,12 @@ let pendingUpgradeTier = null;
 let pendingUpgradeAmount = null;
 let adminSubTab = 'payments';
 let selectedProofFile = null;
+let productFileToUpload = null;
 
 
 /* ============================================================
    2. HELPERS
    ============================================================ */
-
-/* ---------- 2.1 Tab switching (login / signup) ---------- */
 function showTab(which) {
   const isLogin = which === 'login';
   document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
@@ -39,7 +36,6 @@ function showTab(which) {
   document.getElementById('tabSignup').classList.toggle('active', !isLogin);
 }
 
-/* ---------- 2.2 Generic message setter ---------- */
 function setMsg(id, text, type) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -47,19 +43,13 @@ function setMsg(id, text, type) {
   el.className = 'msg ' + (type || '');
 }
 
-/* ---------- 2.3 Tier helpers ---------- */
-function tierLabel(t) {
-  return TIER_LABELS[t] || t || 'Starter (Bronze)';
-}
+function tierLabel(t) { return TIER_LABELS[t] || t || 'Starter (Bronze)'; }
 function tierClass(t) {
   const tier = Object.prototype.hasOwnProperty.call(TIER_LABELS, t) ? t : 'starter';
   return 'tier-badge tier-' + tier;
 }
-function tierCeiling(t) {
-  return TIER_CEILINGS[t] || TIER_CEILINGS.starter;
-}
+function tierCeiling(t) { return TIER_CEILINGS[t] || TIER_CEILINGS.starter; }
 
-/* ---------- 2.4 Referral code normalization ---------- */
 function normalizeRef(raw) {
   let v = (raw || '').trim().toUpperCase();
   if (!v) return '';
@@ -72,21 +62,16 @@ function normalizeRef(raw) {
   return v;
 }
 
-/* ---------- 2.5 Safe HTML escape ---------- */
 function escapeHtml(s) {
   return String(s || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 
 /* ============================================================
-   3. AUTH (signup / login / logout / boot)
+   3. AUTH
    ============================================================ */
-
-/* ---------- 3.1 Sign Up ---------- */
 async function doSignup(e) {
   e.preventDefault();
   const btn = document.getElementById('signupBtn');
@@ -109,7 +94,6 @@ async function doSignup(e) {
   setMsg('signupMsg', 'Account created! Check your email to confirm, then sign in.', 'success');
 }
 
-/* ---------- 3.2 Login ---------- */
 async function doLogin(e) {
   e.preventDefault();
   const btn = document.getElementById('loginBtn');
@@ -127,21 +111,17 @@ async function doLogin(e) {
 }
 
 /* ---------- 3.3 Logout ---------- */
-/* ---------- 3.3 Logout ---------- */
-/* ---------- 3.3 Logout ---------- */
 async function doLogout() {
   await supabaseClient.auth.signOut();
   currentUser = null;
   currentProfile = null;
 
-  /* Hide everything app-related */
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('bottomNav').classList.add('hidden');
   document.getElementById('menuBackdrop').classList.remove('active');
   document.getElementById('menuToggle').classList.remove('hidden');
   document.getElementById('menuToggle').setAttribute('aria-expanded', 'false');
 
-  /* Back to landing */
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('landingScreen').classList.remove('hidden');
   if (typeof renderLanding === 'function') {
@@ -150,42 +130,35 @@ async function doLogout() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-/* ---------- 3.4 Boot (check existing session) ---------- */
-/* ---------- 3.4 Boot — strict single source of truth ---------- */
-/* ---------- 3.4 Boot — strict single source of truth ---------- */
 /* ---------- 3.4 Boot — strict single source of truth ---------- */
 async function boot() {
   const { data } = await supabaseClient.auth.getUser();
 
-  /* Always start with all three hidden — then show exactly ONE */
   document.getElementById('landingScreen').classList.add('hidden');
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.add('hidden');
 
   if (data && data.user) {
-    /* Logged in → show the app */
     loadApp(data.user);
   } else {
-    /* Logged out → show the landing page */
     document.getElementById('landingScreen').classList.remove('hidden');
     if (typeof renderLanding === 'function') {
       renderLanding();
     }
   }
 }
-/* ============================================================
-   4. APP BOOTSTRAP (after login)
-   ============================================================ */
 
-/* ---------- 4.1 Load app for a logged-in user ---------- */
+
+/* ============================================================
+   4. APP BOOTSTRAP
+   ============================================================ */
 async function loadApp(user) {
   currentUser = user;
 
-  /* Strict separation — hide the other two worlds */
   document.getElementById('landingScreen').classList.add('hidden');
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.remove('hidden');
- document.getElementById('whoEmail').textContent = user.email;
+  document.getElementById('whoEmail').textContent = user.email;
 
   const { data: profile, error } = await supabaseClient
     .from('users').select('*').eq('id', user.id).single();
@@ -197,11 +170,9 @@ async function loadApp(user) {
   }
   currentProfile = profile;
 
-  /* Show Admin Dashboard nav item only for admins */
   const adminNav = document.getElementById('adminNavItem');
   if (adminNav) adminNav.classList.toggle('hidden', profile.role !== 'admin');
 
-  /* Route by status */
   if (profile.status === 'pending') {
     document.getElementById('bottomNav').classList.add('hidden');
     document.getElementById('menuBackdrop').classList.remove('active');
@@ -219,7 +190,6 @@ async function loadApp(user) {
   loadNotificationCount();
 }
 
-/* ---------- 4.2 Refresh profile from DB ---------- */
 async function refreshProfile() {
   const { data } = await supabaseClient.from('users').select('*').eq('id', currentUser.id).single();
   if (data) currentProfile = data;
@@ -230,8 +200,6 @@ async function refreshProfile() {
 /* ============================================================
    5. PAYMENT PAGE (pending users)
    ============================================================ */
-
-/* ---------- 5.1 Render registration payment page ---------- */
 async function renderPaymentPage(profile) {
   const { data: settingsRows } = await supabaseClient
     .from('settings').select('key,value').in('key', ['bank_details', 'tier_amounts']);
@@ -283,13 +251,11 @@ async function renderPaymentPage(profile) {
   document.getElementById('contentCard').innerHTML = html;
 }
 
-/* ---------- 5.2 Copy account number ---------- */
 function copyAcct() {
   const el = document.getElementById('acctNo');
   if (el) navigator.clipboard?.writeText(el.textContent.trim());
 }
 
-/* ---------- 5.3 Proof file selected ---------- */
 function onProofSelected() {
   const f = document.getElementById('proofInput').files[0];
   if (!f) return;
@@ -299,7 +265,6 @@ function onProofSelected() {
      <input type="file" id="proofInput" accept="image/*" onchange="onProofSelected()" />`;
 }
 
-/* ---------- 5.4 Upload proof + insert payment ---------- */
 async function submitPayment(userId, amount) {
   if (!selectedProofFile) { setMsg('payMsg', 'Select your payment proof first.', 'error'); return; }
   setMsg('payMsg', 'Uploading proof...', '');
@@ -327,8 +292,6 @@ async function submitPayment(userId, amount) {
 /* ============================================================
    6. MENU + SECTION ROUTER
    ============================================================ */
-
-/* ---------- 6.1 Toggle the slide-in drawer ---------- */
 function toggleMenu() {
   const menu = document.getElementById('bottomNav');
   const backdrop = document.getElementById('menuBackdrop');
@@ -346,7 +309,6 @@ function toggleMenu() {
   }
 }
 
-/* ---------- 6.2 Central section router ---------- */
 function showSection(sec) {
   currentSection = sec;
 
@@ -354,12 +316,10 @@ function showSection(sec) {
     n.classList.toggle('active', n.dataset.sec === sec)
   );
 
-  /* Close drawer */
   document.getElementById('bottomNav').classList.add('hidden');
   document.getElementById('menuBackdrop').classList.remove('active');
   document.getElementById('menuToggle').setAttribute('aria-expanded', 'false');
 
-  /* Route */
   if (sec === 'home') renderHome();
   else if (sec === 'team') renderTeam();
   else if (sec === 'rushhour') renderRushHour();
@@ -385,15 +345,12 @@ async function renderHome() {
     .from('users').select('id', { count: 'exact', head: true })
     .eq('referred_by', profile.id);
 
-  /* Check fresh Rush Hour notification */
   const { data: rhNotif, error: rhNotifError } = await supabaseClient
-    .from('notifications')
-    .select('*')
+    .from('notifications').select('*')
     .eq('user_id', currentUser.id)
     .eq('notification_type', 'rush_hour_ready')
     .eq('is_read', false)
-    .order('created_at', { ascending: false })
-    .limit(1);
+    .order('created_at', { ascending: false }).limit(1);
 
   let rushHourBanner = '';
   if (rhNotifError) {
@@ -414,21 +371,18 @@ async function renderHome() {
       <div style="font-weight:700;font-size:16px">Welcome, ${profile.full_name || 'Member'}</div>
       <span class="status-pill status-active">Active</span>
     </div>
-
     <div class="dash-grid">
       <div class="stat"><span>Wallet</span><strong>₦${Number(profile.wallet_balance || 0).toLocaleString()}</strong></div>
       <div class="stat"><span>Level</span><strong>L${profile.level || 1}</strong></div>
       <div class="stat"><span>Points</span><strong>${profile.points || 0}</strong></div>
       <div class="stat"><span>Direct Team</span><strong>${teamCount || 0}</strong></div>
     </div>
-
     <div class="section-title">Your ID & Referral Link</div>
     <div class="bank-box" style="border-style:solid">
       <span>Your ID / Referral Code</span><strong>${profile.referral_code}</strong>
     </div>
     <div class="ref-link" id="refLink">${referralLink}</div>
     <button class="copy-btn" style="width:100%;margin-top:8px;padding:10px" onclick="copyRef()">Copy Referral Link</button>
-
     <div class="section-title">Your Plan</div>
     <div class="bank-box" style="border-style:solid;display:flex;justify-content:space-between;align-items:center">
       <div>
@@ -442,7 +396,6 @@ async function renderHome() {
   `;
 }
 
-/* Copy referral link */
 function copyRef() {
   const el = document.getElementById('refLink');
   if (el) navigator.clipboard?.writeText(el.textContent.trim());
@@ -450,14 +403,13 @@ function copyRef() {
 
 
 /* ============================================================
-   8. MEMBER: TEAM (tree view)
+   8. MEMBER: TEAM
    ============================================================ */
 async function renderTeam() {
   document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading team...</p>';
 
   const { data, error } = await supabaseClient
-    .from('users')
-    .select('id, full_name, email, referral_code, referred_by, level, status, created_at')
+    .from('users').select('id, full_name, email, referral_code, referred_by, level, status, created_at')
     .order('created_at', { ascending: true });
 
   if (error) {
@@ -473,7 +425,6 @@ async function renderTeam() {
     childrenMap[user.referred_by].push(user);
   });
 
-  /* Recursive downline count (safe against loops) */
   function countDownline(userId, ancestors = new Set()) {
     if (ancestors.has(userId)) return 0;
     const nextAncestors = new Set(ancestors);
@@ -483,7 +434,6 @@ async function renderTeam() {
     );
   }
 
-  /* Recursive tree render */
   function renderTree(userId, depth, maxDepth) {
     if (depth > maxDepth) return '';
     const children = childrenMap[userId] || [];
@@ -535,9 +485,8 @@ async function renderTeam() {
 }
 
 
-/*
- ============================================================
-   9. MEMBER: PRODUCTS (admin add-form + member sell)
+/* ============================================================
+   9. MEMBER: PRODUCTS
    ============================================================ */
 async function renderProducts() {
   document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading products...</p>';
@@ -555,7 +504,6 @@ async function renderProducts() {
   const products = data || [];
   let html = '';
 
-  /* Admin: add-product form */
   if (isAdmin) {
     html += `
       <div class="section-title">Add New Product</div>
@@ -564,23 +512,23 @@ async function renderProducts() {
       <div class="field"><label>Price (₦)</label><input type="number" id="pPrice" placeholder="20000" min="0" step="0.01" /></div>
       <div class="field"><label>Seller %</label><input type="number" id="pSeller" placeholder="10" min="0" max="100" /></div>
       <div class="field"><label>Platform %</label><input type="number" id="pPlatform" placeholder="90" min="0" max="100" /></div>
-    <div class="field">
-  <label>Access Rule</label>
-  <select id="pAccess">
-    <option value="all">All members</option>
-    <option value="level_2">Level 2+</option>
-    <option value="level_3">Level 3+</option>
-    <option value="silver">Silver tier+</option>
-    <option value="gold">Gold tier only</option>
-  </select>
-</div>
-<div class="field">
-  <label>Delivery — either upload a file OR paste a link</label>
-  <input type="file" id="pFile" accept="*/*" onchange="onProductFileSelected()" />
-  <div class="small-note" id="pFileName"></div>
-  <input type="text" id="pUrl" placeholder="…or paste a link (Google Drive, YouTube, etc.)" style="margin-top:6px" />
-</div>
-<button type="button" onclick="adminAddProduct()">Add Product</button>
+      <div class="field">
+        <label>Access Rule</label>
+        <select id="pAccess">
+          <option value="all">All members</option>
+          <option value="level_2">Level 2+</option>
+          <option value="level_3">Level 3+</option>
+          <option value="silver">Silver tier+</option>
+          <option value="gold">Gold tier only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Delivery — either upload a file OR paste a link</label>
+        <input type="file" id="pFile" accept="*/*" onchange="onProductFileSelected()" />
+        <div class="small-note" id="pFileName"></div>
+        <input type="text" id="pUrl" placeholder="…or paste a link (Google Drive, YouTube, etc.)" style="margin-top:6px" />
+      </div>
+      <button type="button" onclick="adminAddProduct()">Add Product</button>
       <div class="msg" id="pMsg"></div>
       <div class="section-title">Existing Products (${products.length})</div>
     `;
@@ -588,7 +536,6 @@ async function renderProducts() {
     html += `<div class="section-title">Available Products (${products.length})</div>`;
   }
 
-  /* Product list */
   if (products.length === 0) {
     html += '<p class="small-note">No products available yet. Admin will add them soon.</p>';
   } else {
@@ -624,9 +571,6 @@ async function renderProducts() {
   document.getElementById('contentCard').innerHTML = html;
 }
 
-/* ---------- 9.1 Admin: add product ---------- */
-/* ---------- 9.1a Handle product file selection ---------- */
-let productFileToUpload = null;
 function onProductFileSelected() {
   const input = document.getElementById('pFile');
   const file = input && input.files && input.files[0];
@@ -639,7 +583,6 @@ function onProductFileSelected() {
   productFileToUpload = file;
   document.getElementById('pFileName').textContent = `Selected: ${file.name} (${(file.size/1024/1024).toFixed(2)} MB)`;
 }
-
 
 async function adminAddProduct() {
   if (!currentProfile || currentProfile.role !== 'admin') {
@@ -664,7 +607,6 @@ async function adminAddProduct() {
 
   setMsg('pMsg', 'Saving...', '');
 
-  /* If admin uploaded a file, push it to product-files bucket first */
   let fileUrl = urlInput || null;
   if (productFileToUpload) {
     const safeName = productFileToUpload.name.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -691,7 +633,6 @@ async function adminAddProduct() {
   setTimeout(renderProducts, 900);
 }
 
-/* ---------- 9.2 Admin: toggle product active ---------- */
 async function adminToggleProduct(id, currentlyActive) {
   if (!currentProfile || currentProfile.role !== 'admin') { alert('Admin access only.'); return; }
   const { error } = await supabaseClient
@@ -700,7 +641,6 @@ async function adminToggleProduct(id, currentlyActive) {
   await renderProducts();
 }
 
-/* ---------- 9.3 Admin: delete product ---------- */
 async function adminDeleteProduct(id) {
   if (!currentProfile || currentProfile.role !== 'admin') { alert('Admin access only.'); return; }
   if (!confirm('Delete this product? This cannot be undone.')) return;
@@ -709,7 +649,6 @@ async function adminDeleteProduct(id) {
   await renderProducts();
 }
 
-/* ---------- 9.4 Member: sell a product ---------- */
 async function openSalePrompt(productId, title, price) {
   title = decodeURIComponent(title);
   const buyerName = prompt(`Selling: ${title} (₦${price})\n\nBuyer's name:`) || '';
@@ -725,20 +664,11 @@ async function openSalePrompt(productId, title, price) {
 
   if (error) { alert('Error: ' + error.message); return; }
 
-  /* Build the buyer delivery link */
   const saleId = data && data.sale_id;
-  const deliveryLink = saleId
-    ? `${location.origin}/deliver.html?sale=${saleId}`
-    : null;
+  const deliveryLink = saleId ? `${location.origin}/deliver.html?sale=${saleId}` : null;
 
   if (deliveryLink) {
-    const msg =
-      `Sale recorded ✅\n\n` +
-      `Seller earns: ₦${Number(data.seller_share || 0).toLocaleString()}\n` +
-      `Platform share: ₦${Number(data.platform_share || 0).toLocaleString()}\n\n` +
-      `Send this link to the buyer so they can access the product:\n\n` +
-      `${deliveryLink}`;
-    prompt('Copy and send this link to the buyer:', deliveryLink);
+    prompt('Sale recorded ✅. Copy and send this link to the buyer:', deliveryLink);
   } else {
     alert('Sale recorded! ' + JSON.stringify(data));
   }
@@ -747,15 +677,13 @@ async function openSalePrompt(productId, title, price) {
   loadNotificationCount();
 }
 
+
 /* ============================================================
    10. MEMBER: WITHDRAW
    ============================================================ */
-
-/* ---------- 10.0 Render withdraw page ---------- */
 async function renderWithdraw() {
   const profile = await refreshProfile();
 
-  /* Load fee + min */
   const { data: settingsRows } = await supabaseClient
     .from('settings').select('key,value').in('key', ['withdrawal_fee', 'min_withdrawal']);
   const map = {};
@@ -763,34 +691,28 @@ async function renderWithdraw() {
   const fee = Number(map.withdrawal_fee || 50);
   const min = Number(map.min_withdrawal || 1000);
 
-  /* Load withdrawal history */
   const { data: history } = await supabaseClient
     .from('withdrawals').select('*').eq('user_id', profile.id)
     .order('created_at', { ascending: false }).limit(20);
 
-  /* Prefill bank details from saved profile */
   const savedBank = profile.bank_name || '';
   const savedAcct = profile.account_number || '';
   const savedName = profile.account_name || '';
 
   document.getElementById('contentCard').innerHTML = `
     <div class="section-title">Request Withdrawal</div>
-
-    <!-- Wallet + fee summary -->
     <div class="dash-grid">
       <div class="stat"><span>Wallet Balance</span><strong>₦${Number(profile.wallet_balance || 0).toLocaleString()}</strong></div>
       <div class="stat"><span>Fee</span><strong>₦${fee}</strong></div>
     </div>
     <p class="small-note">Minimum withdrawal: ₦${min}. A flat ₦${fee} fee is deducted. Net payout = amount − ₦${fee}.</p>
 
-    <!-- Amount -->
     <div class="field">
       <label>Amount (₦)</label>
       <input type="number" id="wAmount" placeholder="${min}" min="${min}" oninput="updateWithdrawPreview(${fee})" />
     </div>
     <div class="small-note" id="wPreview"></div>
 
-    <!-- Bank details (prefilled from profile if saved) -->
     <div class="section-title" style="margin-top:14px">Bank Details</div>
     <div class="field"><label>Bank Name</label><input type="text" id="wBank" value="${escapeHtml(savedBank)}" placeholder="e.g. First Bank" /></div>
     <div class="field"><label>Account Number</label><input type="text" id="wAcct" value="${escapeHtml(savedAcct)}" placeholder="0123456789" /></div>
@@ -799,7 +721,6 @@ async function renderWithdraw() {
     <button onclick="submitWithdrawal()">Request Withdrawal</button>
     <div class="msg" id="wMsg"></div>
 
-    <!-- Withdrawal history -->
     <div class="section-title">Withdrawal History</div>
     ${(!history || history.length === 0) ? '<p class="small-note">No withdrawals yet.</p>' : history.map(w => {
       const proofHtml = w.status === 'paid' && w.payment_proof
@@ -821,13 +742,11 @@ async function renderWithdraw() {
     }).join('')}
   `;
 
-  /* Wire "view proof" buttons after render */
   document.querySelectorAll('[data-proof]').forEach(btn => {
     btn.addEventListener('click', () => openProof(btn.dataset.proof));
   });
 }
 
-/* ---------- 10.0.1 Live net payout preview ---------- */
 function updateWithdrawPreview(fee) {
   const el = document.getElementById('wPreview');
   const amount = Number(document.getElementById('wAmount').value || 0);
@@ -837,7 +756,6 @@ function updateWithdrawPreview(fee) {
   el.textContent = `You will receive ₦${net > 0 ? net.toLocaleString() : 0} after ₦${fee} fee.`;
 }
 
-/* ---------- 10.1 Submit withdrawal request ---------- */
 async function submitWithdrawal() {
   const amount = Number(document.getElementById('wAmount').value);
   const bank = document.getElementById('wBank').value.trim();
@@ -848,15 +766,13 @@ async function submitWithdrawal() {
     setMsg('wMsg', 'Fill all fields.', 'error'); return;
   }
 
-  /* Confirmation step */
-  const fee = 50; // matches default; the real fee is computed by the RPC anyway
+  const fee = 50;
   if (!confirm(`Withdraw ₦${amount.toLocaleString()}?\n\nNet payout: ₦${(amount - fee).toLocaleString()} after fee.`)) {
     return;
   }
 
   setMsg('wMsg', 'Submitting...', '');
 
-  /* Save bank details to profile so next time it's prefilled */
   const { error: saveErr } = await supabaseClient
     .from('users')
     .update({ bank_name: bank, account_number: acct, account_name: name })
@@ -866,7 +782,6 @@ async function submitWithdrawal() {
     return;
   }
 
-  /* Call the RPC */
   const { data, error } = await supabaseClient.rpc('request_withdrawal', {
     p_amount: amount,
     p_bank_name: bank,
@@ -884,8 +799,10 @@ async function submitWithdrawal() {
   await refreshProfile();
   setTimeout(renderWithdraw, 1000);
 }
+
+
 /* ============================================================
-   11. MEMBER: HISTORY (wallet ledger)
+   11. MEMBER: HISTORY
    ============================================================ */
 async function renderHistory() {
   const { data, error } = await supabaseClient
@@ -935,7 +852,6 @@ async function renderRushHour() {
   }
   const logs = data || [];
 
-  /* Current Galaxy info */
   const { data: members, error: memberError } = await supabaseClient
     .from('matrix_members').select('galaxy_id, slot_number, depth_level')
     .eq('user_id', currentUser.id).limit(1);
@@ -974,7 +890,6 @@ async function renderRushHour() {
     }
   }
 
-  /* Admin-only: simulate button */
   const adminTest = currentProfile && currentProfile.role === 'admin'
     ? '<button class="small" style="margin-top:10px;width:100%" onclick="adminSimulateRushHour()">🧪 Admin: Simulate Galaxy Complete</button>'
     : '';
@@ -982,12 +897,9 @@ async function renderRushHour() {
   document.getElementById('contentCard').innerHTML = `
     <div class="section-title">⚡ Rush Hour</div>
     <p class="small-note">When your Galaxy fills all 127 slots, your cycle completes automatically — cycle reward is credited, the re-entry fee is debited, and you are re-seated as root of a new Galaxy (Cycle +1).</p>
-
     <div class="section-title">Current Galaxy</div>
     ${galaxyInfo}
-
     ${adminTest}
-
     <div class="section-title">Cycle History (${logs.length})</div>
     ${logs.length === 0 ? '<p class="small-note">No completed cycles yet.</p>' : logs.map(log => `
       <div class="stat" style="margin-bottom:8px">
@@ -1007,7 +919,6 @@ async function renderRushHour() {
   `;
 }
 
-/* ---------- 12.1 Admin: simulate galaxy complete ---------- */
 async function adminSimulateRushHour() {
   if (!currentProfile || currentProfile.role !== 'admin') { alert('Admin only.'); return; }
   if (!confirm('This will run complete_galaxy() on YOUR current Galaxy. Continue?')) return;
@@ -1076,22 +987,18 @@ async function renderProfile() {
   `;
 }
 
-/* ---------- 13.1 Copy referral from profile ---------- */
 function copyProfRef() {
   const element = document.getElementById('profRefLink');
   if (element) navigator.clipboard?.writeText(element.textContent.trim());
 }
 
-/* ---------- 13.2 Save profile (name + phone) ---------- */
 async function saveProfile() {
   const full_name = document.getElementById('profName').value.trim();
   const phone = document.getElementById('profPhone').value.trim();
   setMsg('profMsg', 'Saving...', '');
 
   const { error } = await supabaseClient
-    .from('users')
-    .update({ full_name, phone })
-    .eq('id', currentUser.id);
+    .from('users').update({ full_name, phone }).eq('id', currentUser.id);
 
   if (error) { setMsg('profMsg', error.message, 'error'); return; }
   setMsg('profMsg', 'Profile updated.', 'success');
@@ -1099,7 +1006,6 @@ async function saveProfile() {
   loadNotificationCount();
 }
 
-/* ---------- 13.3 Change password ---------- */
 async function changePassword() {
   const password = document.getElementById('profPass').value;
   if (!password || password.length < 6) {
@@ -1117,7 +1023,7 @@ async function changePassword() {
 
 
 /* ============================================================
-   14. MEMBER: UPGRADE (tier upgrade, bank transfer)
+   14. MEMBER: UPGRADE
    ============================================================ */
 async function renderUpgrade() {
   document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading upgrade options...</p>';
@@ -1174,10 +1080,8 @@ async function renderUpgrade() {
       <span>Current Plan</span>
       <strong><span class="${tierClass(currentTier)}">${escapeHtml(tierLabel(currentTier))}</span></strong>
     </div>
-
     <div class="section-title">Available Upgrades</div>
     ${options || '<p class="small-note">You are on the highest tier.</p>'}
-
     ${options ? `
       <div class="section-title">Payment Details</div>
       <div class="bank-box">
@@ -1188,7 +1092,6 @@ async function renderUpgrade() {
         </div>
         <span style="margin-top:8px">Account Name</span><strong>${escapeHtml(bank.account_name || '—')}</strong>
       </div>
-
       <div id="upgradeProof" style="margin-top:14px">
         <div class="section-title">After Paying</div>
         <label class="upload-box" for="upProofInput" id="upUploadBox">
@@ -1207,7 +1110,6 @@ async function renderUpgrade() {
   upgradeProofFile = null;
 }
 
-/* ---------- 14.1 Pick which tier to upgrade to ---------- */
 function submitUpgrade(tierKey, amount) {
   const availableTier = ['starter', 'silver', 'gold'].includes(tierKey);
   if (!availableTier || !Number.isFinite(amount) || amount <= 0) {
@@ -1219,7 +1121,6 @@ function submitUpgrade(tierKey, amount) {
   setMsg('upMsg', `Ready to pay ₦${amount.toLocaleString()} for ${tierLabel(tierKey)}. Upload proof then submit.`, 'success');
 }
 
-/* ---------- 14.2 Proof selected ---------- */
 function onUpgradeProofSelected() {
   const input = document.getElementById('upProofInput');
   const file = input && input.files && input.files[0];
@@ -1230,19 +1131,16 @@ function onUpgradeProofSelected() {
     document.getElementById('upFileName').textContent = '';
     setMsg('upMsg', 'Upload an image file as payment proof.', 'error'); return;
   }
-
   if (file.size > 10 * 1024 * 1024) {
     upgradeProofFile = null; input.value = '';
     document.getElementById('upFileName').textContent = '';
     setMsg('upMsg', 'Payment proof must be 10 MB or smaller.', 'error'); return;
   }
-
   upgradeProofFile = file;
   document.getElementById('upFileName').textContent = `Selected: ${file.name}`;
   setMsg('upMsg', '', '');
 }
 
-/* ---------- 14.3 Submit upgrade payment ---------- */
 async function confirmUpgrade() {
   if (!pendingUpgradeTier || !pendingUpgradeAmount) { setMsg('upMsg', 'Pick a tier first.', 'error'); return; }
   if (!upgradeProofFile) { setMsg('upMsg', 'Upload payment proof first.', 'error'); return; }
@@ -1286,7 +1184,7 @@ async function confirmUpgrade() {
 
 
 /* ============================================================
-   15. LEGAL / ABOUT (How It Works, Terms, Privacy)
+   15. LEGAL / ABOUT
    ============================================================ */
 function renderLegal() {
   const tabs = [
@@ -1309,14 +1207,12 @@ function renderLegal() {
   `;
 }
 
-/* ---------- 15.1 Switch legal sub-tab ---------- */
 function setLegalTab(key) {
   if (!['how', 'terms', 'privacy'].includes(key)) return;
   legalTab = key;
   renderLegal();
 }
 
-/* ---------- 15.2 How It Works text ---------- */
 function legalHowItWorks() {
   return `
     <h3 style="color:var(--accent);font-size:15px;margin:10px 0 6px">1. Membership &amp; Tiers</h3>
@@ -1327,10 +1223,8 @@ function legalHowItWorks() {
       <li><b>Gold</b> — ₦50,000 registration</li>
     </ul>
     <p>Each tier has its own Galaxy pool and its own cycle ceiling. Members may upgrade at any time by paying the difference between their current tier and the target tier (subject to admin approval).</p>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">2. Galaxy Structure</h3>
     <p>Each Galaxy is a <b>2-wide × 7-level binary matrix</b> holding <b>127 positions</b> (1 root + 126 downline). New referrals fill the leftmost open slot (spillover), and you earn override commissions from every registration in your downline at their corresponding levels (L1–L7).</p>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">3. Where Your Registration Fee Goes</h3>
     <p>Every registration fee is split as follows:</p>
     <ul style="margin:6px 0 10px 18px">
@@ -1338,17 +1232,14 @@ function legalHowItWorks() {
       <li><b>15% — Platform Fee</b>, of which 12% covers operations and 3% funds member bonuses.</li>
     </ul>
     <p>Every payout is backed by a real registration. If no upline exists (you joined without a referral), the 85% pool stays in your Galaxy pool for future distribution.</p>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">4. How You Earn</h3>
     <p>Two income streams:</p>
     <ul style="margin:6px 0 10px 18px">
       <li><b>Network income</b> — overrides from registrations placed in your Galaxy's downline at L1–L7.</li>
       <li><b>Product income</b> — commission from selling ebooks, courses, and partner products. The seller share is set per product by the admin (e.g. 10%, 20%, or 50% for promo products).</li>
     </ul>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">5. Withdrawals</h3>
     <p>You may request a withdrawal from your wallet at any time (minimum ₦1,000). A flat fee of ₦50 applies per withdrawal. The admin approves and pays to your bank account.</p>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">6. Rush Hour (Cycle Reset)</h3>
     <p>When a Galaxy fills all 127 slots, the cycle completes:</p>
     <ul style="margin:6px 0 10px 18px">
@@ -1357,30 +1248,23 @@ function legalHowItWorks() {
       <li>A new Galaxy is created for the root (Cycle +1) and you may continue earning.</li>
       <li>You may also choose to upgrade your tier at Rush Hour.</li>
     </ul>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">7. Transparency &amp; Fairness</h3>
     <p>PrinceWordHub does not promise fixed returns. All earnings depend on real registrations, real product sales, and your own activity. Every money movement is recorded in the wallet ledger and platform ledger and can be reviewed by the admin. Nothing in this platform is a guarantee of income — earnings depend on the activities you and your team perform.</p>
   `;
 }
 
-/* ---------- 15.3 Terms of Service text ---------- */
 function legalTerms() {
   return `
     <h3 style="color:var(--accent);font-size:15px;margin:10px 0 6px">1. Acceptance</h3>
     <p>By creating an account on PrinceWordHub you agree to these Terms. If you do not agree, do not use the platform.</p>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">2. Eligibility</h3>
     <p>You must be at least 18 years old and legally able to enter into contracts in your jurisdiction.</p>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">3. Your Account</h3>
     <p>You are responsible for keeping your login credentials safe and for all activity that happens under your account. Provide accurate information during signup.</p>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">4. Payments &amp; Registrations</h3>
     <p>Registration payments are made via bank transfer and approved by the admin. The platform reserves the right to reject any payment that cannot be verified. Fees are non-refundable once a membership is activated, except where required by law.</p>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">5. Withdrawals</h3>
     <p>Withdrawal requests are processed manually by the admin. A flat ₦50 fee is deducted per request. Minimum withdrawal is ₦1,000. The admin is not responsible for delays caused by banks or payment processors.</p>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">6. Prohibited Conduct</h3>
     <ul style="margin:6px 0 10px 18px">
       <li>Creating multiple accounts to game the system.</li>
@@ -1388,19 +1272,15 @@ function legalTerms() {
       <li>Harassing other members or publishing misleading claims about earnings.</li>
       <li>Attempting to hack, reverse-engineer, or disrupt the platform.</li>
     </ul>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">7. Termination</h3>
     <p>We may suspend or terminate accounts that violate these Terms. Terminated accounts forfeit pending bonuses and access to the platform.</p>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">8. Limitation of Liability</h3>
     <p>PrinceWordHub is provided "as is". We are not liable for any indirect or consequential loss arising from your use of the platform.</p>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">9. Changes</h3>
     <p>We may update these Terms from time to time. Continued use of the platform means you accept the updated Terms.</p>
   `;
 }
 
-/* ---------- 15.4 Privacy Policy text ---------- */
 function legalPrivacy() {
   return `
     <h3 style="color:var(--accent);font-size:15px;margin:10px 0 6px">1. What We Collect</h3>
@@ -1410,22 +1290,16 @@ function legalPrivacy() {
       <li>Bank details you provide for withdrawals.</li>
       <li>Activity records (wallet ledger, commissions, notifications).</li>
     </ul>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">2. How We Use It</h3>
     <p>To run your account, process payments and withdrawals, send notifications, prevent fraud, and comply with applicable law.</p>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">3. Where Data Is Stored</h3>
     <p>Data is stored in Supabase (Postgres database + private storage). Only you and the admin can view your records. Payment proof images are accessible only via temporary signed URLs.</p>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">4. Sharing</h3>
     <p>We do not sell your data. We share data only with service providers necessary to run the platform (e.g. Supabase, Cloudflare) and where required by law.</p>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">5. Your Rights</h3>
     <p>You may update your profile information at any time. To request deletion of your account, contact the admin.</p>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">6. Cookies / Storage</h3>
     <p>We use browser storage for login sessions only. No third-party tracking cookies are used.</p>
-
     <h3 style="color:var(--accent);font-size:15px;margin:14px 0 6px">7. Contact</h3>
     <p>For privacy-related requests, contact the admin via the contact details shown on the platform.</p>
   `;
@@ -1466,7 +1340,6 @@ async function renderNotifications() {
     button.addEventListener('click', () => openProof(button.dataset.proofUrl));
   });
 
-  /* Mark all as read after viewing */
   const { error: updateError } = await supabaseClient.from('notifications')
     .update({ is_read: true }).eq('user_id', currentUser.id).eq('is_read', false);
 
@@ -1479,7 +1352,6 @@ async function renderNotifications() {
   loadNotificationCount();
 }
 
-/* ---------- 16.1 Open payment proof (signed URL) ---------- */
 async function openProof(storagePath) {
   const { data, error } = await supabaseClient.storage
     .from('payment-proofs').createSignedUrl(storagePath, 3600);
@@ -1487,7 +1359,6 @@ async function openProof(storagePath) {
   window.open(proofUrl, '_blank', 'noopener,noreferrer');
 }
 
-/* ---------- 16.2 Update the bell unread count ---------- */
 async function loadNotificationCount() {
   if (!currentUser) return;
   const { count } = await supabaseClient
@@ -1500,10 +1371,8 @@ async function loadNotificationCount() {
 
 
 /* ============================================================
-   17. ADMIN SECTION (inline)
+   17. ADMIN SECTION
    ============================================================ */
-
-/* ---------- 17.1 Render admin shell + subtabs ---------- */
 async function renderAdmin() {
   if (!currentProfile || currentProfile.role !== 'admin') {
     document.getElementById('contentCard').innerHTML = '<p class="msg error">Admin access only.</p>';
@@ -1515,9 +1384,7 @@ async function renderAdmin() {
       <div style="font-weight:700;font-size:16px">Admin Panel</div>
       <span class="status-pill status-active">Admin</span>
     </div>
-
     <div class="admin-stats" id="adminStats"></div>
-
     <div class="admin-subtabs">
       <div class="admin-subtab" data-admin-tab="payments" onclick="adminSub('payments')">Payments</div>
       <div class="admin-subtab" data-admin-tab="withdrawals" onclick="adminSub('withdrawals')">Withdrawals</div>
@@ -1525,7 +1392,6 @@ async function renderAdmin() {
       <div class="admin-subtab" data-admin-tab="ledger" onclick="adminSub('ledger')">Ledger</div>
       <div class="admin-subtab" data-admin-tab="settings" onclick="adminSub('settings')">Settings</div>
     </div>
-
     <div id="adminPanel"></div>
   `;
 
@@ -1533,16 +1399,13 @@ async function renderAdmin() {
   adminSub(adminSubTab);
 }
 
-/* ---------- 17.2 Switch admin sub-tab ---------- */
 function adminSub(tab) {
   adminSubTab = tab;
   document.querySelectorAll('.admin-subtab').forEach(item =>
     item.classList.toggle('active', item.dataset.adminTab === tab)
   );
-
   const panel = document.getElementById('adminPanel');
   if (!panel) return;
-
   if (tab === 'payments') loadAdminPayments(panel);
   else if (tab === 'withdrawals') loadAdminWithdrawals(panel);
   else if (tab === 'members') loadAdminMembers(panel);
@@ -1550,17 +1413,14 @@ function adminSub(tab) {
   else if (tab === 'settings') loadAdminSettings(panel);
 }
 
-/* ---------- 17.3 Admin: stats grid ---------- */
 async function loadAdminStats() {
   const el = document.getElementById('adminStats');
   if (!el) return;
-
   const { data, error } = await supabaseClient.rpc('admin_dashboard_stats');
   if (error || !data) {
     el.innerHTML = `<div class="admin-stat"><span>Stats error</span><strong style="font-size:12px;color:var(--danger)">${error ? error.message : 'no data'}</strong></div>`;
     return;
   }
-
   el.innerHTML = `
     <div class="admin-stat"><span>Platform Wallet</span><strong>₦${Number(data.platform_balance || 0).toLocaleString()}</strong></div>
     <div class="admin-stat"><span>Galaxy Pools</span><strong>₦${Number(data.total_galaxy_pool_balance || 0).toLocaleString()}</strong></div>
@@ -1573,10 +1433,8 @@ async function loadAdminStats() {
   `;
 }
 
-/* ---------- 17.4 Admin: payments list ---------- */
 async function loadAdminPayments(el) {
   el.innerHTML = '<p class="small-note">Loading payments...</p>';
-
   const { data, error } = await supabaseClient
     .from('payments')
     .select('*, users!payments_user_id_fkey(full_name, email, referral_code)')
@@ -1589,15 +1447,12 @@ async function loadAdminPayments(el) {
   for (const payment of data) {
     const member = payment.users || {};
     let proofUrl = null;
-
     if (payment.proof_url) {
       const { data: signed } = await supabaseClient.storage
         .from('payment-proofs').createSignedUrl(payment.proof_url, 3600);
       if (signed) proofUrl = signed.signedUrl;
     }
-
     const canAct = payment.status === 'pending';
-
     rows.push(`
       <div class="stat" style="margin-bottom:10px">
         <div style="display:flex;justify-content:space-between">
@@ -1626,22 +1481,18 @@ async function loadAdminPayments(el) {
   el.innerHTML = rows.join('');
 }
 
-/* ---------- 17.5 Admin: approve payment (registration OR upgrade) ---------- */
 async function adminApprovePayment(id, method) {
   if (!currentProfile || currentProfile.role !== 'admin') { alert('Admin access only.'); return; }
-
   const approvalFunction = method === 'upgrade' ? 'approve_upgrade_payment' : 'approve_payment';
   const { data, error } = await supabaseClient.rpc(approvalFunction, {
     p_payment_id: id, p_admin_id: currentUser.id
   });
-
   if (error) { alert('Error: ' + error.message); return; }
   alert('Approved: ' + JSON.stringify(data));
   adminSub('payments');
   await loadAdminStats();
 }
 
-/* ---------- 17.6 Admin: reject payment ---------- */
 async function adminRejectPayment(id) {
   const note = prompt('Reason (optional):') || '';
   const { error } = await supabaseClient.rpc('reject_payment', {
@@ -1653,10 +1504,8 @@ async function adminRejectPayment(id) {
   await loadAdminStats();
 }
 
-/* ---------- 17.7 Admin: withdrawals list ---------- */
 async function loadAdminWithdrawals(el) {
   el.innerHTML = '<p class="small-note">Loading withdrawals...</p>';
-
   const { data, error } = await supabaseClient
     .from('withdrawals')
     .select('*, users!withdrawals_user_id_fkey(full_name, email, referral_code)')
@@ -1668,7 +1517,6 @@ async function loadAdminWithdrawals(el) {
   el.innerHTML = data.map(withdrawal => {
     const member = withdrawal.users || {};
     const canAct = withdrawal.status === 'pending';
-
     return `
       <div class="stat" style="margin-bottom:10px">
         <div style="display:flex;justify-content:space-between">
@@ -1690,14 +1538,11 @@ async function loadAdminWithdrawals(el) {
   }).join('');
 }
 
-/* ---------- 17.8 Admin: mark withdrawal paid ---------- */
 async function adminApproveWithdrawal(id) {
   const proof = prompt('Proof / transfer ref (optional):') || '';
   const { data, error } = await supabaseClient.rpc('process_withdrawal', {
-    p_withdrawal_id: id,
-    p_admin_id: currentUser.id,
-    p_payment_proof: proof,
-    p_admin_note: null
+    p_withdrawal_id: id, p_admin_id: currentUser.id,
+    p_payment_proof: proof, p_admin_note: null
   });
   if (error) { alert('Error: ' + error.message); return; }
   alert('Paid: ' + JSON.stringify(data));
@@ -1705,13 +1550,10 @@ async function adminApproveWithdrawal(id) {
   await loadAdminStats();
 }
 
-/* ---------- 17.9 Admin: reject withdrawal ---------- */
 async function adminRejectWithdrawal(id) {
   const note = prompt('Reason (optional):') || '';
   const { error } = await supabaseClient.rpc('reject_withdrawal', {
-    p_withdrawal_id: id,
-    p_admin_id: currentUser.id,
-    p_admin_note: note
+    p_withdrawal_id: id, p_admin_id: currentUser.id, p_admin_note: note
   });
   if (error) { alert('Error: ' + error.message); return; }
   alert('Rejected.');
@@ -1719,27 +1561,38 @@ async function adminRejectWithdrawal(id) {
   await loadAdminStats();
 }
 
-/* ---------- 17.10 Admin: members list ---------- */
+/* ---------- 17.10 Admin: members list (FIXED — fetch + render + Re-seat) ---------- */
 async function loadAdminMembers(el) {
-  el.innerHTML = data.map(member => `
-  <div class="stat" style="margin-bottom:8px">
-    <div style="display:flex;justify-content:space-between">
-      <div>
-        <strong>${member.full_name || '—'} <span class="pill ${member.status}">${member.status}</span></strong>
-        <div style="font-size:12px;color:var(--muted)">${member.email || ''} · ${member.referral_code || ''} · L${member.level}</div>
-        <div style="font-size:11.5px;color:var(--muted);margin-top:2px">
-          <span class="${tierClass(member.tier)}">${tierLabel(member.tier)}</span>
-        </div>
-      </div>
-      <strong style="color:var(--accent)">₦${Number(member.wallet_balance || 0).toLocaleString()}</strong>
-    </div>
-    <div style="display:flex;gap:6px;margin-top:8px">
-      <button class="small" style="flex:1" onclick="adminReseatUser('${member.id}', '${escapeHtml(member.full_name || member.email || '')}')">Re-seat in Galaxy</button>
-    </div>
-  </div>
-`).join('');
+  el.innerHTML = '<p class="small-note">Loading members...</p>';
 
-/* ---------- Admin: re-seat a user into another Galaxy ---------- */
+  const { data, error } = await supabaseClient
+    .from('users')
+    .select('id, full_name, email, referral_code, tier, level, status, wallet_balance')
+    .order('created_at', { ascending: false }).limit(100);
+
+  if (error) { el.innerHTML = `<p class="msg error">${error.message}</p>`; return; }
+  if (!data || data.length === 0) { el.innerHTML = '<p class="small-note">No members yet.</p>'; return; }
+
+  el.innerHTML = data.map(member => `
+    <div class="stat" style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between">
+        <div>
+          <strong>${member.full_name || '—'} <span class="pill ${member.status}">${member.status}</span></strong>
+          <div style="font-size:12px;color:var(--muted)">${member.email || ''} · ${member.referral_code || ''} · L${member.level}</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px">
+            <span class="${tierClass(member.tier)}">${tierLabel(member.tier)}</span>
+          </div>
+        </div>
+        <strong style="color:var(--accent)">₦${Number(member.wallet_balance || 0).toLocaleString()}</strong>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="small" style="flex:1" onclick="adminReseatUser('${member.id}', '${escapeHtml(member.full_name || member.email || '').replace(/'/g, '')}')">Re-seat in Galaxy</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ---------- 17.10b Admin: re-seat a user into another Galaxy ---------- */
 async function adminReseatUser(userId, userName) {
   if (!currentProfile || currentProfile.role !== 'admin') {
     alert('Admin only.'); return;
@@ -1747,20 +1600,18 @@ async function adminReseatUser(userId, userName) {
 
   const targetGalaxyId = prompt(
     `Re-seat "${userName}" into which Galaxy?\n\n` +
-    `Paste the full Galaxy ID (UUID) — you can find it on the member's Rush Hour page.\n` +
-    `e.g. copy the #xxxxxx short ID → but paste the FULL uuid here.`
+    `Paste the full Galaxy ID (UUID). You can find it in Supabase Table Editor → galaxies → id column.`
   );
   if (!targetGalaxyId) return;
 
   const trimmed = targetGalaxyId.trim();
-  /* Basic uuid format check */
   const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (!uuidRe.test(trimmed)) {
-    alert('That does not look like a valid Galaxy UUID.\n\nTip: open the target user\'s Rush Hour page in another tab, open DevTools (or inspect), and copy the full galaxy id from the request. Or run this in Supabase:\n\nselect id, root_user_id, cycle_number, filled_slots from galaxies order by created_at desc limit 10;');
+    alert('That is not a valid Galaxy UUID.\n\nGet one from Supabase → Table Editor → galaxies → copy the "id" column of the target galaxy.');
     return;
   }
 
-  if (!confirm(`Move "${userName}" into Galaxy ${trimmed.slice(0,8)}…?\n\nThis will:\n• Remove them from their current Galaxy\n• Place them in the target Galaxy (next free slot)\n• Set their upline = the target Galaxy\'s root\n\nTheir wallet, level, points are NOT affected.`)) return;
+  if (!confirm(`Move "${userName}" into Galaxy ${trimmed.slice(0,8)}…?\n\nThis will remove them from their current Galaxy and place them in the target Galaxy. Their wallet, level, points stay the same.`)) return;
 
   const { data, error } = await supabaseClient.rpc('reseat_user', {
     p_user_id: userId,
@@ -1772,14 +1623,10 @@ async function adminReseatUser(userId, userName) {
   loadAdminMembers(document.getElementById('adminPanel'));
 }
 
-
-/* ---------- 17.11 Admin: platform ledger ---------- */
 async function loadAdminLedger(el) {
   el.innerHTML = '<p class="small-note">Loading ledger...</p>';
-
   const { data, error } = await supabaseClient
     .from('platform_ledger').select('*').order('created_at', { ascending: false }).limit(100);
-
   if (error) { el.innerHTML = `<p class="msg error">${error.message}</p>`; return; }
   if (!data || data.length === 0) { el.innerHTML = '<p class="small-note">No platform ledger entries yet.</p>'; return; }
 
@@ -1800,13 +1647,10 @@ async function loadAdminLedger(el) {
   `).join('');
 }
 
-/* ---------- 17.12 Admin: settings editor ---------- */
 async function loadAdminSettings(el) {
   el.innerHTML = '<p class="small-note">Loading settings...</p>';
-
   const { data, error } = await supabaseClient
     .from('settings').select('key, value, description').order('key');
-
   if (error) { el.innerHTML = `<p class="msg error">${error.message}</p>`; return; }
   if (!data || data.length === 0) { el.innerHTML = '<p class="small-note">No settings found.</p>'; return; }
 
@@ -1820,17 +1664,14 @@ async function loadAdminSettings(el) {
   `).join('');
 }
 
-/* ---------- 17.13 Admin: save a setting ---------- */
 async function adminSaveSetting(key) {
   const raw = document.getElementById('set-' + key).value;
   let parsed;
   try { parsed = JSON.parse(raw); } catch (error) { alert('Invalid JSON: ' + error.message); return; }
-
   const { error } = await supabaseClient
     .from('settings')
     .update({ value: parsed, updated_by: currentUser.id, updated_at: new Date().toISOString() })
     .eq('key', key);
-
   if (error) { alert('Error: ' + error.message); return; }
   alert('Saved ' + key);
 }
@@ -1846,7 +1687,6 @@ async function adminSaveSetting(key) {
     const norm = normalizeRef(ref);
     const el = document.getElementById('signupRef');
     if (el) el.value = norm;
-    showTab('signup');
   }
 })();
 
