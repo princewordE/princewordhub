@@ -152,7 +152,8 @@ async function doLogout() {
 
 /* ---------- 3.4 Boot (check existing session) ---------- */
 /* ---------- 3.4 Boot — strict single source of truth ---------- */
-
+/* ---------- 3.4 Boot — strict single source of truth ---------- */
+/* ---------- 3.4 Boot — strict single source of truth ---------- */
 async function boot() {
   const { data } = await supabaseClient.auth.getUser();
 
@@ -172,7 +173,6 @@ async function boot() {
     }
   }
 }
-
 /* ============================================================
    4. APP BOOTSTRAP (after login)
    ============================================================ */
