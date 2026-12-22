@@ -404,6 +404,34 @@ async function renderLanding() {
     </section>
   ` : '';
 
+/* ---- FOUNDER (optional) ---- */
+const founderBlock = (c.show_founder && c.founder_name) ? `
+  <div style="margin-top:40px;padding-top:32px;border-top:1px solid var(--lp-border)">
+    <div class="lp-kicker">FROM THE FOUNDER</div>
+    <h3 class="lp-sec-title" style="font-size:24px">A message from the founder</h3>
+    <div class="lp-founder-card">
+      ${c.founder_photo ? `<img src="${lescape(c.founder_photo)}" class="lp-founder-photo" alt="">` : ''}
+      <div>
+        <div class="lp-founder-name">${lescape(c.founder_name)}</div>
+        <div class="lp-founder-msg">${lescape(c.founder_message || '')}</div>
+      </div>
+    </div>
+  </div>
+` : '';
+
+/* ---- COMMUNITY (optional) ---- */
+const communityBlock = (c.show_community && (c.telegram_link || c.whatsapp_link)) ? `
+  <div style="margin-top:32px;padding-top:24px;border-top:1px solid var(--lp-border)">
+    <div class="lp-kicker">JOIN OUR COMMUNITY</div>
+    <h3 class="lp-sec-title" style="font-size:24px">Connect with PrinceWordHub</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px">
+      ${c.telegram_link ? `<a class="lp-cta" href="${lescape(c.telegram_link)}" target="_blank" rel="noopener">📲 Join Telegram</a>` : ''}
+      ${c.whatsapp_link ? `<a class="lp-cta-ghost" href="${lescape(c.whatsapp_link)}" target="_blank" rel="noopener">💬 Join WhatsApp</a>` : ''}
+    </div>
+  </div>
+` : '';
+
+
   /* ---- RESULTS ---- */
   const resultsSection = c.show_expect !== false ? `
     <section class="lp-sec lp-sec-alt" data-page="results">
@@ -438,6 +466,8 @@ async function renderLanding() {
         </div>
         ${lpLadderChart()}
         <div class="lp-footnote">Your earnings depend on your activity and your team's activity. This is not a get-rich-quick scheme.</div>
+${founderBlock}
+${communityBlock}
         ${lpPrevNext('results')}
       </div>
     </section>
