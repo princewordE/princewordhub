@@ -541,29 +541,4 @@ function backToLanding() {
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('landingScreen').classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
-
-
-
-/* ---------- Visible error catcher ---------- */
-window.addEventListener('error', function (e) {
-  var box = document.getElementById('lpErrorBox');
-  if (!box) {
-    box = document.createElement('div');
-    box.id = 'lpErrorBox';
-    box.style.cssText = 'position:fixed;bottom:10px;left:10px;right:10px;background:#7f1d1d;color:#fff;padding:12px;border-radius:10px;font-size:12px;font-family:monospace;z-index:9999;max-height:40vh;overflow:auto';
-    document.body.appendChild(box);
-  }
-  box.textContent += (box.textContent ? '\n' : '') + 'ERROR: ' + e.message + ' @ ' + (e.filename || '') + ':' + e.lineno;
-});
-
-/* ---------- Visible error catcher (temporary debug) ---------- */
-window.addEventListener('error', function (e) {
-  var box = document.getElementById('lpErrorBox');
-  if (!box) {
-    box = document.createElement('div');
-    box.id = 'lpErrorBox';
-    box.style.cssText = 'position:fixed;bottom:10px;left:10px;right:10px;background:#7f1d1d;color:#fff;padding:14px;border-radius:10px;font-size:12px;font-family:monospace;z-index:99999;max-height:50vh;overflow:auto;line-height:1.5;white-space:pre-wrap';
-    document.body.appendChild(box);
-  }
-  box.textContent += (box.textContent ? '\n' : '') + 'ERROR: ' + e.message + '\nLine: ' + e.lineno + ' in ' + (e.filename || '');
-});
+}
