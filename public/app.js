@@ -1694,14 +1694,56 @@ async function loadAdminSettings(el) {
       <div class="field"><label>Contact email</label><input type="text" id="lpEdContactEmail" value="${escapeHtml(landing.contact_email || '')}" /></div>
       <div class="field"><label>Contact WhatsApp (text)</label><input type="text" id="lpEdContactWhats" value="${escapeHtml(landing.contact_whatsapp || '')}" /></div>
 
-      <!-- Images -->
-      <div class="field"><label>Logo URL (replaces "P" badge in landing header)</label><input type="text" id="lpEdLogo" value="${escapeHtml(landing.logo_url || '')}" /></div>
-      <div class="field"><label>Hero image URL (replaces the CSS mockup)</label><input type="text" id="lpEdHeroImage" value="${escapeHtml(landing.hero_image || '')}" /></div>
 
-      <!-- Founder -->
-      <div class="field"><label>Founder name</label><input type="text" id="lpEdFounderName" value="${escapeHtml(landing.founder_name || '')}" /></div>
-      <div class="field"><label>Founder photo URL</label><input type="text" id="lpEdFounderPhoto" value="${escapeHtml(landing.founder_photo || '')}" /></div>
-      <div class="field"><label>Founder message</label><input type="text" id="lpEdFounderMsg" value="${escapeHtml(landing.founder_message || '')}" /></div>
+<!-- Images (with upload buttons) -->
+<div class="field">
+  <label>Logo URL (replaces "P" badge in landing header)</label>
+  <div style="display:flex;gap:6px;align-items:center">
+    <input type="text" id="lpEdLogo" value="${escapeHtml(landing.logo_url || '')}" oninput="adminUpdateLandingImagePreview('lpEdLogo')" style="flex:1" />
+    <button type="button" class="small" onclick="adminUploadLandingImage('lpEdLogo')">📷</button>
+  </div>
+  <div id="lpEdLogo-preview"></div>
+</div>
+
+<div class="field">
+  <label>Hero image URL (replaces the CSS mockup)</label>
+  <div style="display:flex;gap:6px;align-items:center">
+    <input type="text" id="lpEdHeroImage" value="${escapeHtml(landing.hero_image || '')}" oninput="adminUpdateLandingImagePreview('lpEdHeroImage')" style="flex:1" />
+    <button type="button" class="small" onclick="adminUploadLandingImage('lpEdHeroImage')">📷</button>
+  </div>
+  <div id="lpEdHeroImage-preview"></div>
+</div>
+
+<!-- Founder -->
+<div class="field"><label>Founder name</label><input type="text" id="lpEdFounderName" value="${escapeHtml(landing.founder_name || '')}" /></div>
+
+<div class="field">
+  <label>Founder photo URL</label>
+  <div style="display:flex;gap:6px;align-items:center">
+    <input type="text" id="lpEdFounderPhoto" value="${escapeHtml(landing.founder_photo || '')}" oninput="adminUpdateLandingImagePreview('lpEdFounderPhoto')" style="flex:1" />
+    <button type="button" class="small" onclick="adminUploadLandingImage('lpEdFounderPhoto')">📷</button>
+  </div>
+  <div id="lpEdFounderPhoto-preview"></div>
+</div>
+
+<div class="field"><label>Founder message</label><input type="text" id="lpEdFounderMsg" value="${escapeHtml(landing.founder_message || '')}" /></div>
+
+<!-- Gallery images (collapsible) -->
+<details style="margin-top:10px;border:1px solid rgba(148,163,184,.2);border-radius:10px;padding:10px">
+  <summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--text)">Gallery images (6 tiles — optional)</summary>
+  <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px">
+    ${['academy','products','team','rush','withdraw','notify'].map(key => `
+      <div class="field" style="margin-bottom:0">
+        <label style="text-transform:capitalize">${key}</label>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input type="text" id="lpEdGallery-${key}" value="${escapeHtml((landing.gallery && landing.gallery[key]) || '')}" oninput="adminUpdateLandingImagePreview('lpEdGallery-${key}')" style="flex:1" placeholder="URL or upload" />
+          <button type="button" class="small" onclick="adminUploadLandingImage('lpEdGallery-${key}')">📷</button>
+        </div>
+        <div id="lpEdGallery-${key}-preview"></div>
+      </div>
+    `).join('')}
+  </div>
+</details>
 
       <!-- Footer -->
       <div class="field"><label>Footer text (short brand tagline)</label><input type="text" id="lpEdFooterText" value="${escapeHtml(landing.footer_text || '')}" /></div>
