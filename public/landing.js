@@ -473,6 +473,17 @@ ${communityBlock}
     </section>
   ` : '';
 
+/* TEMP DEBUG */
+var dbg = document.createElement('div');
+dbg.style.cssText = 'position:fixed;top:120px;left:10px;right:10px;background:#1e3a8a;color:#fff;padding:10px;font-family:monospace;font-size:11px;z-index:99999;border-radius:8px;white-space:pre-wrap';
+dbg.textContent = 'DEBUG:\n' +
+  'show_founder=' + c.show_founder + '\n' +
+  'founder_name=' + (c.founder_name || '(empty)') + '\n' +
+  'show_expect=' + c.show_expect + '\n' +
+  'show_community=' + c.show_community + '\n' +
+  'telegram_link=' + (c.telegram_link || '(empty)');
+document.body.appendChild(dbg);
+
   /* ---- FAQ ---- */
   const faqItems = (Array.isArray(c.faq) && c.faq.length)
     ? c.faq
