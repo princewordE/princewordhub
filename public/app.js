@@ -1689,6 +1689,7 @@ async function loadAdminSettings(el) {
       <!-- Basics -->
       <div class="field"><label>Headline</label><input type="text" id="lpEdHeadline" value="${escapeHtml(landing.headline || '')}" /></div>
       <div class="field"><label>Subheadline</label><input type="text" id="lpEdSubheadline" value="${escapeHtml(landing.subheadline || '')}" /></div>
+<div class="field"><label>Tagline strip (green bar at top)</label><input type="text" id="lpEdTaglineStrip" value="${escapeHtml(Array.isArray(landing.tagline_strip) ? (landing.tagline_strip[0] || '') : (landing.tagline_strip || ''))}" placeholder="Learn. Grow. Earn." /></div>
       <div class="field"><label>Kicker (small text above headline)</label><input type="text" id="lpEdKicker" value="${escapeHtml(landing.kicker || '')}" /></div>
       <div class="field"><label>Hero CTA button text</label><input type="text" id="lpEdHeroCta" value="${escapeHtml(landing.hero_cta_text || '')}" /></div>
 
@@ -1801,6 +1802,10 @@ async function adminSaveLandingEditor() {
     ...current,
     headline: document.getElementById('lpEdHeadline').value.trim(),
     subheadline: document.getElementById('lpEdSubheadline').value.trim(),
+tagline_strip: (function() {
+  const v = document.getElementById('lpEdTaglineStrip').value.trim();
+  return v ? [v] : [];
+})(),
     kicker: document.getElementById('lpEdKicker').value.trim(),
     hero_cta_text: document.getElementById('lpEdHeroCta').value.trim(),
     enabled: document.getElementById('lpEdEnabled').checked,
