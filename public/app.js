@@ -1920,6 +1920,36 @@ function adminUpdateLandingImagePreview(fieldId) {
 }
 
 
+/* ============================================================
+   19. THEME SWITCH (dark / light)
+   ============================================================ */
+
+/* Apply theme to the whole page */
+function applyTheme(theme) {
+  const t = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+}
+
+/* Toggle + save to DB */
+async function toggleTheme() {
+  if (!currentUser) return;
+  const current = document.documentElement.getAttribute('data-theme') || 'dark';
+  const next = current === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+
+  const { error } = await supabaseClient
+    .from('users').update({ theme: next }).eq('id', currentUser.id);
+
+  if (error) {
+    /* Revert on failure */
+    applyTheme(current);
+    alert('Could not save theme: ' + error.message);
+    return;
+  }
+
+  /* Refresh Profile page if it's open so the button label updates */
+  if (currentSection === 'profile') renderProfile();
+}
 
 /* ============================================================
    18. REFERRAL URL CAPTURE + BOOT
