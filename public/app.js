@@ -958,7 +958,21 @@ async function renderProfile() {
   const referralUrl = `${location.origin}/?ref=${encodeURIComponent(profile.referral_code || '')}`;
 
   document.getElementById('contentCard').innerHTML = `
-    <div class="section-title">My Profile</div>
+   <div class="section-title">Appearance</div>
+<div class="stat" style="margin-bottom:10px">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <strong style="font-size:13.5px">Theme</strong>
+      <div style="font-size:11.5px;color:var(--muted)">Current: ${(document.documentElement.getAttribute('data-theme') || 'dark') === 'light' ? 'Light' : 'Dark'}</div>
+    </div>
+    <button class="small" onclick="toggleTheme()">
+      ${(document.documentElement.getAttribute('data-theme') || 'dark') === 'light' ? '🌙 Switch to Dark' : '☀️ Switch to Light'}
+    </button>
+  </div>
+</div>
+
+
+ <div class="section-title">My Profile</div>
 
     <div class="bank-box" style="border-style:solid">
       <span>Email</span><strong>${escapeHtml(profile.email || '')}</strong>
