@@ -1789,6 +1789,87 @@ async function adminSaveSetting(key) {
   alert('Saved ' + key);
 }
 
+/* ---------- 17.14 Admin: upload image for landing editor ---------- */
+async function adminUploadLandingImage(fieldId) {
+  if (!currentProfile || currentProfile.role !== 'admin') {
+    alert('Admin only.'); return;
+  }
+
+  /* Create a hidden file input and trigger it */
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/jpeg,image/png,image/webp';
+
+  input.onchange = async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+
+    /* Validate size (5 MB) */
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Image must be 5 MB or smaller.');
+      return;
+    }
+
+    /* Validate type */
+    if (!file.type.match(/image\/(jpeg|png|webp)/)) {
+      alert('Please choose a JPG, PNG or WebP image.');
+      return;
+    }
+
+    /* Show a small "uploading" state on the preview element */
+    const previewEl = document.getElementById(fieldId + '-preview');
+    if (previewEl) previewEl.innerHTML = '<span style="color:var(--muted);font-size:11px">Uploading...</span>';
+
+    /* Build a safe filename */
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const path = `${fieldId}-${Date.now()}-${safeName}`;
+
+    /* Upload to Supabase Storage */
+    const { error: upErr } = await supabaseClient.storage
+      .from('landing-images').upload(path, file, { upsert: false, contentType: file.type });
+
+    if (upErr) {
+      alert('Upload failed: ' + upErr.message);
+      if (previewEl) previewEl.innerHTML = '';
+      return;
+    }
+
+    /* Get the public URL */
+    const { data: urlData } = supabaseClient.storage
+      .from('landing-images').getPublicUrl(path);
+
+    const publicUrl = urlData && urlData.publicUrl;
+    if (!publicUrl) {
+      alert('Could not build public URL.');
+      return;
+    }
+
+    /* Put the URL into the text input */
+    const urlInput = document.getElementById(fieldId);
+    if (urlInput) urlInput.value = publicUrl;
+
+    /* Show preview */
+    if (previewEl) {
+      previewEl.innerHTML = `<img src="${publicUrl}" alt="preview" style="max-width:100%;max-height:160px;border-radius:8px;margin-top:6px;border:1px solid rgba(148,163,184,.3)" />`;
+    }
+
+    setMsg('lpEdMsg', 'Image uploaded ✓ (tap Save Landing Content to apply)', 'success');
+  };
+
+  input.click();
+}
+
+/* ---------- 17.14b Update preview when user types a URL manually ---------- */
+function adminUpdateLandingImagePreview(fieldId) {
+  const input = document.getElementById(fieldId);
+  const previewEl = document.getElementById(fieldId + '-preview');
+  if (!input || !previewEl) return;
+  const url = input.value.trim();
+  if (!url) { previewEl.innerHTML = ''; return; }
+  previewEl.innerHTML = `<img src="${escapeHtml(url)}" alt="preview" style="max-width:100%;max-height:160px;border-radius:8px;margin-top:6px;border:1px solid rgba(148,163,184,.3)" onerror="this.style.display='none'" />`;
+}
+
+
 
 /* ============================================================
    18. REFERRAL URL CAPTURE + BOOT
