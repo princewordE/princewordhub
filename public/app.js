@@ -1805,7 +1805,15 @@ async function adminSaveLandingEditor() {
     founder_photo: document.getElementById('lpEdFounderPhoto').value.trim(),
     founder_message: document.getElementById('lpEdFounderMsg').value.trim(),
     footer_text: document.getElementById('lpEdFooterText').value.trim(),
-    copyright_text: document.getElementById('lpEdCopyright').value.trim()
+    copyright_text: document.getElementById('lpEdCopyright').value.trim(),
+    gallery: {
+      academy: (document.getElementById('lpEdGallery-academy') || {}).value?.trim() || '',
+      products: (document.getElementById('lpEdGallery-products') || {}).value?.trim() || '',
+      team: (document.getElementById('lpEdGallery-team') || {}).value?.trim() || '',
+      rush: (document.getElementById('lpEdGallery-rush') || {}).value?.trim() || '',
+      withdraw: (document.getElementById('lpEdGallery-withdraw') || {}).value?.trim() || '',
+      notify: (document.getElementById('lpEdGallery-notify') || {}).value?.trim() || ''
+    }
   };
 
   setMsg('lpEdMsg', 'Saving...', '');
