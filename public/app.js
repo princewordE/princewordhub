@@ -128,6 +128,7 @@ async function doLogout() {
     renderLanding();
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
+applyTheme('dark'); /* reset when logged out */
 }
 
 /* ---------- 3.4 Boot — strict single source of truth ---------- */
