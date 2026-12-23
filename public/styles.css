@@ -1184,3 +1184,82 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
 .field details[open] summary {
   margin-bottom: 8px;
 }
+
+
+
+
+/* ============================================================
+   FOUNDER BLOCK — photo sizing + card layout
+   ============================================================ */
+
+.lp-founder-photo {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  border: 3px solid rgba(34,211,167,.35);
+  flex-shrink: 0;
+  max-width: 96px;
+  max-height: 96px;
+  display: block;
+}
+
+.lp-founder-card {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: var(--lp-bg);
+  border: 1px solid var(--lp-border);
+  border-radius: 14px;
+  padding: 16px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.lp-founder-card > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.lp-founder-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--lp-text);
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+.lp-founder-msg {
+  font-size: 13.5px;
+  color: var(--lp-muted);
+  line-height: 1.6;
+}
+
+@media (max-width: 500px) {
+  .lp-founder-photo {
+    width: 72px;
+    height: 72px;
+    max-width: 72px;
+    max-height: 72px;
+  }
+  .lp-founder-card {
+    gap: 10px;
+    padding: 12px;
+  }
+  .lp-founder-name { font-size: 14px; }
+  .lp-founder-msg  { font-size: 13px; }
+}
+
+@media (min-width: 900px) {
+  .lp-founder-photo {
+    width: 120px;
+    height: 120px;
+    max-width: 120px;
+    max-height: 120px;
+  }
+  .lp-founder-card {
+    gap: 18px;
+    padding: 20px;
+  }
+  .lp-founder-name { font-size: 17px; }
+  .lp-founder-msg  { font-size: 14px; }
+}
