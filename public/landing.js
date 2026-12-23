@@ -226,7 +226,7 @@ async function renderLanding() {
   const strip = document.getElementById('lpTaglineStrip');
   if (strip) {
     const lines = (Array.isArray(c.tagline_strip) && c.tagline_strip.length)
-      ? c.tagline_strip : [c.subheadline || 'Learn. Grow. Earn.'];
+      ? c.tagline_strip : ['Learn. Grow. Earn.'];
     strip.textContent = lines[0];
   }
 
