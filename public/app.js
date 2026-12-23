@@ -170,7 +170,10 @@ async function loadApp(user) {
   }
   currentProfile = profile;
 
-  const adminNav = document.getElementById('adminNavItem');
+/* Apply saved theme */
+applyTheme(profile.theme || 'dark');
+
+const adminNav = document.getElementById('adminNavItem');
   if (adminNav) adminNav.classList.toggle('hidden', profile.role !== 'admin');
 
   if (profile.status === 'pending') {
