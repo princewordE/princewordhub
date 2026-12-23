@@ -1169,3 +1169,18 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
   margin: 0;
   padding: 0;
 }
+
+/* ============================================================
+   LANDING EDITOR — image upload buttons
+   ============================================================ */
+.field > div > button.small {
+  padding: 8px 10px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.field details summary {
+  user-select: none;
+}
+.field details[open] summary {
+  margin-bottom: 8px;
+}
