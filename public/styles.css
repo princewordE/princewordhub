@@ -1397,3 +1397,27 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
 [data-theme="light"] .menu-backdrop {
   background: rgba(15,23,42,.35);
 }
+
+
+/* ============================================================
+   LEGAL EDITOR — Quill sizing
+   ============================================================ */
+
+.legal-editor {
+  height: 200px;   /* compact size as chosen */
+  background: #ffffff;
+  color: #0f172a;
+}
+.legal-editor .ql-editor {
+  min-height: 160px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #0f172a;
+}
+.legal-editor .ql-toolbar {
+  background: #f4f6f5;
+  border-radius: 8px 8px 0 0;
+}
+.legal-editor .ql-container {
+  border-radius: 0 0 8px 8px;
+}
