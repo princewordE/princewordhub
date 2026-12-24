@@ -164,9 +164,11 @@ function lpFooter(c) {
         <div class="lp-footer-grid">
           <div>
             <div class="lp-footer-brand">
-              <span class="lp-brand-badge" style="width:36px;height:36px;font-size:16px">P</span>
-              <span>PrinceWordHub</span>
-            </div>
+  ${c.logo_url
+    ? `<span class="lp-brand-badge" style="width:36px;height:36px;overflow:hidden"><img src="${lescape(c.logo_url)}" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" /></span>`
+    : `<span class="lp-brand-badge" style="width:36px;height:36px;font-size:16px">P</span>`}
+  <span>PrinceWordHub</span>
+</div>
             <p class="lp-footer-desc">${lescape(c.footer_text || 'Learn. Grow. Earn. A community-driven academy where members build teams, sell real products, and get paid.')}</p>
           </div>
           <div>
