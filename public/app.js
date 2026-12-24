@@ -1240,15 +1240,29 @@ async function confirmUpgrade() {
 /* ============================================================
    15. LEGAL / ABOUT
    ============================================================ */
-function renderLegal() {
+async function renderLegal() {
   const tabs = [
     { key: 'how', label: 'How It Works' },
     { key: 'terms', label: 'Terms' },
     { key: 'privacy', label: 'Privacy' }
   ];
-  const body = legalTab === 'terms' ? legalTerms()
-    : legalTab === 'privacy' ? legalPrivacy()
-    : legalHowItWorks();
+
+  /* Try reading from settings — fallback to default functions if empty */
+  const { data: settingsRows } = await supabaseClient
+    .from('settings').select('key,value')
+    .in('key', ['legal_how_it_works', 'legal_terms', 'legal_privacy']);
+
+  const map = {};
+  (settingsRows || []).forEach(r => map[r.key] = r.value);
+
+  let body;
+  if (legalTab === 'terms') {
+    body = (map.legal_terms && map.legal_terms.trim()) ? map.legal_terms : legalTerms();
+  } else if (legalTab === 'privacy') {
+    body = (map.legal_privacy && map.legal_privacy.trim()) ? map.legal_privacy : legalPrivacy();
+  } else {
+    body = (map.legal_how_it_works && map.legal_how_it_works.trim()) ? map.legal_how_it_works : legalHowItWorks();
+  }
 
   document.getElementById('contentCard').innerHTML = `
     <div class="section-title">Legal / About</div>
@@ -1819,12 +1833,168 @@ async function loadAdminSettings(el) {
     </div>
   `).join('');
 
-  el.innerHTML = `
+    el.innerHTML = `
     ${landingEditor}
+    ${legalEditorHtml()}
     <div class="section-title" style="margin-top:20px">Other Settings (raw JSON)</div>
     ${otherEditor}
   `;
+
+  /* Initialise the Quill editors after the DOM is inserted */
+  setTimeout(initLegalEditors, 100);
 }
+
+/* ============================================================
+   17.15 Admin: legal editor (Quill) — HTML + init + save
+   ============================================================ */
+
+/* Tracks the 3 Quill instances */
+let quillHow = null;
+let quillTerms = null;
+let quillPrivacy = null;
+let legalEditorTab = 'how';   /* which tab is active in the Legal editor */
+
+/* Build the Legal editor HTML section */
+function legalEditorHtml() {
+  return `
+    <div class="stat" style="margin-bottom:14px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:10px">Legal / About</div>
+      <p class="small-note" style="margin-bottom:12px">Edit the content of the in-app Legal page. Changes save to <code>settings.legal_*</code>.</p>
+
+      <!-- Tabs -->
+      <div class="tabs" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px">
+        <div class="tab ${legalEditorTab === 'how' ? 'active' : ''}" onclick="switchLegalEditorTab('how')">How It Works</div>
+        <div class="tab ${legalEditorTab === 'terms' ? 'active' : ''}" onclick="switchLegalEditorTab('terms')">Terms</div>
+        <div class="tab ${legalEditorTab === 'privacy' ? 'active' : ''}" onclick="switchLegalEditorTab('privacy')">Privacy</div>
+      </div>
+
+      <!-- Editor containers — only one visible at a time -->
+      <div id="legalEdHow" style="display:${legalEditorTab === 'how' ? 'block' : 'none'}">
+        <div id="quillHow" class="legal-editor"></div>
+      </div>
+      <div id="legalEdTerms" style="display:${legalEditorTab === 'terms' ? 'block' : 'none'}">
+        <div id="quillTerms" class="legal-editor"></div>
+      </div>
+      <div id="legalEdPrivacy" style="display:${legalEditorTab === 'privacy' ? 'block' : 'none'}">
+        <div id="quillPrivacy" class="legal-editor"></div>
+      </div>
+
+      <button type="button" class="small" style="margin-top:10px" onclick="adminSaveLegal()">Save Legal Content</button>
+      <div class="msg" id="legalEdMsg"></div>
+    </div>
+  `;
+}
+
+/* Switch tab inside the Legal editor */
+function switchLegalEditorTab(tab) {
+  legalEditorTab = tab;
+  document.querySelectorAll('#legalEdHow, #legalEdTerms, #legalEdPrivacy').forEach(el => el.style.display = 'none');
+  if (tab === 'how') document.getElementById('legalEdHow').style.display = 'block';
+  if (tab === 'terms') document.getElementById('legalEdTerms').style.display = 'block';
+  if (tab === 'privacy') document.getElementById('legalEdPrivacy').style.display = 'block';
+
+  /* Update tab highlight */
+  const tabs = document.querySelectorAll('.stat .tabs .tab');
+  tabs.forEach((t, i) => {
+    const keys = ['how', 'terms', 'privacy'];
+    t.classList.toggle('active', keys[i] === tab);
+  });
+}
+
+/* Initialise the 3 Quill editors — load current content from settings or default functions */
+async function initLegalEditors() {
+  if (typeof Quill === 'undefined') {
+    console.warn('Quill not loaded');
+    return;
+  }
+  if (quillHow) return;   /* already initialised */
+
+  /* Fetch current content from settings — or use defaults */
+  const { data: settingsRows } = await supabaseClient
+    .from('settings').select('key,value')
+    .in('key', ['legal_how_it_works', 'legal_terms', 'legal_privacy']);
+
+  const map = {};
+  (settingsRows || []).forEach(r => map[r.key] = r.value);
+
+  const howHtml = map.legal_how_it_works || legalHowItWorks();
+  const termsHtml = map.legal_terms || legalTerms();
+  const privacyHtml = map.legal_privacy || legalPrivacy();
+
+  const toolbar = [
+    [{ header: [2, 3, false] }],
+    ['bold', 'italic', 'underline'],
+    [{ list: 'ordered' }, { list: 'bullet' }],
+    ['link'],
+    ['clean']
+  ];
+
+  quillHow = new Quill('#quillHow', { theme: 'snow', modules: { toolbar }, placeholder: 'How It Works content…' });
+  quillTerms = new Quill('#quillTerms', { theme: 'snow', modules: { toolbar }, placeholder: 'Terms content…' });
+  quillPrivacy = new Quill('#quillPrivacy', { theme: 'snow', modules: { toolbar }, placeholder: 'Privacy content…' });
+
+  quillHow.clipboard.dangerouslyPasteHTML(howHtml);
+  quillTerms.clipboard.dangerouslyPasteHTML(termsHtml);
+  quillPrivacy.clipboard.dangerouslyPasteHTML(privacyHtml);
+}
+
+/* Save the 3 Quill editors' content to settings */
+async function adminSaveLegal() {
+  if (!currentProfile || currentProfile.role !== 'admin') {
+    alert('Admin only.'); return;
+  }
+  if (!quillHow || !quillTerms || !quillPrivacy) {
+    alert('Editors not ready — wait a second and try again.'); return;
+  }
+
+  setMsg('legalEdMsg', 'Saving...', '');
+
+  const howHtml = quillHow.root.innerHTML;
+  const termsHtml = quillTerms.root.innerHTML;
+  const privacyHtml = quillPrivacy.root.innerHTML;
+
+  /* Upsert the 3 settings keys */
+  const upserts = [
+    { key: 'legal_how_it_works', value: howHtml },
+    { key: 'legal_terms', value: termsHtml },
+    { key: 'legal_privacy', value: privacyHtml }
+  ];
+
+  for (const row of upserts) {
+    /* Try update first — if no row, insert */
+    const { error: updErr } = await supabaseClient
+      .from('settings')
+      .update({ value: row.value, updated_by: currentUser.id, updated_at: new Date().toISOString() })
+      .eq('key', row.key);
+
+    if (updErr) {
+      setMsg('legalEdMsg', 'Error saving ' + row.key + ': ' + updErr.message, 'error');
+      return;
+    }
+
+    /* If no rows were updated, insert */
+    const { data: check } = await supabaseClient
+      .from('settings').select('key').eq('key', row.key).limit(1);
+
+    if (!check || check.length === 0) {
+      const { error: insErr } = await supabaseClient
+        .from('settings').insert({
+          key: row.key,
+          value: row.value,
+          description: row.key,
+          updated_by: currentUser.id,
+          updated_at: new Date().toISOString()
+        });
+      if (insErr) {
+        setMsg('legalEdMsg', 'Error inserting ' + row.key + ': ' + insErr.message, 'error');
+        return;
+      }
+    }
+  }
+
+  setMsg('legalEdMsg', 'Legal content saved ✓ (refresh Legal page to see)', 'success');
+}
+
 
 /* ---------- 17.13b Admin: save landing editor fields ---------- */
 async function adminSaveLandingEditor() {
