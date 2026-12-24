@@ -21,6 +21,7 @@ let upgradeProofFile = null;
 let pendingUpgradeTier = null;
 let pendingUpgradeAmount = null;
 let adminSubTab = 'payments';
+let appLogoUrl = '';   /* loaded once on boot — used in auth badge + topbar */
 let selectedProofFile = null;
 let productFileToUpload = null;
 
@@ -67,7 +68,33 @@ function escapeHtml(s) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
+/* ---------- 2.6 Apply the uploaded logo to auth + topbar ---------- */
+function applyLogoToAuthAndTopbar() {
+  /* --- Auth screen brand badge --- */
+  const authBadge = document.querySelector('#authScreen .brand-badge');
+  if (authBadge) {
+    if (appLogoUrl) {
+      authBadge.innerHTML = `<img src="${escapeHtml(appLogoUrl)}" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" />`;
+    } else {
+      authBadge.textContent = 'P';
+    }
+  }
 
+  /* --- App topbar brand title --- */
+  const topbarTitle = document.querySelector('.topbar .brand-title');
+  if (topbarTitle) {
+    if (appLogoUrl) {
+      topbarTitle.innerHTML = `<span style="display:inline-flex;align-items:center;gap:8px;justify-content:center">
+        <span style="width:28px;height:28px;border-radius:8px;overflow:hidden;display:inline-flex;flex-shrink:0">
+          <img src="${escapeHtml(appLogoUrl)}" alt="Logo" style="width:100%;height:100%;object-fit:cover" />
+        </span>
+        <span>PrinceWordHub</span>
+      </span>`;
+    } else {
+      topbarTitle.textContent = 'PrinceWordHub';
+    }
+  }
+}
 
 /* ============================================================
    3. AUTH
@@ -133,7 +160,16 @@ applyTheme('dark'); /* reset when logged out */
 
 /* ---------- 3.4 Boot — strict single source of truth ---------- */
 async function boot() {
+  /* Load logo from landing_content once — used in auth + topbar + footer */
+  try {
+    const { data: logoRow } = await supabaseClient
+      .from('settings').select('value').eq('key', 'landing_content').single();
+    appLogoUrl = (logoRow && logoRow.value && logoRow.value.logo_url) || '';
+    applyLogoToAuthAndTopbar();
+  } catch (e) { /* ignore — logo is optional */ }
+
   const { data } = await supabaseClient.auth.getUser();
+  
 
   document.getElementById('landingScreen').classList.add('hidden');
   document.getElementById('authScreen').classList.add('hidden');
@@ -155,7 +191,7 @@ async function boot() {
    ============================================================ */
 async function loadApp(user) {
   currentUser = user;
-
+  applyLogoToAuthAndTopbar();   /* ensure logo applied on every screen switch */
   document.getElementById('landingScreen').classList.add('hidden');
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.remove('hidden');
