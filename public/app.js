@@ -1502,7 +1502,7 @@ else if (tab === 'members') loadAdminMembers(panel);
 else if (tab === 'ledger') loadAdminLedger(panel);
 else if (tab === 'calculator') loadAdminCalculator(panel);
 else if (tab === 'settings') loadAdminSettings(panel);
-
+}
 async function loadAdminStats() {
   const el = document.getElementById('adminStats');
   if (!el) return;
