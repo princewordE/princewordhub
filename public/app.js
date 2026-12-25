@@ -171,6 +171,9 @@ async function doLogout() {
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 applyTheme('dark'); /* reset when logged out */
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  applyTheme('dark');
+  bossStopRealtime();
 }
 
 /* ---------- 3.4 Boot — strict single source of truth ---------- */
@@ -242,9 +245,13 @@ const adminNav = document.getElementById('adminNavItem');
       `<p class="msg error">Account status: ${profile.status}</p>`;
   }
 
-  loadNotificationCount();
-}
+    loadNotificationCount();
 
+  /* Send 24h-gated Boss reminder (no-op if already sent today) */
+  if (profile.status === 'active') {
+    supabaseClient.rpc('boss_send_reminder').then(() => loadNotificationCount()).catch(() => {});
+  }
+}
 async function refreshProfile() {
   const { data } = await supabaseClient.from('users').select('*').eq('id', currentUser.id).single();
   if (data) currentProfile = data;
@@ -365,7 +372,13 @@ function toggleMenu() {
 }
 
 function showSection(sec) {
+  const prevSection = currentSection;
   currentSection = sec;
+
+  /* Stop Boss realtime when leaving the Boss page */
+  if (prevSection === 'boss' && sec !== 'boss') {
+    bossStopRealtime();
+  }
 
   document.querySelectorAll('.nav-item').forEach(n =>
     n.classList.toggle('active', n.dataset.sec === sec)
@@ -376,7 +389,8 @@ function showSection(sec) {
   document.getElementById('menuToggle').setAttribute('aria-expanded', 'false');
 
   if (sec === 'home') renderHome();
-  else if (sec === 'team') renderTeam();
+  else if (sec === 'boss') renderBoss();
+else if (sec === 'team') renderTeam();
   else if (sec === 'rushhour') renderRushHour();
   else if (sec === 'products') renderProducts();
   else if (sec === 'upgrade') renderUpgrade();
@@ -420,8 +434,11 @@ async function renderHome() {
     `;
   }
 
-  document.getElementById('contentCard').innerHTML = `
-    ${rushHourBanner}
+ /* Boss next-unlock banner */
+let bossBanner = '';
+try { bossBanner = await bossRenderHomeBanner(); } catch (e) {} document.getElementById('contentCard').innerHTML = `
+  ${rushHourBanner}
+  ${bossBanner}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
       <div style="font-weight:700;font-size:16px">Welcome, ${profile.full_name || 'Member'}</div>
       <span class="status-pill status-active">Active</span>
@@ -2567,6 +2584,244 @@ async function toggleTheme() {
 
   /* Refresh Profile page if it's open so the button label updates */
   if (currentSection === 'profile') renderProfile();
+}
+
+/* ============================================================
+   20. BOSS DASHBOARD — tree, realtime, popup, home banner
+   ============================================================ */
+
+let _bossRealtime = null;
+let _bossTreeData = null;
+let _bossNodeCache = {};
+let _bossNodeCounter = 0;
+
+/* ---------- 20.1 Main Boss page ---------- */
+async function renderBoss() {
+  document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading your tree...</p>';
+  await bossLoadTree();
+  bossStartRealtime();
+}
+
+/* ---------- 20.2 Fetch tree via RPC ---------- */
+async function bossLoadTree() {
+  const { data, error } = await supabaseClient.rpc('get_boss_tree', { p_user_id: currentUser.id });
+  if (error) {
+    document.getElementById('contentCard').innerHTML = `<p class="msg error">${escapeHtml(error.message)}</p>`;
+    return;
+  }
+  _bossTreeData = data;
+  bossRenderTree();
+}
+
+/* ---------- 20.3 Render tree ---------- */
+function bossRenderTree() {
+  const d = _bossTreeData;
+  if (!d || d.error) {
+    document.getElementById('contentCard').innerHTML = `<p class="msg error">${d && d.error ? escapeHtml(d.error) : 'Could not load tree'}</p>`;
+    return;
+  }
+  const me = d.me || {};
+  if (d.not_placed) {
+    document.getElementById('contentCard').innerHTML = `
+      <div class="section-title">Boss Tree</div>
+      <p class="small-note">You are not yet placed in a Galaxy. Contact support or bring referrals to start.</p>
+    `;
+    return;
+  }
+
+  _bossNodeCache = {};
+  _bossNodeCounter = 0;
+
+  const initial = (me.full_name || 'U').charAt(0).toUpperCase();
+  const meAvatar = me.avatar_url
+    ? `<img src="${escapeHtml(me.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />`
+    : `<span>${escapeHtml(initial)}</span>`;
+
+  const meNid = 'boss-me';
+  _bossNodeCache[meNid] = Object.assign({}, me, { is_me: true });
+
+  let html = `
+    <div class="section-title">Boss Tree</div>
+    <p class="small-note" style="margin-bottom:14px">Your live downline. Tap any person to see their info and contact options.</p>
+
+    <div class="boss-level boss-level-you">
+      <div class="boss-level-head">
+        <div class="boss-level-label">You</div>
+        <div class="boss-level-count">Level ${me.level || 1} · ${escapeHtml(tierLabel(me.tier || 'starter'))}</div>
+      </div>
+      <div class="boss-grid" style="justify-content:center">
+        <div class="boss-node" onclick="bossOpenNode('${meNid}')">
+          <div class="boss-ball boss-ball-you">${meAvatar}</div>
+          <div class="boss-name">${escapeHtml((me.full_name || '').split(' ')[0] || 'You')}</div>
+          <div class="boss-sub">L${me.level || 1}</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const levels = d.levels || {};
+  for (let r = 1; r <= 6; r++) {
+    const lv = levels['l' + r];
+    if (!lv) continue;
+
+    const filled = lv.filled || 0;
+    const expected = lv.expected || 0;
+    const slots = lv.slots || [];
+    const lockState = lv.lock_state || 'unlocked';
+    const pctFull = expected > 0 ? Math.round((filled / expected) * 100) : 0;
+
+    /* Fill empty slots to match expected */
+    const slotMap = {};
+    slots.forEach(s => { slotMap[s.slot_number] = s; });
+
+    html += `
+      <div class="boss-level">
+        <div class="boss-level-head">
+          <div class="boss-level-label">Level ${r + 1}</div>
+          <div class="boss-level-count">${filled}/${expected} filled${lockState === 'locked' ? ' · 🔒 locked' : ''}</div>
+        </div>
+        <div class="boss-grid">
+    `;
+
+    for (let s = lv.slot_start; s <= lv.slot_end; s++) {
+      const slot = slotMap[s];
+      if (!slot || !slot.user_id) {
+        html += `
+          <div class="boss-node boss-node-empty">
+            <div class="boss-ball boss-ball-empty"></div>
+            <div class="boss-name" style="opacity:.5">Empty</div>
+          </div>
+        `;
+        continue;
+      }
+      const nid = 'boss-n-' + (_bossNodeCounter++);
+      _bossNodeCache[nid] = slot;
+      const fInitial = (slot.full_name || 'U').charAt(0).toUpperCase();
+      const fAvatar = slot.avatar_url
+        ? `<img src="${escapeHtml(slot.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />`
+        : `<span>${escapeHtml(fInitial)}</span>`;
+      const ballClass = lockState === 'locked' ? 'boss-ball-locked' : 'boss-ball-active';
+      const showName = (slot.full_name || '').split(' ')[0] || 'Member';
+
+      html += `
+        <div class="boss-node boss-node-active" onclick="bossOpenNode('${nid}')">
+          <div class="boss-ball ${ballClass}">${fAvatar}</div>
+          <div class="boss-name">${escapeHtml(showName)}</div>
+          ${lockState === 'locked' ? '<div class="boss-sub">🔒</div>' : ''}
+        </div>
+      `;
+    }
+
+    html += `
+        </div>
+        <div class="boss-level-bar"><div class="boss-level-bar-fill" style="width:${pctFull}%"></div></div>
+      </div>
+    `;
+  }
+
+  html += `<div class="small-note" style="margin-top:16px">Tree updates live as new members join. Only your downline is shown here.</div>`;
+  document.getElementById('contentCard').innerHTML = html;
+}
+
+/* ---------- 20.4 Open node popup ---------- */
+function bossOpenNode(nid) {
+  const node = _bossNodeCache[nid];
+  if (!node) return;
+
+  const isMe = !!node.is_me;
+  const initial = (node.full_name || 'U').charAt(0).toUpperCase();
+  const avatar = node.avatar_url
+    ? `<img src="${escapeHtml(node.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />`
+    : `<span>${escapeHtml(initial)}</span>`;
+
+  let contactHtml = '';
+  if (!isMe) {
+    const hasContact = node.phone || node.telegram_username;
+    contactHtml = `
+      <div style="margin-top:14px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Contact</div>
+        ${node.phone ? `<button type="button" class="small" style="width:100%;margin-bottom:6px" onclick="bossContact('phone','${escapeHtml(node.phone)}')">📞 Call · ${escapeHtml(node.phone)}</button>` : ''}
+        ${node.phone ? `<button type="button" class="small" style="width:100%;margin-bottom:6px" onclick="bossContact('whatsapp','${escapeHtml(node.phone)}')">💬 WhatsApp</button>` : ''}
+        ${node.telegram_username ? `<button type="button" class="small" style="width:100%;margin-bottom:6px" onclick="bossContact('telegram','${escapeHtml(node.telegram_username)}')">✈️ Telegram · @${escapeHtml(node.telegram_username)}</button>` : ''}
+        ${!hasContact ? '<div class="small-note">No contact details yet.</div>' : ''}
+      </div>
+    `;
+  }
+
+  document.getElementById('contentCard').innerHTML = `
+    <button type="button" class="small" style="margin-bottom:12px" onclick="renderBoss()">← Back to tree</button>
+    <div class="stat" style="text-align:center;padding:24px 16px">
+      <div class="boss-ball boss-ball-active" style="width:88px;height:88px;font-size:32px;margin:0 auto 12px">${avatar}</div>
+      <div style="font-size:17px;font-weight:800;color:var(--text)">${escapeHtml(node.full_name || '—')}</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:6px">L${node.level || 1} · ${escapeHtml(tierLabel(node.tier || 'starter'))}</div>
+      ${contactHtml}
+    </div>
+  `;
+}
+
+/* ---------- 20.5 Contact actions ---------- */
+function bossContact(type, value) {
+  if (type === 'phone') {
+    window.location.href = 'tel:' + value;
+  } else if (type === 'whatsapp') {
+    const clean = value.replace(/[^0-9]/g, '');
+    window.open('https://wa.me/' + clean, '_blank', 'noopener');
+  } else if (type === 'telegram') {
+    window.open('https://t.me/' + value.replace(/^@/, ''), '_blank', 'noopener');
+  }
+}
+
+/* ---------- 20.6 Realtime subscription ---------- */
+function bossStartRealtime() {
+  if (_bossRealtime) return;
+  try {
+    _bossRealtime = supabaseClient
+      .channel('boss-tree-' + currentUser.id)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'matrix_members' }, () => {
+        if (currentSection === 'boss' && !_bossNodeCache['boss-me']?.is_me_view) {
+          bossLoadTree();
+        }
+      })
+      .subscribe();
+  } catch (e) { /* ignore */ }
+}
+
+function bossStopRealtime() {
+  if (_bossRealtime) {
+    try { supabaseClient.removeChannel(_bossRealtime); } catch (e) {}
+    _bossRealtime = null;
+  }
+}
+
+/* ---------- 20.7 Home banner — Next unlock ---------- */
+async function bossRenderHomeBanner() {
+  const { data, error } = await supabaseClient.rpc('get_user_next_milestone', { p_user_id: currentUser.id });
+  if (error || !data) return '';
+  if (data.status !== 'next_unlock') return '';
+
+  const lvl = data.level;
+  const needed = data.needed;
+  const reward = Number(data.reward_per_person || 0);
+  const lockedAmt = Number(data.level_locked_amount || 0);
+  const totalLocked = Number(data.total_locked || 0);
+
+  let msg = '';
+  if (data.task_needed) {
+    msg = `₦${lockedAmt.toLocaleString()} locked at Level ${lvl + 1}. Bring 2 direct referrals or complete tasks to unlock.`;
+  } else if (needed > 0) {
+    msg = `${needed} more ${needed === 1 ? 'person' : 'people'} → Level ${lvl + 1} · ₦${(reward * needed).toLocaleString()} waiting.`;
+  } else {
+    return '';
+  }
+
+  return `
+    <div class="bank-box" style="border-style:solid;border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.08);margin-bottom:10px">
+      <strong style="color:var(--warn);font-size:13.5px">⚡ Your next unlock</strong>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:4px">${escapeHtml(msg)}</div>
+      ${totalLocked > 0 ? `<div style="font-size:12px;color:var(--warn);margin-top:4px">Total locked: ₦${totalLocked.toLocaleString()}</div>` : ''}
+      <button type="button" class="small" style="margin-top:8px" onclick="showSection('boss')">View Boss Tree →</button>
+    </div>
+  `;
 }
 
 /* ============================================================
