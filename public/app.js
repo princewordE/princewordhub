@@ -1473,11 +1473,15 @@ async function renderAdmin() {
     <div class="admin-stats" id="adminStats"></div>
     <div class="admin-subtabs">
       <div class="admin-subtab" data-admin-tab="payments" onclick="adminSub('payments')">Payments</div>
-      <div class="admin-subtab" data-admin-tab="withdrawals" onclick="adminSub('withdrawals')">Withdrawals</div>
-      <div class="admin-subtab" data-admin-tab="members" onclick="adminSub('members')">Members</div>
-      <div class="admin-subtab" data-admin-tab="ledger" onclick="adminSub('ledger')">Ledger</div>
-      <div class="admin-subtab" data-admin-tab="settings" onclick="adminSub('settings')">Settings</div>
-    </div>
+      <div class="admin-subtabs">
+  <div class="admin-subtab" data-admin-tab="payments" onclick="adminSub('payments')">Payments</div>
+  <div class="admin-subtab" data-admin-tab="withdrawals" onclick="adminSub('withdrawals')">Withdrawals</div>
+  <div class="admin-subtab" data-admin-tab="members" onclick="adminSub('members')">Members</div>
+  <div class="admin-subtab" data-admin-tab="ledger" onclick="adminSub('ledger')">Ledger</div>
+  <div class="admin-subtab" data-admin-tab="calculator" onclick="adminSub('calculator')">Calculator</div>
+  <div class="admin-subtab" data-admin-tab="settings" onclick="adminSub('settings')">Settings</div>
+</div>
+    
     <div id="adminPanel"></div>
   `;
 
@@ -1493,11 +1497,11 @@ function adminSub(tab) {
   const panel = document.getElementById('adminPanel');
   if (!panel) return;
   if (tab === 'payments') loadAdminPayments(panel);
-  else if (tab === 'withdrawals') loadAdminWithdrawals(panel);
-  else if (tab === 'members') loadAdminMembers(panel);
-  else if (tab === 'ledger') loadAdminLedger(panel);
-  else if (tab === 'settings') loadAdminSettings(panel);
-}
+else if (tab === 'withdrawals') loadAdminWithdrawals(panel);
+else if (tab === 'members') loadAdminMembers(panel);
+else if (tab === 'ledger') loadAdminLedger(panel);
+else if (tab === 'calculator') loadAdminCalculator(panel);
+else if (tab === 'settings') loadAdminSettings(panel);
 
 async function loadAdminStats() {
   const el = document.getElementById('adminStats');
@@ -1590,8 +1594,10 @@ async function adminRejectPayment(id) {
   await loadAdminStats();
 }
 
+/* ---------- 17.7 Admin: withdrawals list ---------- */
 async function loadAdminWithdrawals(el) {
   el.innerHTML = '<p class="small-note">Loading withdrawals...</p>';
+
   const { data, error } = await supabaseClient
     .from('withdrawals')
     .select('*, users!withdrawals_user_id_fkey(full_name, email, referral_code)')
@@ -1600,29 +1606,29 @@ async function loadAdminWithdrawals(el) {
   if (error) { el.innerHTML = `<p class="msg error">${error.message}</p>`; return; }
   if (!data || data.length === 0) { el.innerHTML = '<p class="small-note">No withdrawals yet.</p>'; return; }
 
-  el.innerHTML = data.map(withdrawal => {
-    const member = withdrawal.users || {};
-    const canAct = withdrawal.status === 'pending';
+  el.innerHTML = data.map(w => {
+    const member = w.users || {};
+    const canAct = w.status === 'pending';
+    const net = Number(w.net_payout).toLocaleString();
+    const req = Number(w.requested_amount).toLocaleString();
+
     return `
       <div class="stat" style="margin-bottom:10px">
         <div style="display:flex;justify-content:space-between">
           <div>
-            <strong>${member.full_name || '—'} <span class="pill ${withdrawal.status}">${withdrawal.status}</span></strong>
+            <strong>${member.full_name || '—'} <span class="pill ${w.status}">${w.status}</span></strong>
             <div style="font-size:12px;color:var(--muted)">${member.email || ''}</div>
-            <div style="font-size:12px;color:var(--muted)">${withdrawal.bank_name} · ${withdrawal.account_number} · ${withdrawal.account_name}</div>
+            <div style="font-size:12px;color:var(--muted)">Requested ₦${req} · Fee ₦${Number(w.withdrawal_fee).toLocaleString()} · <strong style="color:var(--accent)">Net ₦${net}</strong></div>
           </div>
-          <strong style="color:var(--accent)">₦${Number(withdrawal.requested_amount).toLocaleString()}</strong>
         </div>
-        <div style="font-size:12px;color:var(--muted)">Net: ₦${Number(withdrawal.net_payout).toLocaleString()} (fee ₦${withdrawal.withdrawal_fee})</div>
-        ${canAct ? `
-          <div style="display:flex;gap:8px;margin-top:8px">
-            <button class="small" style="flex:1" onclick="adminApproveWithdrawal('${withdrawal.id}')">Mark Paid</button>
-            <button class="small danger" style="flex:1" onclick="adminRejectWithdrawal('${withdrawal.id}')">Reject</button>
-          </div>` : ''}
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="small" style="flex:1" onclick="adminViewWithdrawal('${w.id}')">${canAct ? 'Review & Pay' : 'View Details'}</button>
+        </div>
       </div>
     `;
   }).join('');
 }
+
 
 async function adminApproveWithdrawal(id) {
   const proof = prompt('Proof / transfer ref (optional):') || '';
@@ -1645,6 +1651,180 @@ async function adminRejectWithdrawal(id) {
   alert('Rejected.');
   adminSub('withdrawals');
   await loadAdminStats();
+}
+
+/* ---------- 17.9a Admin: withdrawal detail view ---------- */
+let _wdPendingProof = null;
+
+async function adminViewWithdrawal(id) {
+  const el = document.getElementById('adminPanel');
+  if (!el) return;
+  el.innerHTML = '<p class="small-note">Loading withdrawal...</p>';
+
+  const { data: w, error } = await supabaseClient
+    .from('withdrawals')
+    .select('*, users!withdrawals_user_id_fkey(full_name, email, referral_code)')
+    .eq('id', id).single();
+
+  if (error || !w) {
+    el.innerHTML = `<p class="msg error">${error ? error.message : 'not found'}</p>`;
+    return;
+  }
+
+  const member = w.users || {};
+  const requested = Number(w.requested_amount).toLocaleString();
+  const fee = Number(w.withdrawal_fee).toLocaleString();
+  const net = Number(w.net_payout).toLocaleString();
+  const canAct = w.status === 'pending';
+
+  _wdPendingProof = null;
+
+  let proofHtml = '';
+  if (w.status === 'paid' && w.payment_proof) {
+    try {
+      const { data: signed } = await supabaseClient.storage
+        .from('payment-proofs').createSignedUrl(w.payment_proof, 3600);
+      if (signed && signed.signedUrl) {
+        proofHtml = `<div style="margin-top:12px">
+          <div class="small-note">Payment proof:</div>
+          <img src="${signed.signedUrl}" alt="proof" style="max-width:100%;border-radius:8px;margin-top:6px" />
+        </div>`;
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  el.innerHTML = `
+    <button class="small" style="margin-bottom:12px" onclick="adminSub('withdrawals')">← Back to withdrawals</button>
+
+    <div class="stat" style="margin-bottom:12px">
+      <div style="font-weight:800;font-size:15px;margin-bottom:8px">Withdrawal Request</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+        <span style="color:var(--muted)">User</span>
+        <span>${member.full_name || '—'} · ${member.referral_code || ''}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+        <span style="color:var(--muted)">Email</span>
+        <span>${member.email || ''}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px">
+        <span style="color:var(--muted)">Date</span>
+        <span>${new Date(w.created_at).toLocaleString()}</span>
+      </div>
+    </div>
+
+    <div class="stat" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px">
+        <span style="color:var(--muted)">Requested</span>
+        <span>₦${requested}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px">
+        <span style="color:var(--muted)">Withdrawal fee</span>
+        <span style="color:var(--danger)">− ₦${fee}</span>
+      </div>
+      <hr style="border:0;border-top:1px solid rgba(148,163,184,.2);margin:8px 0" />
+      <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800">
+        <span>NET TO PAY</span>
+        <span style="color:var(--accent)">₦${net}</span>
+      </div>
+    </div>
+
+    <div class="stat" style="margin-bottom:12px">
+      <div style="font-weight:700;font-size:13px;margin-bottom:8px">Bank details</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+        <span style="color:var(--muted)">Bank</span>
+        <span>${w.bank_name || '—'}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+        <span style="color:var(--muted)">Account number</span>
+        <span>${w.account_number || '—'}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px">
+        <span style="color:var(--muted)">Account name</span>
+        <span>${w.account_name || '—'}</span>
+      </div>
+    </div>
+
+    ${canAct ? `
+      <div class="stat" style="margin-bottom:12px">
+        <div style="font-weight:700;font-size:13px;margin-bottom:8px">Upload transfer proof</div>
+        <label class="upload-box" for="wdProofInput" id="wdProofBox">
+          📎 Tap to select screenshot / receipt
+          <input type="file" id="wdProofInput" accept="image/*" onchange="adminWdProofSelected()" />
+        </label>
+        <div class="small-note" id="wdProofName"></div>
+      </div>
+
+      <div style="display:flex;gap:8px">
+        <button class="small" style="flex:1" onclick="adminConfirmWithdrawalPaid('${w.id}')">✓ Mark as Paid</button>
+        <button class="small danger" style="flex:1" onclick="adminConfirmWithdrawalReject('${w.id}')">✗ Reject</button>
+      </div>
+      <div class="msg" id="wdMsg"></div>
+    ` : `
+      <div class="stat">
+        <div style="font-size:12px;color:var(--muted)">Status</div>
+        <div style="font-size:15px;font-weight:700;margin-top:4px;text-transform:capitalize">${w.status}</div>
+        ${w.admin_note ? `<div style="font-size:12px;color:var(--muted);margin-top:6px">Note: ${w.admin_note}</div>` : ''}
+      </div>
+      ${proofHtml}
+    `}
+  `;
+}
+
+function adminWdProofSelected() {
+  const input = document.getElementById('wdProofInput');
+  const file = input && input.files && input.files[0];
+  if (!file) { _wdPendingProof = null; return; }
+  if (!file.type.startsWith('image/')) {
+    _wdPendingProof = null; input.value = '';
+    alert('Please select an image.'); return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    _wdPendingProof = null; input.value = '';
+    alert('Image must be 5 MB or smaller.'); return;
+  }
+  _wdPendingProof = file;
+  document.getElementById('wdProofName').textContent = 'Selected: ' + file.name;
+  document.getElementById('wdProofBox').innerHTML = '✅ ' + file.name + ' <span style="color:var(--accent)">(tap to change)</span>' +
+    '<input type="file" id="wdProofInput" accept="image/*" onchange="adminWdProofSelected()" />';
+}
+
+async function adminConfirmWithdrawalPaid(id) {
+  if (!_wdPendingProof) { setMsg('wdMsg', 'Upload transfer proof first.', 'error'); return; }
+  setMsg('wdMsg', 'Uploading proof...', '');
+
+  const safe = _wdPendingProof.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const path = `withdrawals/${id}/${Date.now()}-${safe}`;
+
+  const { error: upErr } = await supabaseClient.storage
+    .from('payment-proofs').upload(path, _wdPendingProof, { upsert: false });
+  if (upErr) { setMsg('wdMsg', 'Upload failed: ' + upErr.message, 'error'); return; }
+
+  const { data, error } = await supabaseClient.rpc('process_withdrawal', {
+    p_withdrawal_id: id,
+    p_admin_id: currentUser.id,
+    p_payment_proof: path,
+    p_admin_note: null
+  });
+
+  if (error) { setMsg('wdMsg', error.message, 'error'); return; }
+
+  _wdPendingProof = null;
+  alert('Marked as paid. User will get notification with proof.');
+  adminViewWithdrawal(id);
+  loadAdminStats();
+}
+
+async function adminConfirmWithdrawalReject(id) {
+  const note = prompt('Reason for rejection:') || '';
+  const { error } = await supabaseClient.rpc('reject_withdrawal', {
+    p_withdrawal_id: id,
+    p_admin_id: currentUser.id,
+    p_admin_note: note
+  });
+  if (error) { alert('Error: ' + error.message); return; }
+  alert('Rejected. Amount refunded to user wallet.');
+  adminViewWithdrawal(id);
+  loadAdminStats();
 }
 
 /* ---------- 17.10 Admin: members list (FIXED — fetch + render + Re-seat) ---------- */
@@ -1747,6 +1927,134 @@ async function loadAdminSettings(el) {
   const landingRow = data.find(r => r.key === 'landing_content');
   const landing = landingRow ? landingRow.value : {};
   const otherSettings = data.filter(r => r.key !== 'landing_content');
+
+/* ---------- 17.14 Admin: Ladder Calculator ---------- */
+async function loadAdminCalculator(el) {
+  el.innerHTML = '<p class="small-note">Loading calculator...</p>';
+
+  const { data: settingsRows } = await supabaseClient
+    .from('settings').select('key,value')
+    .in('key', ['tier_amounts', 'payout_ladder', 'platform_fee_percent']);
+
+  const map = {};
+  (settingsRows || []).forEach(r => map[r.key] = r.value);
+
+  const tierAmounts = map.tier_amounts || {};
+  const ladder = map.payout_ladder || {};
+  const platformPct = Number(map.platform_fee_percent || 10);
+
+  window._calcTier = window._calcTier || 'starter';
+  const selectedTier = tierAmounts[window._calcTier] ? window._calcTier : Object.keys(tierAmounts)[0];
+  const regAmount = Number(tierAmounts[selectedTier] || 0);
+  const platformFee = Math.round(regAmount * platformPct / 100);
+  const pool = regAmount - platformFee;
+
+  const levelCounts = [2, 4, 8, 16, 32, 64];
+  let running = 0;
+  let sumRates = 0;
+
+  const rows = levelCounts.map((people, i) => {
+    const rate = Number(ladder['l' + (i + 1)] || 0);
+    sumRates += rate;
+    const each = +(pool * rate / 100).toFixed(2);
+    const total = +(each * people).toFixed(2);
+    running += total;
+    return { level: i + 1, people, rate, each, total, running };
+  });
+
+  const maxRate100 = Math.round(pool * sumRates / 100 * 100) / 100;
+  const unaccounted = +(pool - maxRate100).toFixed(2);
+  const rateOk = sumRates <= 100;
+
+  el.innerHTML = `
+    <div class="stat" style="margin-bottom:12px">
+      <div class="small-note">Select tier</div>
+      <select id="calcTierSelect" onchange="adminCalcChangeTier(this.value)" style="margin-top:6px">
+        ${Object.keys(tierAmounts).map(k => `
+          <option value="${k}" ${k === selectedTier ? 'selected' : ''}>${tierLabel(k)} · ₦${Number(tierAmounts[k]).toLocaleString()}</option>
+        `).join('')}
+      </select>
+    </div>
+
+    <div class="dash-grid" style="margin-bottom:12px">
+      <div class="stat"><span>Registration</span><strong>₦${regAmount.toLocaleString()}</strong></div>
+      <div class="stat"><span>Platform fee (${platformPct}%)</span><strong>₦${platformFee.toLocaleString()}</strong></div>
+      <div class="stat"><span>Pool (${100 - platformPct}%)</span><strong>₦${pool.toLocaleString()}</strong></div>
+      <div class="stat" style="border-color:${rateOk ? 'rgba(34,211,167,.4)' : 'rgba(251,113,133,.6)'}">
+        <span>Sum of rates</span>
+        <strong style="color:${rateOk ? 'var(--accent)' : 'var(--danger)'}">${sumRates.toFixed(2)}% ${rateOk ? '✓' : '⚠'}</strong>
+      </div>
+    </div>
+
+    <div class="stat" style="margin-bottom:12px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:10px">Full Galaxy breakdown (127 people)</div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:340px">
+          <thead>
+            <tr style="color:var(--muted);text-align:left;border-bottom:1px solid rgba(148,163,184,.2)">
+              <th style="padding:6px 4px">Lvl</th>
+              <th style="padding:6px 4px">People</th>
+              <th style="padding:6px 4px">Rate</th>
+              <th style="padding:6px 4px">Each</th>
+              <th style="padding:6px 4px">Total</th>
+              <th style="padding:6px 4px">Running</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr style="border-bottom:1px solid rgba(148,163,184,.1)">
+                <td style="padding:6px 4px;color:var(--accent);font-weight:700">L${r.level}</td>
+                <td style="padding:6px 4px">${r.people}</td>
+                <td style="padding:6px 4px">${r.rate}%</td>
+                <td style="padding:6px 4px">₦${r.each.toLocaleString()}</td>
+                <td style="padding:6px 4px;font-weight:700">₦${r.total.toLocaleString()}</td>
+                <td style="padding:6px 4px">₦${r.running.toLocaleString()}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(148,163,184,.2)">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+          <span style="color:var(--muted)">Root overrides (full cycle)</span>
+          <span style="font-weight:700;color:var(--accent)">₦${running.toLocaleString()}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+          <span style="color:var(--muted)">Unaccounted (→ platform)</span>
+          <span>₦${unaccounted.toLocaleString()}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px">
+          <span style="color:var(--muted)">Rush Hour fee (deducted)</span>
+          <span style="color:var(--danger)">− ₦${regAmount.toLocaleString()}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat" style="margin-bottom:12px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:10px">Platform revenue per full Galaxy</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+        <span style="color:var(--muted)">Registration fees (126 × ₦${platformFee.toLocaleString()})</span>
+        <span>₦${(126 * platformFee).toLocaleString()}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+        <span style="color:var(--muted)">Unaccounted × 126</span>
+        <span>₦${(126 * unaccounted).toLocaleString()}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:800;padding-top:8px;border-top:1px solid rgba(148,163,184,.2)">
+        <span>Total platform per Galaxy</span>
+        <span style="color:var(--accent)">₦${(126 * (platformFee + unaccounted)).toLocaleString()}</span>
+      </div>
+    </div>
+
+    <div class="small-note">Reads live from Settings. Change <b>payout_ladder</b>, <b>tier_amounts</b>, or <b>platform_fee_percent</b> in Settings → Other Settings — this recalculates.</div>
+  `;
+}
+
+function adminCalcChangeTier(tier) {
+  window._calcTier = tier;
+  loadAdminCalculator(document.getElementById('adminPanel'));
+}
 
   /* ---------- Landing editor HTML ---------- */
   const landingEditor = `
