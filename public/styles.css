@@ -251,13 +251,17 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
 .admin-stat span { font-size: 11.5px; color: var(--muted); display: block; }
 .admin-stat strong { font-size: 17px; display: block; margin-top: 4px; }
 .admin-subtabs {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+  display: flex; gap: 4px;
   padding: 6px; background: rgba(2,6,16,.55);
   border: 1px solid rgba(148,163,184,.1); border-radius: 12px; margin-bottom: 14px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
 }
+.admin-subtabs::-webkit-scrollbar { display: none; }
 .admin-subtab {
-  padding: 8px 4px; text-align: center; border-radius: 8px; font-size: 11.5px;
+  flex-shrink: 0;
+  padding: 8px 12px; text-align: center; border-radius: 8px; font-size: 11.5px;
   font-weight: 600; color: var(--muted); cursor: pointer; user-select: none;
+  white-space: nowrap;
 }
 .admin-subtab.active {
   color: #04120d; background: linear-gradient(135deg,#34f5c5,#22d3a7 60%,#3b82f6 120%);
