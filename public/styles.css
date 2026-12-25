@@ -1437,3 +1437,130 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
 .legal-editor .ql-container {
   border-radius: 0 0 8px 8px;
 }
+
+/* ============================================================
+   BOSS TREE
+   ============================================================ */
+
+.boss-level {
+  margin-bottom: 16px;
+  padding: 14px 12px;
+  background: rgba(4,9,20,.55);
+  border: 1px solid rgba(148,163,184,.12);
+  border-radius: 14px;
+  text-align: center;
+}
+.boss-level-you {
+  border-color: rgba(34,211,167,.45);
+  background: rgba(34,211,167,.06);
+}
+.boss-level-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+.boss-level-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.boss-level-count {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.boss-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.boss-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 68px;
+  cursor: pointer;
+  animation: bossNodeIn .4s ease;
+}
+.boss-node-empty { cursor: default; }
+@keyframes bossNodeIn {
+  from { opacity: 0; transform: scale(.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.boss-ball {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+  overflow: hidden;
+  border: 2px solid transparent;
+}
+.boss-ball-you {
+  width: 74px;
+  height: 74px;
+  font-size: 26px;
+  background: linear-gradient(135deg, #fde68a, #f59e0b);
+  color: #2a1a04;
+  border-color: rgba(255,215,80,.7);
+  box-shadow: 0 0 22px rgba(255,215,80,.5);
+  animation: bossYouPulse 2.2s ease-in-out infinite;
+}
+@keyframes bossYouPulse {
+  0%,100% { box-shadow: 0 0 20px rgba(255,215,80,.5); }
+  50%     { box-shadow: 0 0 32px rgba(255,215,80,.85); }
+}
+.boss-ball-active {
+  background: linear-gradient(135deg, #34f5c5, #22d3a7);
+  color: #04120d;
+  box-shadow: 0 0 14px rgba(34,211,167,.5), 0 0 26px rgba(34,211,167,.25);
+  animation: bossPulse 2.4s ease-in-out infinite;
+}
+@keyframes bossPulse {
+  0%,100% { box-shadow: 0 0 14px rgba(34,211,167,.5), 0 0 26px rgba(34,211,167,.25); }
+  50%     { box-shadow: 0 0 20px rgba(34,211,167,.7), 0 0 36px rgba(34,211,167,.42); }
+}
+.boss-ball-locked {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #2a1a04;
+  box-shadow: 0 0 14px rgba(251,191,36,.45);
+}
+.boss-ball-empty {
+  background: rgba(148,163,184,.15);
+  border: 2px dashed rgba(148,163,184,.3);
+}
+.boss-name {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 68px;
+}
+.boss-sub {
+  font-size: 9.5px;
+  color: var(--muted);
+}
+.boss-level-bar {
+  height: 4px;
+  background: rgba(148,163,184,.12);
+  border-radius: 2px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.boss-level-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #34f5c5, #22d3a7);
+  transition: width .5s ease;
+}
