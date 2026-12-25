@@ -1472,8 +1472,7 @@ async function renderAdmin() {
     </div>
     <div class="admin-stats" id="adminStats"></div>
     <div class="admin-subtabs">
-      <div class="admin-subtab" data-admin-tab="payments" onclick="adminSub('payments')">Payments</div>
-      <div class="admin-subtabs">
+  <div class="admin-subtab" data-admin-tab="payments" onclick="adminSub('payments')">Payments</div>
   <div class="admin-subtab" data-admin-tab="payments" onclick="adminSub('payments')">Payments</div>
   <div class="admin-subtab" data-admin-tab="withdrawals" onclick="adminSub('withdrawals')">Withdrawals</div>
   <div class="admin-subtab" data-admin-tab="members" onclick="adminSub('members')">Members</div>
