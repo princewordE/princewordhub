@@ -1037,12 +1037,28 @@ async function renderProfile() {
       <span>Joined</span><strong>${profile.created_at ? new Date(profile.created_at).toLocaleString() : '—'}</strong>
     </div>
 
-    <div class="section-title">Edit Profile</div>
-    <div class="field"><label for="profName">Full Name</label><input type="text" id="profName" value="${escapeHtml(profile.full_name || '')}" /></div>
-    <div class="field"><label for="profPhone">Phone</label><input type="tel" id="profPhone" value="${escapeHtml(profile.phone || '')}" /></div>
-    <button type="button" onclick="saveProfile()">Save Profile</button>
-    <div class="msg" id="profMsg"></div>
+  <!-- Profile photo section -->
+<div class="section-title">Profile Photo</div>
+<div class="stat" style="display:flex;align-items:center;gap:14px;margin-bottom:12px">
+  <div id="profAvatarBox" style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:rgba(148,163,184,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:24px;font-weight:800;color:var(--accent)">
+    ${profile.avatar_url
+      ? `<img src="${escapeHtml(profile.avatar_url)}" alt="avatar" style="width:100%;height:100%;object-fit:cover" />`
+      : escapeHtml((profile.full_name || 'U').charAt(0).toUpperCase())}
+  </div>
+  <div style="flex:1">
+    <button type="button" class="small" onclick="profilePickPhoto()">📷 Upload Photo</button>
+    <div class="small-note" style="margin-top:6px">Shown in the Boss Tree. Optional.</div>
+  </div>
+</div>
+<div class="msg" id="avatarMsg"></div>
 
+<!-- Edit Profile -->
+<div class="section-title">Edit Profile</div>
+<div class="field"><label for="profName">Full Name</label><input type="text" id="profName" value="${escapeHtml(profile.full_name || '')}" /></div>
+<div class="field"><label for="profPhone">Phone</label><input type="tel" id="profPhone" value="${escapeHtml(profile.phone || '')}" /></div>
+<div class="field"><label for="profTelegram">Telegram username</label><input type="text" id="profTelegram" value="${escapeHtml(profile.telegram_username || '')}" placeholder="@yourusername (optional)" /></div>
+<button type="button" onclick="saveProfile()">Save Profile</button>
+<div class="msg" id="profMsg"></div>
     <div class="section-title">Change Password</div>
     <div class="field"><label for="profPass">New Password (min 6)</label><input type="password" id="profPass" placeholder="••••••••" minlength="6" autocomplete="new-password" /></div>
     <button type="button" onclick="changePassword()">Update Password</button>
@@ -1063,11 +1079,15 @@ function copyProfRef() {
 
 async function saveProfile() {
   const full_name = document.getElementById('profName').value.trim();
-  const phone = document.getElementById('profPhone').value.trim();
-  setMsg('profMsg', 'Saving...', '');
+const phone = document.getElementById('profPhone').value.trim();
+const telegram_raw = (document.getElementById('profTelegram')?.value || '').trim();
+const telegram_username = telegram_raw ? telegram_raw.replace(/^@/, '') : null;
+setMsg('profMsg', 'Saving...', '');
 
-  const { error } = await supabaseClient
-    .from('users').update({ full_name, phone }).eq('id', currentUser.id);
+const { error } = await supabaseClient
+  .from('users')
+  .update({ full_name, phone, telegram_username })
+  .eq('id', currentUser.id);
 
   if (error) { setMsg('profMsg', error.message, 'error'); return; }
   setMsg('profMsg', 'Profile updated.', 'success');
@@ -1090,6 +1110,47 @@ async function changePassword() {
   document.getElementById('profPass').value = '';
 }
 
+/* ---------- 13.4 Profile photo upload ---------- */
+function profilePickPhoto() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/jpeg,image/png,image/webp';
+  input.onchange = async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      setMsg('avatarMsg', 'Image must be 5 MB or smaller.', 'error'); return;
+    }
+    if (!file.type.match(/image\/(jpeg|png|webp)/)) {
+      setMsg('avatarMsg', 'Use JPG, PNG, or WebP image.', 'error'); return;
+    }
+
+    setMsg('avatarMsg', 'Uploading...', '');
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const path = `${currentUser.id}/${Date.now()}-${safeName}`;
+
+    const { error: upErr } = await supabaseClient.storage
+      .from('profile-pictures').upload(path, file, { upsert: false, contentType: file.type });
+    if (upErr) { setMsg('avatarMsg', 'Upload failed: ' + upErr.message, 'error'); return; }
+
+    const { data: urlData } = supabaseClient.storage.from('profile-pictures').getPublicUrl(path);
+    const publicUrl = urlData && urlData.publicUrl;
+    if (!publicUrl) { setMsg('avatarMsg', 'Could not build URL.', 'error'); return; }
+
+    const { error: dbErr } = await supabaseClient
+      .from('users').update({ avatar_url: publicUrl }).eq('id', currentUser.id);
+    if (dbErr) { setMsg('avatarMsg', 'Save failed: ' + dbErr.message, 'error'); return; }
+
+    const box = document.getElementById('profAvatarBox');
+    if (box) box.innerHTML = `<img src="${escapeHtml(publicUrl)}" alt="avatar" style="width:100%;height:100%;object-fit:cover" />`;
+
+    setMsg('avatarMsg', 'Photo updated ✓', 'success');
+    await refreshProfile();
+  };
+  input.click();
+}
 
 /* ============================================================
    14. MEMBER: UPGRADE
