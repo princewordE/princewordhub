@@ -1912,21 +1912,6 @@ async function loadAdminLedger(el) {
   `).join('');
 }
 
-/* ---------- 17.12 Admin: settings editor (Landing form + raw JSON) ---------- */
-async function loadAdminSettings(el) {
-  el.innerHTML = '<p class="small-note">Loading settings...</p>';
-
-  const { data, error } = await supabaseClient
-    .from('settings').select('key, value, description').order('key');
-
-  if (error) { el.innerHTML = `<p class="msg error">${error.message}</p>`; return; }
-  if (!data || data.length === 0) { el.innerHTML = '<p class="small-note">No settings found.</p>'; return; }
-
-  /* Find the landing_content row */
-  const landingRow = data.find(r => r.key === 'landing_content');
-  const landing = landingRow ? landingRow.value : {};
-  const otherSettings = data.filter(r => r.key !== 'landing_content');
-
 /* ---------- 17.14 Admin: Ladder Calculator ---------- */
 async function loadAdminCalculator(el) {
   el.innerHTML = '<p class="small-note">Loading calculator...</p>';
@@ -2054,6 +2039,23 @@ function adminCalcChangeTier(tier) {
   window._calcTier = tier;
   loadAdminCalculator(document.getElementById('adminPanel'));
 }
+
+
+/* ---------- 17.12 Admin: settings editor (Landing form + raw JSON) ---------- */
+async function loadAdminSettings(el) {
+  el.innerHTML = '<p class="small-note">Loading settings...</p>';
+
+  const { data, error } = await supabaseClient
+    .from('settings').select('key, value, description').order('key');
+
+  if (error) { el.innerHTML = `<p class="msg error">${error.message}</p>`; return; }
+  if (!data || data.length === 0) { el.innerHTML = '<p class="small-note">No settings found.</p>'; return; }
+
+  /* Find the landing_content row */
+  const landingRow = data.find(r => r.key === 'landing_content');
+  const landing = landingRow ? landingRow.value : {};
+  const otherSettings = data.filter(r => r.key !== 'landing_content');
+
 
   /* ---------- Landing editor HTML ---------- */
   const landingEditor = `
