@@ -1471,10 +1471,11 @@ async function renderAdmin() {
       <span class="status-pill status-active">Admin</span>
     </div>
     <div class="admin-stats" id="adminStats"></div>
-    <div class="admin-subtabs">
-  <div class="admin-subtab" data-admin-tab="payments" onclick="adminSub('payments')">Payments</div>
-  <div class="admin-subtab" data-admin-tab="payments" onclick="adminSub('payments')">Payments</div>
-  <div class="admin-subtab" data-admin-tab="withdrawals" onclick="adminSub('withdrawals')">Withdrawals</div>
+
+
+   <div class="admin-subtabs">
+  <div class="admin-subtab" data-admin-tab="payments" onclick="adminSub('payments')">Money In</div>
+  <div class="admin-subtab" data-admin-tab="withdrawals" onclick="adminSub('withdrawals')">Withdrawal Requests</div>
   <div class="admin-subtab" data-admin-tab="members" onclick="adminSub('members')">Members</div>
   <div class="admin-subtab" data-admin-tab="ledger" onclick="adminSub('ledger')">Ledger</div>
   <div class="admin-subtab" data-admin-tab="calculator" onclick="adminSub('calculator')">Calculator</div>
