@@ -156,6 +156,18 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
 .tier-starter { background: rgba(180, 120, 60, .2); color: #d9a066; }
 .tier-silver { background: rgba(192, 192, 192, .18); color: #cbd5e1; }
 .tier-gold { background: rgba(255, 200, 50, .18); color: #facc15; }
+.tier-platinum {
+  background: linear-gradient(135deg, rgba(94, 234, 212, .18), rgba(59, 130, 246, .18));
+  color: #7dd3fc;
+}
+.tier-diamond {
+  background: rgba(96, 165, 250, .18);
+  color: #93c5fd;
+}
+.tier-sovereign {
+  background: linear-gradient(135deg, rgba(255, 200, 50, .18), rgba(192, 132, 252, .18));
+  color: #fde68a;
+}
 
 /* ---------- SECTION / BOXES ---------- */
 .section-title { font-size: 15px; font-weight: 700; margin: 16px 0 8px; }
