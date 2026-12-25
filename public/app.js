@@ -10,8 +10,23 @@ const SUPABASE_URL = "https://eapqhsewqefusmefezvb.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_r579OoDM_3o29UumPSoihw_JEo3niob";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const TIER_LABELS = { starter: 'Starter (Bronze)', silver: 'Silver', gold: 'Gold' };
-const TIER_CEILINGS = { starter: 160000, silver: 240000, gold: 400000 };
+const TIER_LABELS = {
+  starter: 'Starter (Bronze)',
+  silver: 'Silver',
+  gold: 'Gold',
+  platinum: 'Platinum',
+  diamond: 'Diamond',
+  sovereign: 'Sovereign'
+};
+
+const TIER_CEILINGS = {
+  starter: 284000,
+  silver: 426000,
+  gold: 710000,
+  platinum: 1420000,
+  diamond: 3550000,
+  sovereign: 7100000
+};
 
 let currentUser = null;
 let currentProfile = null;
@@ -1102,10 +1117,13 @@ async function renderUpgrade() {
   const currentTier = profile.tier || 'starter';
   const currentAmount = Number(tierAmounts[currentTier] || 0);
   const tiers = [
-    { key: 'starter', label: 'Starter (Bronze)' },
-    { key: 'silver', label: 'Silver' },
-    { key: 'gold', label: 'Gold' }
-  ];
+  { key: 'starter',   label: 'Starter (Bronze)' },
+  { key: 'silver',    label: 'Silver' },
+  { key: 'gold',      label: 'Gold' },
+  { key: 'platinum',  label: 'Platinum' },
+  { key: 'diamond',   label: 'Diamond' },
+  { key: 'sovereign', label: 'Sovereign' }
+];
 
   const options = tiers.flatMap(tier => {
     if (tier.key === currentTier) return [];
@@ -1165,7 +1183,7 @@ async function renderUpgrade() {
 }
 
 function submitUpgrade(tierKey, amount) {
-  const availableTier = ['starter', 'silver', 'gold'].includes(tierKey);
+  const availableTier = ['starter', 'silver', 'gold', 'platinum', 'diamond', 'sovereign'].includes(tierKey);
   if (!availableTier || !Number.isFinite(amount) || amount <= 0) {
     setMsg('upMsg', 'That upgrade option is invalid.', 'error'); return;
   }
