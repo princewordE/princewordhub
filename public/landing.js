@@ -327,51 +327,58 @@ async function renderLanding() {
   ` : '';
 
   /* ---- PLANS ---- */
-  const plansSection = c.show_tiers !== false ? `
-    <section class="lp-sec lp-sec-alt" data-page="plans">
-      <div class="lp-container">
-        ${lpSectionHeader('MEMBERSHIP PLANS', 'Choose your plan')}
-        <div class="lp-plans">
-          <div class="lp-plan">
-            <div class="lp-plan-name">STARTER (BRONZE)</div>
-            <div class="lp-plan-price">₦20,000</div>
-            <div class="lp-plan-meta">Cycle ceiling ~₦160,000</div>
+  /* ---- PLANS (6 tiers) ---- */
+const tierDefs = [
+  { key: 'starter',   name: 'Starter (Bronze)', price: 20000,   ceiling: 284000,   jackpot: 180000,   cls: 1 },
+  { key: 'silver',    name: 'Silver',            price: 30000,   ceiling: 426000,   jackpot: 270000,   cls: 2 },
+  { key: 'gold',      name: 'Gold',              price: 50000,   ceiling: 710000,   jackpot: 450000,   cls: 3 },
+  { key: 'platinum',  name: 'Platinum',          price: 100000,  ceiling: 1420000,  jackpot: 900000,   cls: 4 },
+  { key: 'diamond',   name: 'Diamond',           price: 250000,  ceiling: 3550000,  jackpot: 2250000,  cls: 5 },
+  { key: 'sovereign', name: 'Sovereign',         price: 500000,  ceiling: 7100000,  jackpot: 4500000,  cls: 6 }
+];
+
+const plansSection = c.show_tiers !== false ? `
+  <section class="lp-sec lp-sec-alt" data-page="plans">
+    <div class="lp-container">
+      ${lpSectionHeader('MEMBERSHIP PLANS', 'Six tiers. One earning structure.')}
+      <div class="lp-plans">
+        ${tierDefs.map(t => `
+          <div class="lp-plan ${t.key === 'gold' ? 'lp-plan-featured' : ''}">
+            ${t.key === 'gold' ? '<div class="lp-plan-badge">Popular</div>' : ''}
+            <div class="lp-plan-name">${lescape(t.name)} · CLASS ${t.cls}</div>
+            <div class="lp-plan-price">₦${t.price.toLocaleString()}</div>
+            <div class="lp-plan-meta">Full cycle ceiling ₦${t.ceiling.toLocaleString()}</div>
             <ul class="lp-plan-list">
-              <li>Access to all core products</li>
-              <li>Network overrides L1–L7</li>
-              <li>Standard Rush Hour ceiling</li>
+              <li>L6 jackpot: ₦${t.jackpot.toLocaleString()}</li>
+              <li>Access to Class ${t.cls} courses</li>
+              <li>Network overrides L1–L6</li>
+              <li>Upgrade anytime by paying the difference</li>
             </ul>
-            <button class="lp-plan-btn" type="button" onclick="landingGoSignup()">Join Starter</button>
+            <button class="lp-plan-btn" type="button" onclick="landingGoSignup()">Join ${lescape(t.name)}</button>
           </div>
-          <div class="lp-plan lp-plan-featured">
-            <div class="lp-plan-badge">Popular</div>
-            <div class="lp-plan-name">SILVER</div>
-            <div class="lp-plan-price">₦30,000</div>
-            <div class="lp-plan-meta">Cycle ceiling ~₦240,000</div>
-            <ul class="lp-plan-list">
-              <li>Everything in Starter</li>
-              <li>Silver-tier products</li>
-              <li>Higher cycle ceiling</li>
-            </ul>
-            <button class="lp-plan-btn" type="button" onclick="landingGoSignup()">Join Silver</button>
-          </div>
-          <div class="lp-plan">
-            <div class="lp-plan-name">GOLD</div>
-            <div class="lp-plan-price">₦50,000</div>
-            <div class="lp-plan-meta">Cycle ceiling ~₦400,000</div>
-            <ul class="lp-plan-list">
-              <li>Everything in Silver</li>
-              <li>Gold-only products</li>
-              <li>Top cycle ceiling</li>
-            </ul>
-            <button class="lp-plan-btn" type="button" onclick="landingGoSignup()">Join Gold</button>
-          </div>
-        </div>
-        <div class="lp-footnote">You can upgrade at any time by paying the difference.</div>
-        ${lpPrevNext('plans')}
+        `).join('')}
       </div>
-    </section>
-  ` : '';
+
+      <!-- Earnings by level — Starter example -->
+      <div style="margin-top:40px;padding-top:32px;border-top:1px solid var(--lp-border)">
+        <div class="lp-kicker">EARNINGS BY LEVEL</div>
+        <h3 class="lp-sec-title" style="font-size:22px">How the earnings add up — Starter example</h3>
+        <div class="lp-chart">
+          <div class="lp-chart-row"><div class="lp-chart-label">L1</div><div style="font-size:12px;color:var(--lp-muted)">2 people × ₦5,000</div><div class="lp-chart-val">₦10,000</div></div>
+          <div class="lp-chart-row"><div class="lp-chart-label">L2</div><div style="font-size:12px;color:var(--lp-muted)">4 people × ₦4,000</div><div class="lp-chart-val">₦16,000</div></div>
+          <div class="lp-chart-row"><div class="lp-chart-label">L3</div><div style="font-size:12px;color:var(--lp-muted)">8 people × ₦2,500</div><div class="lp-chart-val">₦20,000</div></div>
+          <div class="lp-chart-row"><div class="lp-chart-label">L4</div><div style="font-size:12px;color:var(--lp-muted)">16 people × ₦1,750</div><div class="lp-chart-val">₦28,000</div></div>
+          <div class="lp-chart-row"><div class="lp-chart-label">L5</div><div style="font-size:12px;color:var(--lp-muted)">32 people × ₦937.50</div><div class="lp-chart-val">₦30,000</div></div>
+          <div class="lp-chart-row"><div class="lp-chart-label">L6</div><div style="font-size:12px;color:var(--lp-muted)">64 people × ₦2,812.50</div><div class="lp-chart-val">₦180,000</div></div>
+          <div class="lp-chart-note" style="font-weight:800;color:var(--lp-green);font-size:13px;margin-top:12px">Full cycle total: ₦284,000 · Other tiers scale proportionally</div>
+        </div>
+      </div>
+
+      <div class="lp-footnote">You can upgrade at any time by paying the difference. Higher tiers unlock higher ceilings and a higher class of education.</div>
+      ${lpPrevNext('plans')}
+    </div>
+  </section>
+` : '';
 
   /* ---- HOW ---- */
   const howSteps = (Array.isArray(c.how_steps) && c.how_steps.length)
@@ -510,10 +517,13 @@ ${communityBlock}
         <div class="lp-start-card">
           <div class="lp-start-title">Choose your focus</div>
           <div class="lp-start-chips">
-            <button class="lp-chip" type="button" onclick="landingGoSignup()">Starter · ₦20,000</button>
-            <button class="lp-chip lp-chip-active" type="button" onclick="landingGoSignup()">Silver · ₦30,000</button>
-            <button class="lp-chip" type="button" onclick="landingGoSignup()">Gold · ₦50,000</button>
-          </div>
+  <button class="lp-chip" type="button" onclick="landingGoSignup()">Starter · ₦20,000</button>
+  <button class="lp-chip" type="button" onclick="landingGoSignup()">Silver · ₦30,000</button>
+  <button class="lp-chip lp-chip-active" type="button" onclick="landingGoSignup()">Gold · ₦50,000</button>
+  <button class="lp-chip" type="button" onclick="landingGoSignup()">Platinum · ₦100,000</button>
+  <button class="lp-chip" type="button" onclick="landingGoSignup()">Diamond · ₦250,000</button>
+  <button class="lp-chip" type="button" onclick="landingGoSignup()">Sovereign · ₦500,000</button>
+</div>
           <div class="lp-start-title" style="margin-top:16px">Ready to create your account?</div>
           <p class="lp-start-text">Takes 30 seconds. No card needed to sign up — pay after admin confirms.</p>
           <div class="lp-start-btns">
