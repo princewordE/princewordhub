@@ -1801,8 +1801,9 @@ async function loadAdminPayments(el) {
 
 async function adminApprovePayment(id, method) {
   if (!currentProfile || currentProfile.role !== 'admin') { alert('Admin access only.'); return; }
-  const approvalFunction = method === 'upgrade' ? 'approve_upgrade_payment' : 'approve_payment';
-  const { data, error } = await supabaseClient.rpc(approvalFunction, {
+  /* All payment types (signup, tier_duplicate, legacy upgrade) → approve_payment
+     which calls process_registration_payout — now handles all cases. */
+  const { data, error } = await supabaseClient.rpc('approve_payment', {
     p_payment_id: id, p_admin_id: currentUser.id
   });
   if (error) { alert('Error: ' + error.message); return; }
