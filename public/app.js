@@ -3392,13 +3392,13 @@ function renderMpCard(item) {
   const type = item.content_type || 'product';
   const isVideo = (type === 'lesson' || type === 'class');
   const typeLabel = type === 'lesson' ? 'LESSON' : type === 'class' ? 'CLASS' : 'PRODUCT';
-  const typeClass = \`mp-badge-\${type}\`;
+  const typeClass = `mp-badge-${type}`;
   const canAccess = item.can_access !== false;
 
   /* Thumbnail source */
   let thumbUrl = null;
   if (isVideo && item.youtube_video_id) {
-    thumbUrl = \`https://img.youtube.com/vi/\${item.youtube_video_id}/maxresdefault.jpg\`;
+    thumbUrl = `https://img.youtube.com/vi/${item.youtube_video_id}/maxresdefault.jpg`;
   } else if (item.thumbnail_url) {
     thumbUrl = item.thumbnail_url;
   } else if (item.image_url) {
@@ -3408,56 +3408,56 @@ function renderMpCard(item) {
   /* Video thumb vs product thumb */
   let thumbBlock = '';
   if (isVideo) {
-    thumbBlock = \`
+    thumbBlock = `
       <div class="mp-card-thumb">
-        \${thumbUrl
-          ? \`<img src="\${escapeHtml(thumbUrl)}" alt="" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/\${escapeHtml(item.youtube_video_id || '')}/hqdefault.jpg'" />\`
-          : \`<div class="mp-thumb-placeholder">\${type === 'lesson' ? '🎬' : '📚'}</div>\`}
-        \${canAccess ? '<div class="mp-video-play-overlay"></div>' : ''}
+        ${thumbUrl
+          ? `<img src="${escapeHtml(thumbUrl)}" alt="" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/${escapeHtml(item.youtube_video_id || '')}/hqdefault.jpg'" />`
+          : `<div class="mp-thumb-placeholder">${type === 'lesson' ? '🎬' : '📚'}</div>`}
+        ${canAccess ? '<div class="mp-video-play-overlay"></div>' : ''}
         <div class="mp-badges">
-          <span class="mp-badge \${typeClass}">\${typeLabel}</span>
-          \${!canAccess ? '<span class="mp-badge mp-badge-lock">🔒</span>' : ''}
+          <span class="mp-badge ${typeClass}">${typeLabel}</span>
+          ${!canAccess ? '<span class="mp-badge mp-badge-lock">🔒</span>' : ''}
         </div>
       </div>
-    \`;
+    `;
   } else {
-    thumbBlock = \`
+    thumbBlock = `
       <div class="mp-card-thumb">
-        \${thumbUrl
-          ? \`<img src="\${escapeHtml(thumbUrl)}" alt="" />\`
-          : \`<div class="mp-thumb-product"><span>📦</span><span class="mp-thumb-label">Digital / Physical</span></div>\`}
+        ${thumbUrl
+          ? `<img src="${escapeHtml(thumbUrl)}" alt="" />`
+          : `<div class="mp-thumb-product"><span>📦</span><span class="mp-thumb-label">Digital / Physical</span></div>`}
         <div class="mp-badges">
-          <span class="mp-badge \${typeClass}">\${typeLabel}</span>
-          \${!canAccess ? '<span class="mp-badge mp-badge-lock">🔒</span>' : ''}
+          <span class="mp-badge ${typeClass}">${typeLabel}</span>
+          ${!canAccess ? '<span class="mp-badge mp-badge-lock">🔒</span>' : ''}
         </div>
       </div>
-    \`;
+    `;
   }
 
   /* Meta row */
   let metaBottom = '';
   if (isVideo) {
     const count = type === 'class' ? (item.youtube_series || []).length : 0;
-    metaBottom = \`
-      <span class="mp-meta-duration">\${item.duration ? escapeHtml(item.duration) : (count > 0 ? count + ' lessons' : '')}</span>
-      \${!canAccess ? \`<span class="mp-meta-locked">🔒 Locked</span>\` : \`<span class="mp-meta-free">FREE</span>\`}
-    \`;
+    metaBottom = `
+      <span class="mp-meta-duration">${item.duration ? escapeHtml(item.duration) : (count > 0 ? count + ' lessons' : '')}</span>
+      ${!canAccess ? `<span class="mp-meta-locked">🔒 Locked</span>` : `<span class="mp-meta-free">FREE</span>`}
+    `;
   } else {
     const sales = Number(item.sales_count || 0);
-    metaBottom = \`
-      <span class="mp-meta-price">₦\${Number(item.price).toLocaleString()}</span>
-      \${sales > 0 ? \`<span class="mp-meta-sales">🔥 \${sales} sold</span>\` : (!canAccess ? \`<span class="mp-meta-locked">🔒 Locked</span>\` : '')}
-    \`;
+    metaBottom = `
+      <span class="mp-meta-price">₦${Number(item.price).toLocaleString()}</span>
+      ${sales > 0 ? `<span class="mp-meta-sales">🔥 ${sales} sold</span>` : (!canAccess ? `<span class="mp-meta-locked">🔒 Locked</span>` : '')}
+    `;
   }
 
   /* Action button */
   let actionBtn = '';
   if (!canAccess) {
-    actionBtn = \`<button class="mp-action-btn locked" disabled>🔒 \${escapeHtml(item.access_rule)} Tier</button>\`;
+    actionBtn = `<button class="mp-action-btn locked" disabled>🔒 ${escapeHtml(item.access_rule)} Tier</button>`;
   } else if (isVideo) {
-    actionBtn = \`<button class="mp-action-btn" onclick="event.stopPropagation(); openMpDetail('\${item.id}')">▶ \${type === 'class' ? 'View Lessons' : 'Watch Now'}</button>\`;
+    actionBtn = `<button class="mp-action-btn" onclick="event.stopPropagation(); openMpDetail('${item.id}')">▶ ${type === 'class' ? 'View Lessons' : 'Watch Now'}</button>`;
   } else {
-    actionBtn = \`<button class="mp-action-btn" onclick="event.stopPropagation(); openMpDetail('\${item.id}')">💼 Sell / View</button>\`;
+    actionBtn = `<button class="mp-action-btn" onclick="event.stopPropagation(); openMpDetail('${item.id}')">💼 Sell / View</button>`;
   }
 
   const desc = (item.description || '').length > 70
@@ -3466,17 +3466,17 @@ function renderMpCard(item) {
 
   const cardClass = isVideo ? 'mp-card mp-card-video' : 'mp-card mp-card-product';
 
-  return \`
-    <div class="\${cardClass}" onclick="openMpDetail('\${item.id}')">
-      \${thumbBlock}
+  return `
+    <div class="${cardClass}" onclick="openMpDetail('${item.id}')">
+      ${thumbBlock}
       <div class="mp-card-body">
-        <div class="mp-card-title">\${escapeHtml(item.title || '')}</div>
-        <div class="mp-card-desc">\${desc}</div>
-        <div class="mp-card-meta">\${metaBottom}</div>
-        \${actionBtn}
+        <div class="mp-card-title">${escapeHtml(item.title || '')}</div>
+        <div class="mp-card-desc">${desc}</div>
+        <div class="mp-card-meta">${metaBottom}</div>
+        ${actionBtn}
       </div>
     </div>
-  \`;
+  `;
 }
 
 /* ---------- 21.3 Video / Product detail modal ---------- */
