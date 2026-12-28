@@ -2638,6 +2638,27 @@ async function bossLoadTree(tier) {
   bossRenderTree();
 }
 
+/* ---------- 20.2a Switch tier ---------- */
+function bossSwitchTier(tier) {
+  if (!tier || tier === _bossCurrentTier) return;
+  _bossCurrentTier = tier;
+  bossLoadTree(tier);
+}
+
+/* ---------- 20.2b Tier tabs HTML ---------- */
+function bossTierTabsHtml() {
+  if (!_bossUserTiers || _bossUserTiers.length === 0) return '';
+  return `
+    <div class="boss-tiers-tabs">
+      ${_bossUserTiers.map(t => `
+        <button type="button" class="boss-tier-tab ${t.tier === _bossCurrentTier ? 'active' : ''}" onclick="bossSwitchTier('${t.tier}')">
+          ${escapeHtml(tierLabel(t.tier))}
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
 /* ---------- 20.3 Render tree ---------- */
 function bossRenderTree() {
   const d = _bossTreeData;
