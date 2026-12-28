@@ -3156,8 +3156,35 @@ function bossRenderTree() {
     `;
   }
 
+  /* Wrap the tree levels in a scroll container */
+  const treeLevelsHtml = html.split('<!--TREE-START-->')[1] || '';
+
+  /* Simpler: just wrap all .boss-level blocks */
   html += `<div class="small-note" style="margin-top:16px">Tree updates live as new members join. Only your downline is shown here.</div>`;
-  document.getElementById('contentCard').innerHTML = html;
+
+  /* Wrap the tree in a scrollable container by re-building */
+  const finalHtml = `
+    ${bossTierTabsHtml()}
+    <div class="section-title">Boss Tree · ${escapeHtml(tierLabel(currentTier))}</div>
+    <p class="small-note" style="margin-bottom:14px">Your live downline in ${escapeHtml(tierLabel(currentTier))}. Tap any person to see their info and contact options.</p>
+
+    <div class="boss-tree-scroll">
+      ${(function() {
+        /* Extract the tree content (between the opening comment and closing note) */
+        let inner = html;
+        /* Remove tabs + title + note from html */
+        inner = inner.replace(/<div class="boss-tiers-tabs">[\s\S]*?<\/div>/, '');
+        inner = inner.replace(/<div class="section-title">Boss Tree[^<]*<\/div>/, '');
+        inner = inner.replace(/<p class="small-note" style="margin-bottom:14px">[^<]*<\/p>/, '');
+        inner = inner.replace(/<div class="small-note" style="margin-top:16px">[^<]*<\/div>/, '');
+        return inner;
+      })()}
+    </div>
+
+    <div class="small-note" style="margin-top:16px">Tree updates live as new members join. Only your downline is shown here.</div>
+  `;
+
+  document.getElementById('contentCard').innerHTML = finalHtml;
 }
 
 /* ---------- 20.4 Open node popup ---------- */
