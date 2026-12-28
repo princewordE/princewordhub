@@ -907,29 +907,59 @@ async function submitWithdrawal() {
 
 
 /* ============================================================
-   11. MEMBER: HISTORY
+   11. HISTORY (wallet ledger) — with tier filter
    ============================================================ */
+let _historyTierFilter = 'all';
+
 async function renderHistory() {
   const { data, error } = await supabaseClient
     .from('wallet_ledger').select('*').eq('user_id', currentUser.id)
-    .order('created_at', { ascending: false }).limit(50);
+    .order('created_at', { ascending: false }).limit(100);
 
   if (error) { document.getElementById('contentCard').innerHTML = `<p class="msg error">${error.message}</p>`; return; }
-  if (!data || data.length === 0) {
-    document.getElementById('contentCard').innerHTML = `<div class="section-title">Wallet History</div>
-      <p class="small-note">No transactions yet.</p>`;
+
+  /* Get tiers user is in — for filter tabs */
+  const { data: tiersData } = await supabaseClient
+    .rpc('get_user_tiers', { p_user_id: currentUser.id });
+  const userTiers = (Array.isArray(tiersData) ? tiersData : []).map(t => t.tier);
+
+  /* Filter entries by tier */
+  let entries = data || [];
+  if (_historyTierFilter !== 'all') {
+    entries = entries.filter(e => e.tier === _historyTierFilter);
+  }
+
+  const filterHtml = userTiers.length > 0 ? `
+    <div class="boss-tiers-tabs" style="margin-bottom:12px">
+      <button type="button" class="boss-tier-tab ${_historyTierFilter === 'all' ? 'active' : ''}" onclick="historyFilter('all')">All</button>
+      ${userTiers.map(t => `
+        <button type="button" class="boss-tier-tab ${_historyTierFilter === t ? 'active' : ''}" onclick="historyFilter('${t}')">
+          ${escapeHtml(tierLabel(t))}
+        </button>
+      `).join('')}
+    </div>
+  ` : '';
+
+  if (entries.length === 0) {
+    document.getElementById('contentCard').innerHTML = `
+      <div class="section-title">Wallet History</div>
+      ${filterHtml}
+      <p class="small-note">No transactions yet${_historyTierFilter !== 'all' ? ' for this tier' : ''}.</p>
+    `;
     return;
   }
 
   document.getElementById('contentCard').innerHTML = `
     <div class="section-title">Wallet History</div>
-    ${data.map(e => `
+    ${filterHtml}
+    ${entries.map(e => `
       <div class="stat" style="margin-bottom:8px">
         <div style="display:flex;justify-content:space-between">
           <div>
-            <strong style="font-size:13px">${e.entry_type}</strong>
+            <strong style="font-size:13px">${escapeHtml(e.entry_type)}</strong>
+            ${e.tier ? `<span class="${tierClass(e.tier)}" style="margin-left:6px;font-size:10px;padding:2px 6px">${escapeHtml(tierLabel(e.tier))}</span>` : ''}
             <div style="font-size:11.5px;color:var(--muted)">${new Date(e.created_at).toLocaleString()}</div>
-            <div style="font-size:11.5px;color:var(--muted)">${e.description || ''}</div>
+            <div style="font-size:11.5px;color:var(--muted)">${escapeHtml(e.description || '')}</div>
           </div>
           <strong style="color:${e.amount >= 0 ? 'var(--accent)' : 'var(--danger)'}">
             ${e.amount >= 0 ? '+' : ''}₦${Number(e.amount).toLocaleString()}
@@ -938,6 +968,11 @@ async function renderHistory() {
       </div>
     `).join('')}
   `;
+}
+
+function historyFilter(tier) {
+  _historyTierFilter = tier;
+  renderHistory();
 }
 
 
