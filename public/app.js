@@ -1203,168 +1203,285 @@ function profilePickPhoto() {
 }
 
 /* ============================================================
-   14. MEMBER: UPGRADE
+   14. MEMBER: ADD ANOTHER TIER (duplicate tier)
    ============================================================ */
-async function renderUpgrade() {
-  document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading upgrade options...</p>';
-  const profile = await refreshProfile();
-  if (!profile) {
-    document.getElementById('contentCard').innerHTML = '<p class="msg error">Could not load your profile.</p>';
-    return;
-  }
 
-  const { data: settingsRows, error } = await supabaseClient
+let _upgradePendingTier = null;
+let _upgradePendingAmount = null;
+let _upgradeChosenReferral = null;
+let _upgradeProofFile = null;
+
+/* ---------- 14.1 Main "Add tier" page ---------- */
+async function renderUpgrade() {
+  document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading tiers...</p>';
+
+  const { data: settingsRows } = await supabaseClient
     .from('settings').select('key,value').in('key', ['tier_amounts', 'bank_details']);
-  if (error) {
-    document.getElementById('contentCard').innerHTML = `<p class="msg error">${escapeHtml(error.message)}</p>`;
-    return;
-  }
+  if (!settingsRows) { document.getElementById('contentCard').innerHTML = '<p class="msg error">Settings not found</p>'; return; }
 
   const settings = {};
-  (settingsRows || []).forEach(row => { settings[row.key] = row.value; });
+  settingsRows.forEach(r => settings[r.key] = r.value);
   const tierAmounts = settings.tier_amounts || {};
-  const bank = settings.bank_details || {};
 
-  const currentTier = profile.tier || 'starter';
-  const currentAmount = Number(tierAmounts[currentTier] || 0);
-  const tiers = [
-  { key: 'starter',   label: 'Starter (Bronze)' },
-  { key: 'silver',    label: 'Silver' },
-  { key: 'gold',      label: 'Gold' },
-  { key: 'platinum',  label: 'Platinum' },
-  { key: 'diamond',   label: 'Diamond' },
-  { key: 'sovereign', label: 'Sovereign' }
-];
+  /* Get user's existing tiers */
+  const { data: tiersData } = await supabaseClient
+    .rpc('get_user_tiers', { p_user_id: currentUser.id });
+  const ownedTiers = (Array.isArray(tiersData) ? tiersData : []).map(t => t.tier);
 
-  const options = tiers.flatMap(tier => {
-    if (tier.key === currentTier) return [];
-    const targetAmount = Number(tierAmounts[tier.key] || 0);
-    const difference = targetAmount - currentAmount;
-    if (!Number.isFinite(difference) || difference <= 0) return [];
-    return [`
-      <div class="stat" style="margin-bottom:10px">
+  const allTiers = [
+    { key: 'starter',   label: 'Starter (Bronze)' },
+    { key: 'silver',    label: 'Silver' },
+    { key: 'gold',      label: 'Gold' },
+    { key: 'platinum',  label: 'Platinum' },
+    { key: 'diamond',   label: 'Diamond' },
+    { key: 'sovereign', label: 'Sovereign' }
+  ];
+
+  const ownedList = allTiers.filter(t => ownedTiers.includes(t.key));
+  const availableToAdd = allTiers.filter(t => !ownedTiers.includes(t.key));
+
+  const ownedHtml = ownedList.length > 0 ? `
+    <div class="section-title">Your Tiers (${ownedList.length})</div>
+    ${ownedList.map(t => `
+      <div class="stat" style="margin-bottom:8px">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <div>
-            <strong>${escapeHtml(tier.label)}</strong>
-            <div style="font-size:12px;color:var(--muted)">Total: ₦${targetAmount.toLocaleString()}</div>
-          </div>
-          <strong style="color:var(--accent)">Pay ₦${difference.toLocaleString()}</strong>
+          <span class="${tierClass(t.key)}">${t.label}</span>
+          <span style="color:var(--accent);font-size:11.5px;font-weight:700">✓ Active</span>
         </div>
-        <button type="button" class="small" style="margin-top:8px;width:100%" onclick="submitUpgrade('${tier.key}', ${difference})">
-          Upgrade to ${escapeHtml(tier.label)}
-        </button>
       </div>
-    `];
-  }).join('');
+    `).join('')}
+  ` : '';
+
+  const addHtml = availableToAdd.length > 0 ? `
+    <div class="section-title">Add Another Tier</div>
+    <p class="small-note">Pay the full registration for the tier you want to add. You keep all your existing tiers — earnings continue in each.</p>
+    ${availableToAdd.map(t => {
+      const amount = Number(tierAmounts[t.key] || 0);
+      return `
+        <div class="stat" style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>${t.label}</strong>
+            <strong style="color:var(--accent)">₦${amount.toLocaleString()}</strong>
+          </div>
+          <button type="button" class="small" style="margin-top:8px;width:100%" onclick="upgradeStartAdd('${t.key}')">
+            Add ${t.label} — ₦${amount.toLocaleString()}
+          </button>
+        </div>
+      `;
+    }).join('')}
+  ` : '<div class="stat"><p class="small-note">You have all 6 tiers active! 🎉</p></div>';
 
   document.getElementById('contentCard').innerHTML = `
-    <div class="section-title">Upgrade Plan</div>
-    <div class="bank-box" style="border-style:solid">
-      <span>Current Plan</span>
-      <strong><span class="${tierClass(currentTier)}">${escapeHtml(tierLabel(currentTier))}</span></strong>
+    ${ownedHtml}
+    ${addHtml}
+    <div id="upgradePaymentArea"></div>
+  `;
+}
+
+/* ---------- 14.2 User picks a tier — show referral choice ---------- */
+async function upgradeStartAdd(tier) {
+  _upgradePendingTier = tier;
+  _upgradeChosenReferral = null;
+  _upgradeProofFile = null;
+
+  const { data: settingsRows } = await supabaseClient
+    .from('settings').select('key,value').in('key', ['tier_amounts']);
+  const settings = {};
+  (settingsRows || []).forEach(r => settings[r.key] = r.value);
+  const tierAmounts = settings.tier_amounts || {};
+  const amount = Number(tierAmounts[tier] || 0);
+  _upgradePendingAmount = amount;
+
+  /* Find upline's referral code in this tier — from any tier the user is in */
+  let uplineCode = null;
+  let uplineName = null;
+
+  const { data: myTiers } = await supabaseClient
+    .from('user_tiers').select('tier, referred_by_user_id')
+    .eq('user_id', currentUser.id);
+
+  for (const ut of (myTiers || [])) {
+    if (!ut.referred_by_user_id) continue;
+
+    const { data: refTarget } = await supabaseClient
+      .from('user_tiers').select('user_id')
+      .eq('user_id', ut.referred_by_user_id).eq('tier', tier).limit(1);
+
+    if (refTarget && refTarget.length > 0) {
+      const { data: refUser } = await supabaseClient
+        .from('users').select('referral_code, full_name')
+        .eq('id', ut.referred_by_user_id).single();
+      if (refUser) {
+        uplineCode = refUser.referral_code;
+        uplineName = refUser.full_name;
+        break;
+      }
+    }
+  }
+
+  const tierLabelStr = tierLabel(tier);
+
+  const uplineOptionHtml = uplineCode ? `
+    <div class="stat" style="margin-bottom:10px;border-color:rgba(34,211,167,.4);background:rgba(34,211,167,.06)">
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px">Your upline in ${escapeHtml(tierLabelStr)}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${escapeHtml(uplineName || '')} — ${escapeHtml(uplineCode)}</div>
+      <button type="button" class="small" style="width:100%" onclick="upgradeChooseReferral('${escapeHtml(uplineCode)}')">
+        ✓ Use this upline (recommended)
+      </button>
     </div>
-    <div class="section-title">Available Upgrades</div>
-    ${options || '<p class="small-note">You are on the highest tier.</p>'}
-    ${options ? `
-      <div class="section-title">Payment Details</div>
-      <div class="bank-box">
-        <span>Bank</span><strong>${escapeHtml(bank.bank_name || '—')}</strong>
-        <div class="copy-row" style="margin-top:8px">
-          <div><span>Account Number</span><strong id="acctNo">${escapeHtml(bank.account_number || '—')}</strong></div>
-          <button type="button" class="copy-btn" onclick="copyAcct()">Copy</button>
-        </div>
-        <span style="margin-top:8px">Account Name</span><strong>${escapeHtml(bank.account_name || '—')}</strong>
-      </div>
-      <div id="upgradeProof" style="margin-top:14px">
-        <div class="section-title">After Paying</div>
-        <label class="upload-box" for="upProofInput" id="upUploadBox">
-          📎 Tap to upload upgrade proof
-          <input type="file" id="upProofInput" accept="image/*" onchange="onUpgradeProofSelected()" />
-        </label>
-        <div id="upFileName" class="small-note"></div>
-        <div class="msg" id="upMsg"></div>
-        <button type="button" id="submitUpgradeBtn" onclick="confirmUpgrade()">Submit Upgrade Payment</button>
-      </div>
-    ` : ''}
+  ` : '<p class="small-note">Your upline is not in this tier yet. You can paste another code or join as root.</p>';
+
+  document.getElementById('upgradePaymentArea').innerHTML = `
+    <div class="section-title">Add ${escapeHtml(tierLabelStr)} — ₦${amount.toLocaleString()}</div>
+    <p class="small-note" style="margin-bottom:12px">Choose your upline in ${escapeHtml(tierLabelStr)}. Your choice determines who earns override from this registration.</p>
+
+    ${uplineOptionHtml}
+
+    <div class="field">
+      <label>Or paste another referral code</label>
+      <input type="text" id="upgRefInput" placeholder="PWA-000001" />
+    </div>
+    <button type="button" class="small" style="width:100%;margin-bottom:8px" onclick="upgradeChooseReferral()">
+      Use this code
+    </button>
+
+    <button type="button" class="ghost" style="width:100%" onclick="upgradeChooseReferral(null)">
+      No referral — join as root
+    </button>
   `;
 
-  pendingUpgradeTier = null;
-  pendingUpgradeAmount = null;
-  upgradeProofFile = null;
+  document.getElementById('upgradePaymentArea').scrollIntoView({ behavior: 'smooth' });
 }
 
-function submitUpgrade(tierKey, amount) {
-  const availableTier = ['starter', 'silver', 'gold', 'platinum', 'diamond', 'sovereign'].includes(tierKey);
-  if (!availableTier || !Number.isFinite(amount) || amount <= 0) {
-    setMsg('upMsg', 'That upgrade option is invalid.', 'error'); return;
+/* ---------- 14.3 User picks referral — show payment step ---------- */
+async function upgradeChooseReferral(code) {
+  if (code === undefined) {
+    const el = document.getElementById('upgRefInput');
+    code = el ? el.value.trim().toUpperCase() : '';
   }
-  pendingUpgradeTier = tierKey;
-  pendingUpgradeAmount = amount;
-  document.getElementById('upgradeProof').scrollIntoView({ behavior: 'smooth' });
-  setMsg('upMsg', `Ready to pay ₦${amount.toLocaleString()} for ${tierLabel(tierKey)}. Upload proof then submit.`, 'success');
+
+  /* Normalize referral code */
+  if (code && code.length > 0) {
+    if (!code.startsWith('PWA-')) {
+      if (/^\d+$/.test(code)) code = 'PWA-' + code.padStart(6, '0');
+    } else {
+      const num = code.replace('PWA-', '').replace(/\D/g, '');
+      if (num) code = 'PWA-' + num.padStart(6, '0');
+    }
+  } else {
+    code = null;
+  }
+
+  _upgradeChosenReferral = code;
+  await upgradeShowPaymentStep();
 }
 
-function onUpgradeProofSelected() {
-  const input = document.getElementById('upProofInput');
+/* ---------- 14.4 Payment step — bank + proof upload ---------- */
+async function upgradeShowPaymentStep() {
+  const tier = _upgradePendingTier;
+  const amount = _upgradePendingAmount;
+
+  const { data: settingsRows } = await supabaseClient
+    .from('settings').select('value').eq('key', 'bank_details').single();
+  const bank = (settingsRows && settingsRows.value) || {};
+
+  const tierLabelStr = tierLabel(tier);
+  const refText = _upgradeChosenReferral
+    ? `<div style="font-size:12px;color:var(--accent);margin-top:4px">Referral: ${escapeHtml(_upgradeChosenReferral)}</div>`
+    : `<div style="font-size:12px;color:var(--muted);margin-top:4px">No referral — joining as root</div>`;
+
+  document.getElementById('upgradePaymentArea').innerHTML = `
+    <div class="section-title">Pay for ${escapeHtml(tierLabelStr)}</div>
+
+    <div class="bank-box" style="border-style:solid;margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="color:var(--muted)">Tier</span>
+        <span>${escapeHtml(tierLabelStr)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="color:var(--muted)">Amount</span>
+        <strong style="color:var(--accent)">₦${amount.toLocaleString()}</strong>
+      </div>
+      ${refText}
+    </div>
+
+    <div class="bank-box">
+      <span>Bank</span><strong>${bank.bank_name || '—'}</strong>
+      <div class="copy-row" style="margin-top:8px">
+        <div><span>Account Number</span><strong id="acctNo">${bank.account_number || '—'}</strong></div>
+        <button class="copy-btn" onclick="copyAcct()">Copy</button>
+      </div>
+      <span style="margin-top:8px">Account Name</span><strong>${bank.account_name || '—'}</strong>
+    </div>
+
+    <div class="section-title">Upload Proof of Payment</div>
+    <label class="upload-box" for="upgProofInput" id="upgProofBox">
+      📎 Tap to select screenshot / receipt
+      <input type="file" id="upgProofInput" accept="image/*" onchange="upgradeProofSelected()" />
+    </label>
+    <div class="msg" id="upgradeMsg"></div>
+    <button type="button" id="upgradeSubmitBtn" onclick="upgradeSubmitPayment()">Submit Payment</button>
+  `;
+}
+
+/* ---------- 14.5 Proof file selected ---------- */
+function upgradeProofSelected() {
+  const input = document.getElementById('upgProofInput');
   const file = input && input.files && input.files[0];
-  if (!file) return;
-
-  if (!file.type.startsWith('image/')) {
-    upgradeProofFile = null; input.value = '';
-    document.getElementById('upFileName').textContent = '';
-    setMsg('upMsg', 'Upload an image file as payment proof.', 'error'); return;
-  }
+  if (!file) { _upgradeProofFile = null; return; }
   if (file.size > 10 * 1024 * 1024) {
-    upgradeProofFile = null; input.value = '';
-    document.getElementById('upFileName').textContent = '';
-    setMsg('upMsg', 'Payment proof must be 10 MB or smaller.', 'error'); return;
+    _upgradeProofFile = null;
+    alert('File must be 10 MB or smaller.');
+    input.value = '';
+    return;
   }
-  upgradeProofFile = file;
-  document.getElementById('upFileName').textContent = `Selected: ${file.name}`;
-  setMsg('upMsg', '', '');
+  _upgradeProofFile = file;
+  document.getElementById('upgProofBox').innerHTML =
+    `✅ Selected: <b>${escapeHtml(file.name)}</b> <span style="color:var(--accent)">(tap to change)</span>
+     <input type="file" id="upgProofInput" accept="image/*" onchange="upgradeProofSelected()" />`;
 }
 
-async function confirmUpgrade() {
-  if (!pendingUpgradeTier || !pendingUpgradeAmount) { setMsg('upMsg', 'Pick a tier first.', 'error'); return; }
-  if (!upgradeProofFile) { setMsg('upMsg', 'Upload payment proof first.', 'error'); return; }
+/* ---------- 14.6 Submit the duplicate payment ---------- */
+async function upgradeSubmitPayment() {
+  if (!_upgradeProofFile) { setMsg('upgradeMsg', 'Upload payment proof first.', 'error'); return; }
+  const btn = document.getElementById('upgradeSubmitBtn');
+  btn.disabled = true;
+  setMsg('upgradeMsg', 'Uploading proof...', '');
 
-  const button = document.getElementById('submitUpgradeBtn');
-  button.disabled = true;
-  setMsg('upMsg', 'Uploading proof...', '');
+  const safeName = _upgradeProofFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const filePath = `${currentUser.id}/tierdup-${_upgradePendingTier}-${Date.now()}-${safeName}`;
 
-  const safeName = upgradeProofFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const filePath = `${currentUser.id}/upgrade-${Date.now()}-${safeName}`;
-
-  const { error: uploadError } = await supabaseClient.storage
-    .from('payment-proofs').upload(filePath, upgradeProofFile, { upsert: false });
-
-  if (uploadError) {
-    button.disabled = false;
-    setMsg('upMsg', 'Upload failed: ' + uploadError.message, 'error'); return;
+  const { error: upErr } = await supabaseClient.storage
+    .from('payment-proofs').upload(filePath, _upgradeProofFile, { upsert: false });
+  if (upErr) {
+    btn.disabled = false;
+    setMsg('upgradeMsg', 'Upload failed: ' + upErr.message, 'error');
+    return;
   }
 
-  const { error: paymentError } = await supabaseClient.from('payments').insert({
+  const { error: payErr } = await supabaseClient.from('payments').insert({
     user_id: currentUser.id,
-    tier: pendingUpgradeTier,
-    amount: pendingUpgradeAmount,
-    payment_method: 'upgrade',
+    tier: _upgradePendingTier,
+    amount: _upgradePendingAmount,
+    payment_method: 'tier_duplicate',
     proof_url: filePath,
-    status: 'pending'
+    status: 'pending',
+    referral_code: _upgradeChosenReferral
   });
 
-  if (paymentError) {
-    const { error: cleanupError } = await supabaseClient.storage.from('payment-proofs').remove([filePath]);
-    button.disabled = false;
-    const cleanupMessage = cleanupError ? ` (Could not remove uploaded proof: ${cleanupError.message})` : '';
-    setMsg('upMsg', 'Could not save: ' + paymentError.message + cleanupMessage, 'error'); return;
+  if (payErr) {
+    btn.disabled = false;
+    await supabaseClient.storage.from('payment-proofs').remove([filePath]);
+    setMsg('upgradeMsg', 'Could not save: ' + payErr.message, 'error');
+    return;
   }
 
-  setMsg('upMsg', 'Upgrade payment submitted. Waiting for admin approval.', 'success');
-  pendingUpgradeTier = null; pendingUpgradeAmount = null; upgradeProofFile = null;
-  document.getElementById('upProofInput').value = '';
-  document.getElementById('upFileName').textContent = '';
+  setMsg('upgradeMsg', 'Submitted! Waiting for admin approval.', 'success');
+  setTimeout(() => {
+    document.getElementById('upgradePaymentArea').innerHTML = '';
+    renderUpgrade();
+  }, 1500);
 }
-
 
 /* ============================================================
    15. LEGAL / ABOUT
