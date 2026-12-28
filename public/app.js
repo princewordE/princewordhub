@@ -1867,7 +1867,7 @@ async function loadAdminPayments(el) {
             <strong>${member.full_name || '—'} <span class="pill ${payment.status}">${payment.status}</span></strong>
             <div style="font-size:12px;color:var(--muted)">${member.email || ''} · ${member.referral_code || ''}</div>
             <div style="font-size:12px;color:var(--muted)">${new Date(payment.created_at).toLocaleString()}</div>
-            <div style="font-size:12px;color:var(--muted)">Tier: ${escapeHtml(payment.tier || '')} · Method: ${escapeHtml(payment.payment_method || '')}</div>
+            <div style="font-size:12px;color:var(--muted)">Tier: ${escapeHtml(payment.tier || '')} · Method: ${escapeHtml(paymentMethodLabel(payment.payment_method))}</div>
             ${payment.referral_code ? `<div style="font-size:12px;color:var(--accent)">Referral: ${escapeHtml(payment.referral_code)}</div>` : ''}
           </div>
           <strong style="color:var(--accent)">₦${Number(payment.amount).toLocaleString()}</strong>
