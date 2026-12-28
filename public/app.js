@@ -228,6 +228,9 @@ applyTheme(profile.theme || 'dark');
 const adminNav = document.getElementById('adminNavItem');
   if (adminNav) adminNav.classList.toggle('hidden', profile.role !== 'admin');
 
+  const productsNav = document.getElementById('productsNavItem');
+  if (productsNav) productsNav.classList.toggle('hidden', profile.role !== 'admin');
+
   if (profile.status === 'pending') {
     document.getElementById('bottomNav').classList.add('hidden');
     document.getElementById('menuBackdrop').classList.remove('active');
