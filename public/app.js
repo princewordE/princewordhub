@@ -470,6 +470,37 @@ try { bossBanner = await bossRenderHomeBanner(); } catch (e) {} document.getElem
   `;
 }
 
+/* ---------- 7.x Home: "My Tiers" cards ---------- */
+async function renderHomeTierCards() {
+  try {
+    const { data: tiersData } = await supabaseClient
+      .rpc('get_user_tiers', { p_user_id: currentUser.id });
+
+    if (!Array.isArray(tiersData) || tiersData.length === 0) return '';
+
+    return `
+      <div class="section-title">My Tiers (${tiersData.length})</div>
+      ${tiersData.map(t => `
+        <div class="stat" style="margin-bottom:8px;cursor:pointer" onclick="_bossCurrentTier='${t.tier}'; showSection('boss');">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <span class="${tierClass(t.tier)}">${tierLabel(t.tier)}</span>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:4px">
+                ${t.galaxy_id ? 'Active in Galaxy' : 'Not placed yet'}
+                ${t.task_done ? ' · ✓ Task done' : ''}
+              </div>
+            </div>
+            <span style="font-size:11px;color:var(--accent)">View tree →</span>
+          </div>
+        </div>
+      `).join('')}
+      <button type="button" class="small" style="width:100%;margin-top:6px" onclick="showSection('upgrade')">+ Add another tier</button>
+    `;
+  } catch (e) {
+    return '';
+  }
+}
+
 function copyRef() {
   const el = document.getElementById('refLink');
   if (el) navigator.clipboard?.writeText(el.textContent.trim());
