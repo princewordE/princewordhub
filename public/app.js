@@ -2594,6 +2594,8 @@ let _bossRealtime = null;
 let _bossTreeData = null;
 let _bossNodeCache = {};
 let _bossNodeCounter = 0;
+let _bossCurrentTier = null;
+let _bossUserTiers = [];
 
 /* ---------- 20.1 Main Boss page ---------- */
 async function renderBoss() {
