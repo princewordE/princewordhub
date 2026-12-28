@@ -2996,7 +2996,7 @@ function bossRenderTree() {
         <div class="boss-node boss-node-active" onclick="bossOpenNode('${nid}')">
           <div class="boss-ball ${ballClass}">${fAvatar}</div>
           <div class="boss-name">${escapeHtml(showName)}</div>
-          ${lockState === 'locked' ? '<div class="boss-sub">🔒</div>' : ''}
+          ${lockState === 'locked' ? `<div class="boss-sub" style="color:var(--warn);font-weight:700">🔒 ₦${Number(lv.lock_amount || 0).toLocaleString()}</div>` : ''}
         </div>
       `;
     }
