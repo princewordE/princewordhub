@@ -2103,31 +2103,44 @@ async function adminConfirmWithdrawalReject(id) {
 async function loadAdminMembers(el) {
   el.innerHTML = '<p class="small-note">Loading members...</p>';
 
-  const { data, error } = await supabaseClient
-    .from('users')
-    .select('id, full_name, email, referral_code, tier, level, status, wallet_balance')
-    .order('created_at', { ascending: false }).limit(100);
+  const [{ data, error }, { data: allTiers }] = await Promise.all([
+    supabaseClient.from('users')
+      .select('id, full_name, email, referral_code, tier, level, status, wallet_balance')
+      .order('created_at', { ascending: false }).limit(100),
+    supabaseClient.from('user_tiers').select('user_id, tier')
+  ]);
 
   if (error) { el.innerHTML = `<p class="msg error">${error.message}</p>`; return; }
   if (!data || data.length === 0) { el.innerHTML = '<p class="small-note">No members yet.</p>'; return; }
 
-  el.innerHTML = data.map(member => `
-    <div class="stat" style="margin-bottom:8px">
-      <div style="display:flex;justify-content:space-between">
-        <div>
-          <strong>${member.full_name || '—'} <span class="pill ${member.status}">${member.status}</span></strong>
-          <div style="font-size:12px;color:var(--muted)">${member.email || ''} · ${member.referral_code || ''} · L${member.level}</div>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:2px">
-            <span class="${tierClass(member.tier)}">${tierLabel(member.tier)}</span>
+  const tiersByUser = {};
+  (allTiers || []).forEach(t => {
+    if (!tiersByUser[t.user_id]) tiersByUser[t.user_id] = [];
+    tiersByUser[t.user_id].push(t.tier);
+  });
+
+  el.innerHTML = data.map(member => {
+    const owned = tiersByUser[member.id] || [];
+    const tierBadges = owned.length > 0
+      ? owned.map(t => `<span class="${tierClass(t)}" style="font-size:10px;padding:2px 6px;margin-right:4px">${tierLabel(t)}</span>`).join('')
+      : `<span class="${tierClass(member.tier)}" style="font-size:10px;padding:2px 6px">${tierLabel(member.tier)}</span>`;
+
+    return `
+      <div class="stat" style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between">
+          <div style="flex:1;min-width:0">
+            <strong>${member.full_name || '—'} <span class="pill ${member.status}">${member.status}</span></strong>
+            <div style="font-size:12px;color:var(--muted)">${member.email || ''} · ${member.referral_code || ''} · L${member.level}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:4px">${tierBadges}</div>
           </div>
+          <strong style="color:var(--accent)">₦${Number(member.wallet_balance || 0).toLocaleString()}</strong>
         </div>
-        <strong style="color:var(--accent)">₦${Number(member.wallet_balance || 0).toLocaleString()}</strong>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="small" style="flex:1" onclick="adminReseatUser('${member.id}', '${escapeHtml(member.full_name || member.email || '').replace(/'/g, '')}')">Re-seat in Galaxy</button>
+        </div>
       </div>
-      <div style="display:flex;gap:6px;margin-top:8px">
-        <button class="small" style="flex:1" onclick="adminReseatUser('${member.id}', '${escapeHtml(member.full_name || member.email || '').replace(/'/g, '')}')">Re-seat in Galaxy</button>
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 /* ---------- 17.10b Admin: re-seat a user into another Galaxy ---------- */
