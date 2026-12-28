@@ -299,7 +299,7 @@ async function renderPaymentPage(profile) {
     html += `
       <div class="section-title">Upload Proof of Payment</div>
       <label class="upload-box" for="proofInput" id="uploadBox">
-        📎 Tap to select screenshot / receipt
+        <i data-lucide="paperclip" class="pw-icon"></i> Tap to select screenshot / receipt
         <input type="file" id="proofInput" accept="image/*" onchange="onProofSelected()" />
       </label>
       <div class="msg" id="payMsg"></div>
@@ -624,9 +624,9 @@ async function renderProducts() {
       <div class="field">
         <label>Content Type</label>
         <select id="pContentType" onchange="onContentTypeChange()">
-          <option value="product">📦 Product (sellable)</option>
-          <option value="lesson">🎬 Lesson (single video — free learn)</option>
-          <option value="class">📚 Class (video series — free learn)</option>
+          <option value="product"><i data-lucide="package" class="pw-icon"></i> Product (sellable)</option>
+          <option value="lesson"><i data-lucide="clapperboard" class="pw-icon"></i> Lesson (single video — free learn)</option>
+          <option value="class"><i data-lucide="book-open" class="pw-icon"></i> Class (video series — free learn)</option>
         </select>
       </div>
 
@@ -936,7 +936,7 @@ async function renderWithdraw() {
     <div class="section-title">Withdrawal History</div>
     ${(!history || history.length === 0) ? '<p class="small-note">No withdrawals yet.</p>' : history.map(w => {
       const proofHtml = w.status === 'paid' && w.payment_proof
-        ? `<button class="small" style="margin-top:6px" data-proof="${escapeHtml(w.payment_proof)}">📄 View Payment Proof</button>`
+        ? `<button class="small" style="margin-top:6px" data-proof="${escapeHtml(w.payment_proof)}"><i data-lucide="file-text" class="pw-icon"></i> View Payment Proof</button>`
         : '';
       return `
         <div class="stat" style="margin-bottom:8px">
@@ -1120,7 +1120,7 @@ async function renderRushHour() {
   const userTiers = Array.isArray(tiersData) ? tiersData : [];
 
   if (userTiers.length === 0) {
-    document.getElementById('contentCard').innerHTML = '<div class="section-title">⚡ Rush Hour</div><p class="small-note">No active tiers.</p>';
+    document.getElementById('contentCard').innerHTML = '<div class="section-title"><i data-lucide="zap" class="pw-icon"></i> Rush Hour</div><p class="small-note">No active tiers.</p>';
     return;
   }
 
@@ -1178,12 +1178,12 @@ async function renderRushHour() {
 
   /* Admin simulate button — only for current tier */
   const adminTest = currentProfile && currentProfile.role === 'admin'
-    ? `<button class="small" style="margin-top:10px;width:100%" onclick="adminSimulateRushHour('${currentTier}')">🧪 Admin: Simulate Galaxy Complete</button>`
+    ? `<button class="small" style="margin-top:10px;width:100%" onclick="adminSimulateRushHour('${currentTier}')"><i data-lucide="flask-conical" class="pw-icon"></i> Admin: Simulate Galaxy Complete</button>`
     : '';
 
   document.getElementById('contentCard').innerHTML = `
     ${tabsHtml}
-    <div class="section-title">⚡ Rush Hour · ${escapeHtml(tierLabel(currentTier))}</div>
+    <div class="section-title"><i data-lucide="zap" class="pw-icon"></i> Rush Hour · ${escapeHtml(tierLabel(currentTier))}</div>
     <p class="small-note">When your Galaxy fills all 127 slots, your cycle completes automatically — registration renewal is deducted from your wallet, and the Galaxy resets for Cycle +1.</p>
 
     <div class="section-title">Current Galaxy</div>
@@ -1267,7 +1267,7 @@ async function renderProfile() {
       <div style="font-size:11.5px;color:var(--muted)">Current: ${(document.documentElement.getAttribute('data-theme') || 'dark') === 'light' ? 'Light' : 'Dark'}</div>
     </div>
     <button class="small" onclick="toggleTheme()">
-      ${(document.documentElement.getAttribute('data-theme') || 'dark') === 'light' ? '🌙 Switch to Dark' : '☀️ Switch to Light'}
+      ${(document.documentElement.getAttribute('data-theme') || 'dark') === 'light' ? '<i data-lucide="moon" class="pw-icon"></i> Switch to Dark' : '<i data-lucide="sun" class="pw-icon"></i> Switch to Light'}
     </button>
   </div>
 </div>
@@ -1296,7 +1296,7 @@ async function renderProfile() {
       : escapeHtml((profile.full_name || 'U').charAt(0).toUpperCase())}
   </div>
   <div style="flex:1">
-    <button type="button" class="small" onclick="profilePickPhoto()">📷 Upload Photo</button>
+    <button type="button" class="small" onclick="profilePickPhoto()"><i data-lucide="camera" class="pw-icon"></i> Upload Photo</button>
     <div class="small-note" style="margin-top:6px">Shown in the Boss Tree. Optional.</div>
   </div>
 </div>
@@ -1318,7 +1318,7 @@ async function renderProfile() {
     <div class="ref-link" id="profRefLink">${escapeHtml(referralUrl)}</div>
     <button type="button" class="copy-btn" style="width:100%;margin-top:8px;padding:10px" onclick="copyProfRef()">Copy Referral Link</button>
 
-    ${profile.role === 'admin' ? '<button type="button" class="small" style="margin-top:12px" onclick="showSection(\'admin\')">⚙️ Go to Admin Dashboard</button>' : ''}
+    ${profile.role === 'admin' ? '<button type="button" class="small" style="margin-top:12px" onclick="showSection(\'admin\')"><i data-lucide="settings" class="pw-icon"></i> Go to Admin Dashboard</button>' : ''}
   `;
 }
 
@@ -1616,7 +1616,7 @@ async function upgradeShowPaymentStep() {
 
     <div class="section-title">Upload Proof of Payment</div>
     <label class="upload-box" for="upgProofInput" id="upgProofBox">
-      📎 Tap to select screenshot / receipt
+      <i data-lucide="paperclip" class="pw-icon"></i> Tap to select screenshot / receipt
       <input type="file" id="upgProofInput" accept="image/*" onchange="upgradeProofSelected()" />
     </label>
     <div class="msg" id="upgradeMsg"></div>
@@ -1845,7 +1845,7 @@ async function renderNotifications() {
         <div class="title">${escapeHtml(n.title)}</div>
         <div class="body">${escapeHtml(n.message)}</div>
         <div class="time">${new Date(n.created_at).toLocaleString()}</div>
-        ${n.proof_url ? `<button class="small" style="margin-top:8px" data-proof-url="${escapeHtml(n.proof_url)}">📄 View Payment Proof</button>` : ''}
+        ${n.proof_url ? `<button class="small" style="margin-top:8px" data-proof-url="${escapeHtml(n.proof_url)}"><i data-lucide="file-text" class="pw-icon"></i> View Payment Proof</button>` : ''}
       </div>
     `).join('')}
   `;
@@ -2201,7 +2201,7 @@ async function adminViewWithdrawal(id) {
       <div class="stat" style="margin-bottom:12px">
         <div style="font-weight:700;font-size:13px;margin-bottom:8px">Upload transfer proof</div>
         <label class="upload-box" for="wdProofInput" id="wdProofBox">
-          📎 Tap to select screenshot / receipt
+          <i data-lucide="paperclip" class="pw-icon"></i> Tap to select screenshot / receipt
           <input type="file" id="wdProofInput" accept="image/*" onchange="adminWdProofSelected()" />
         </label>
         <div class="small-note" id="wdProofName"></div>
@@ -2563,7 +2563,7 @@ async function loadAdminSettings(el) {
   <label>Logo URL (replaces "P" badge in landing header)</label>
   <div style="display:flex;gap:6px;align-items:center">
     <input type="text" id="lpEdLogo" value="${escapeHtml(landing.logo_url || '')}" oninput="adminUpdateLandingImagePreview('lpEdLogo')" style="flex:1" />
-    <button type="button" class="small" onclick="adminUploadLandingImage('lpEdLogo')">📷</button>
+    <button type="button" class="small" onclick="adminUploadLandingImage('lpEdLogo')"><i data-lucide="camera" class="pw-icon"></i></button>
   </div>
   <div id="lpEdLogo-preview"></div>
 </div>
@@ -2572,7 +2572,7 @@ async function loadAdminSettings(el) {
   <label>Hero image URL (replaces the CSS mockup)</label>
   <div style="display:flex;gap:6px;align-items:center">
     <input type="text" id="lpEdHeroImage" value="${escapeHtml(landing.hero_image || '')}" oninput="adminUpdateLandingImagePreview('lpEdHeroImage')" style="flex:1" />
-    <button type="button" class="small" onclick="adminUploadLandingImage('lpEdHeroImage')">📷</button>
+    <button type="button" class="small" onclick="adminUploadLandingImage('lpEdHeroImage')"><i data-lucide="camera" class="pw-icon"></i></button>
   </div>
   <div id="lpEdHeroImage-preview"></div>
 </div>
@@ -2584,7 +2584,7 @@ async function loadAdminSettings(el) {
   <label>Founder photo URL</label>
   <div style="display:flex;gap:6px;align-items:center">
     <input type="text" id="lpEdFounderPhoto" value="${escapeHtml(landing.founder_photo || '')}" oninput="adminUpdateLandingImagePreview('lpEdFounderPhoto')" style="flex:1" />
-    <button type="button" class="small" onclick="adminUploadLandingImage('lpEdFounderPhoto')">📷</button>
+    <button type="button" class="small" onclick="adminUploadLandingImage('lpEdFounderPhoto')"><i data-lucide="camera" class="pw-icon"></i></button>
   </div>
   <div id="lpEdFounderPhoto-preview"></div>
 </div>
@@ -2600,7 +2600,7 @@ async function loadAdminSettings(el) {
         <label style="text-transform:capitalize">${key}</label>
         <div style="display:flex;gap:6px;align-items:center">
           <input type="text" id="lpEdGallery-${key}" value="${escapeHtml((landing.gallery && landing.gallery[key]) || '')}" oninput="adminUpdateLandingImagePreview('lpEdGallery-${key}')" style="flex:1" placeholder="URL or upload" />
-          <button type="button" class="small" onclick="adminUploadLandingImage('lpEdGallery-${key}')">📷</button>
+          <button type="button" class="small" onclick="adminUploadLandingImage('lpEdGallery-${key}')"><i data-lucide="camera" class="pw-icon"></i></button>
         </div>
         <div id="lpEdGallery-${key}-preview"></div>
       </div>
@@ -3119,7 +3119,7 @@ function bossRenderTree() {
       <div class="boss-level">
         <div class="boss-level-head">
           <div class="boss-level-label">Level ${r}</div>
-          <div class="boss-level-count">${filled}/${expected}${lockState === 'locked' ? ` · 🔒 ₦${Number(lv.lock_amount || 0).toLocaleString()} locked` : ''}</div>
+          <div class="boss-level-count">${filled}/${expected}${lockState === 'locked' ? ` · <i data-lucide="lock" class="pw-icon"></i> ₦${Number(lv.lock_amount || 0).toLocaleString()} locked` : ''}</div>
         </div>
         <div class="boss-grid">
     `;
@@ -3148,7 +3148,7 @@ function bossRenderTree() {
         <div class="boss-node boss-node-active" onclick="bossOpenNode('${nid}')">
           <div class="boss-ball ${ballClass}">${fAvatar}</div>
           <div class="boss-name">${escapeHtml(showName)}</div>
-          ${lockState === 'locked' ? `<div class="boss-sub" style="color:var(--warn);font-weight:700">🔒 ₦${Number(lv.lock_amount || 0).toLocaleString()}</div>` : ''}
+          ${lockState === 'locked' ? `<div class="boss-sub" style="color:var(--warn);font-weight:700"><i data-lucide="lock" class="pw-icon"></i> ₦${Number(lv.lock_amount || 0).toLocaleString()}</div>` : ''}
         </div>
       `;
     }
@@ -3186,9 +3186,9 @@ function bossOpenNode(nid) {
     contactHtml = `
       <div style="margin-top:14px">
         <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Contact</div>
-        ${node.phone ? `<button type="button" class="small" style="width:100%;margin-bottom:6px" onclick="bossContact('phone','${escapeHtml(node.phone)}')">📞 Call · ${escapeHtml(node.phone)}</button>` : ''}
-        ${node.phone ? `<button type="button" class="small" style="width:100%;margin-bottom:6px" onclick="bossContact('whatsapp','${escapeHtml(node.phone)}')">💬 WhatsApp</button>` : ''}
-        ${node.telegram_username ? `<button type="button" class="small" style="width:100%;margin-bottom:6px" onclick="bossContact('telegram','${escapeHtml(node.telegram_username)}')">✈️ Telegram · @${escapeHtml(node.telegram_username)}</button>` : ''}
+        ${node.phone ? `<button type="button" class="small" style="width:100%;margin-bottom:6px" onclick="bossContact('phone','${escapeHtml(node.phone)}')"><i data-lucide="phone" class="pw-icon"></i> Call · ${escapeHtml(node.phone)}</button>` : ''}
+        ${node.phone ? `<button type="button" class="small" style="width:100%;margin-bottom:6px" onclick="bossContact('whatsapp','${escapeHtml(node.phone)}')"><i data-lucide="message-circle" class="pw-icon"></i> WhatsApp</button>` : ''}
+        ${node.telegram_username ? `<button type="button" class="small" style="width:100%;margin-bottom:6px" onclick="bossContact('telegram','${escapeHtml(node.telegram_username)}')"><i data-lucide="send" class="pw-icon"></i> Telegram · @${escapeHtml(node.telegram_username)}</button>` : ''}
         ${!hasContact ? '<div class="small-note">No contact details yet.</div>' : ''}
       </div>
     `;
@@ -3276,7 +3276,7 @@ async function bossRenderHomeBanner() {
 
   return `
     <div class="bank-box" style="border-style:solid;border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.08);margin-bottom:10px">
-      <strong style="color:var(--warn);font-size:13.5px">⚡ Your next unlocks</strong>
+      <strong style="color:var(--warn);font-size:13.5px"><i data-lucide="zap" class="pw-icon"></i> Your next unlocks</strong>
       <ul style="list-style:none;padding:0;margin:6px 0 0">
         ${lines}
       </ul>
@@ -3330,12 +3330,12 @@ async function renderMarketplace() {
 
   /* New this week banner */
   const banner = newWeekCount > 0
-    ? \`<div class="mp-banner">🆕 \${newWeekCount} new \${newWeekCount === 1 ? 'item' : 'items'} added this week</div>\`
+    ? \`<div class="mp-banner"><i data-lucide="sparkles" class="pw-icon"></i> \${newWeekCount} new \${newWeekCount === 1 ? 'item' : 'items'} added this week</div>\`
     : '';
 
   /* Sections */
   let html = \`
-    <div class="section-title" style="font-size:18px">🏪 Marketplace</div>
+    <div class="section-title" style="font-size:18px"><i data-lucide="store" class="pw-icon"></i> Marketplace</div>
     <p class="small-note" style="margin-bottom:14px">Browse lessons, classes, and products. Content is filtered by your tier.</p>
 
     \${banner}
@@ -3344,7 +3344,7 @@ async function renderMarketplace() {
 
   if (newItems.length > 0 && _mpContentType === 'all') {
     html += \`
-      <div class="section-title">🆕 New This Week</div>
+      <div class="section-title"><i data-lucide="sparkles" class="pw-icon"></i> New This Week</div>
       <div class="mp-grid">
         \${newItems.map(i => renderMpCard(i)).join('')}
       </div>
@@ -3353,7 +3353,7 @@ async function renderMarketplace() {
 
   if (bestSellers.length > 0 && _mpContentType === 'all') {
     html += \`
-      <div class="section-title">🔥 Best Sellers</div>
+      <div class="section-title"><i data-lucide="flame" class="pw-icon"></i> Best Sellers</div>
       <div class="mp-grid">
         \${bestSellers.map(i => renderMpCard(i)).join('')}
       </div>
@@ -3361,7 +3361,7 @@ async function renderMarketplace() {
   }
 
   html += \`
-    <div class="section-title">📚 \${_mpContentType === 'all' ? 'All Content' : (_mpContentType === 'lesson' ? 'Lessons' : _mpContentType === 'class' ? 'Classes' : 'Products')} (\${filtered.length})</div>
+    <div class="section-title"><i data-lucide="book-open" class="pw-icon"></i> \${_mpContentType === 'all' ? 'All Content' : (_mpContentType === 'lesson' ? 'Lessons' : _mpContentType === 'class' ? 'Classes' : 'Products')} (\${filtered.length})</div>
   \`;
 
   if (filtered.length === 0) {
@@ -3405,19 +3405,19 @@ function renderMpCard(item) {
     const count = type === 'class' ? (item.youtube_series || []).length : 0;
     metaBottom = \`
       <span class="mp-meta-duration">\${item.duration ? escapeHtml(item.duration) : (count > 0 ? count + ' lessons' : '')}</span>
-      \${!canAccess ? \`<span class="mp-meta-locked">🔒 Locked</span>\` : \`<span class="mp-meta-free">FREE</span>\`}
+      \${!canAccess ? \`<span class="mp-meta-locked"><i data-lucide="lock" class="pw-icon"></i> Locked</span>\` : \`<span class="mp-meta-free">FREE</span>\`}
     \`;
   } else {
     metaBottom = \`
       <span class="mp-meta-price">₦\${Number(item.price).toLocaleString()}</span>
-      \${!canAccess ? \`<span class="mp-meta-locked">🔒 Locked</span>\` : ''}
+      \${!canAccess ? \`<span class="mp-meta-locked"><i data-lucide="lock" class="pw-icon"></i> Locked</span>\` : ''}
     \`;
   }
 
   /* Action button */
   let actionBtn = '';
   if (!canAccess) {
-    actionBtn = \`<button class="mp-action-btn locked" disabled>🔒 \${escapeHtml(item.access_rule)} Tier</button>\`;
+    actionBtn = \`<button class="mp-action-btn locked" disabled><i data-lucide="lock" class="pw-icon"></i> \${escapeHtml(item.access_rule)} Tier</button>\`;
   } else if (type === 'product') {
     actionBtn = \`<button class="mp-action-btn" onclick="event.stopPropagation(); openMpDetail('\${item.id}')">View Product</button>\`;
   } else {
@@ -3431,10 +3431,10 @@ function renderMpCard(item) {
   return \`
     <div class="mp-card" onclick="openMpDetail('\${item.id}')">
       <div class="mp-card-thumb">
-        \${thumbUrl ? \`<img src="\${escapeHtml(thumbUrl)}" alt="" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/\${escapeHtml(item.youtube_video_id || '')}/hqdefault.jpg'" />\` : \`<div class="mp-thumb-placeholder">\${type === 'lesson' ? '🎬' : type === 'class' ? '📚' : '📦'}</div>\`}
+        \${thumbUrl ? \`<img src="\${escapeHtml(thumbUrl)}" alt="" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/\${escapeHtml(item.youtube_video_id || '')}/hqdefault.jpg'" />\` : \`<div class="mp-thumb-placeholder">\${type === 'lesson' ? '<i data-lucide="clapperboard" class="pw-icon"></i>' : type === 'class' ? '<i data-lucide="book-open" class="pw-icon"></i>' : '<i data-lucide="package" class="pw-icon"></i>'}</div>\`}
         <div class="mp-badges">
           <span class="mp-badge \${typeClass}">\${typeLabel}</span>
-          \${!canAccess ? '<span class="mp-badge mp-badge-lock">🔒</span>' : ''}
+          \${!canAccess ? '<span class="mp-badge mp-badge-lock"><i data-lucide="lock" class="pw-icon"></i></span>' : ''}
         </div>
       </div>
       <div class="mp-card-body">
@@ -3506,7 +3506,7 @@ function renderClassModal(item) {
         <a class="mp-lesson-row" href="https://www.youtube.com/watch?v=\${escapeHtml(v.video_id)}" target="_blank" rel="noopener" style="text-decoration:none">
           <div class="mp-lesson-thumb">
             <img src="https://img.youtube.com/vi/\${escapeHtml(v.video_id)}/mqdefault.jpg" alt="" />
-            <div class="mp-lesson-play">▶</div>
+            <div class="mp-lesson-play"><i data-lucide="play" class="pw-icon"></i></div>
           </div>
           <div class="mp-lesson-info">
             <div class="mp-lesson-title">\${escapeHtml(v.title || ('Lesson ' + (i + 1)))}</div>
@@ -3538,7 +3538,7 @@ function renderProductModal(item) {
 
     \${canAccess
       ? \`<button class="mp-action-btn" style="width:100%;margin-top:16px" onclick="closeMpModal(); openSalePrompt('\${item.id}', '\${encodeURIComponent(item.title || '').replace(/'/g, '%27')}', \${price})">Sell This Product</button>\`
-      : \`<div class="mp-modal-locked">🔒 Requires \${escapeHtml(item.access_rule)} tier</div>\`}
+      : \`<div class="mp-modal-locked"><i data-lucide="lock" class="pw-icon"></i> Requires \${escapeHtml(item.access_rule)} tier</div>\`}
   \`;
 }
 
