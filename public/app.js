@@ -455,17 +455,6 @@ try { bossBanner = await bossRenderHomeBanner(); } catch (e) {} document.getElem
     </div>
     <div class="ref-link" id="refLink">${referralLink}</div>
     <button class="copy-btn" style="width:100%;margin-top:8px;padding:10px" onclick="copyRef()">Copy Referral Link</button>
-    <div class="section-title">Your Plan</div>
-    <div class="bank-box" style="border-style:solid;display:flex;justify-content:space-between;align-items:center">
-      <div>
-        <span class="${tierClass(profile.tier)}">${tierLabel(profile.tier)}</span>
-        <div style="font-size:12.5px;color:var(--muted);margin-top:6px">
-          Cycle ceiling: ₦${Number(tierCeiling(profile.tier)).toLocaleString()}
-        </div>
-      </div>
-      <button class="copy-btn" style="padding:8px 12px" onclick="showSection('upgrade')">Upgrade</button>
-    </div>
-
     ${await renderHomeTierCards()}
   `;
 }
