@@ -2827,10 +2827,10 @@ function bossStartRealtime() {
     _bossRealtime = supabaseClient
       .channel('boss-tree-' + currentUser.id)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'matrix_members' }, () => {
-        if (currentSection === 'boss' && !_bossNodeCache['boss-me']?.is_me_view) {
-          bossLoadTree();
-        }
-      })
+  if (currentSection === 'boss') {
+    bossLoadTree(_bossCurrentTier);
+  }
+})
       .subscribe();
   } catch (e) { /* ignore */ }
 }
