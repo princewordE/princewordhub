@@ -387,6 +387,7 @@ function showSection(sec) {
 
   if (sec === 'home') renderHome();
   else if (sec === 'boss') renderBoss();
+  else if (sec === 'marketplace') renderMarketplace();
 else if (sec === 'team') renderTeam();
   else if (sec === 'rushhour') renderRushHour();
   else if (sec === 'products') renderProducts();
