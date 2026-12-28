@@ -3084,30 +3084,46 @@ function bossStopRealtime() {
 
 /* ---------- 20.7 Home banner — Next unlock ---------- */
 async function bossRenderHomeBanner() {
-  const { data, error } = await supabaseClient.rpc('get_user_next_milestone', { p_user_id: currentUser.id });
-  if (error || !data) return '';
-  if (data.status !== 'next_unlock') return '';
+  /* Get all user tiers */
+  const { data: tiersData } = await supabaseClient
+    .rpc('get_user_tiers', { p_user_id: currentUser.id });
+  const userTiers = Array.isArray(tiersData) ? tiersData : [];
+  if (userTiers.length === 0) return '';
 
-  const lvl = data.level;
-  const needed = data.needed;
-  const reward = Number(data.reward_per_person || 0);
-  const lockedAmt = Number(data.level_locked_amount || 0);
-  const totalLocked = Number(data.total_locked || 0);
-
-  let msg = '';
-  if (data.task_needed) {
-    msg = `₦${lockedAmt.toLocaleString()} locked at Level ${lvl + 1}. Bring 2 direct referrals or complete tasks to unlock.`;
-  } else if (needed > 0) {
-    msg = `${needed} more ${needed === 1 ? 'person' : 'people'} → Level ${lvl + 1} · ₦${(reward * needed).toLocaleString()} waiting.`;
-  } else {
-    return '';
+  /* Fetch milestone per tier */
+  const milestones = [];
+  for (const t of userTiers) {
+    const { data, error } = await supabaseClient
+      .rpc('get_user_next_milestone', { p_user_id: currentUser.id, p_tier: t.tier });
+    if (!error && data && data.status === 'next_unlock') {
+      milestones.push(data);
+    }
   }
+
+  if (milestones.length === 0) return '';
+
+  const lines = milestones.map(m => {
+    const lvl = m.level;
+    const needed = m.needed;
+    const reward = Number(m.reward_per_person || 0);
+    const lockedAmt = Number(m.level_locked_amount || 0);
+    const tLabel = tierLabel(m.tier);
+
+    if (m.task_needed) {
+      return `<li style="font-size:12.5px;color:var(--muted);margin-bottom:4px">${escapeHtml(tLabel)}: ₦${lockedAmt.toLocaleString()} locked at L${lvl} — bring 2 direct or complete tasks.</li>`;
+    }
+    return `<li style="font-size:12.5px;color:var(--muted);margin-bottom:4px">${escapeHtml(tLabel)}: ${needed} more ${needed === 1 ? 'person' : 'people'} → L${lvl} · ₦${(reward * needed).toLocaleString()} waiting.</li>`;
+  }).join('');
+
+  const totalLocked = milestones.reduce((s, m) => s + Number(m.total_locked || 0), 0);
 
   return `
     <div class="bank-box" style="border-style:solid;border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.08);margin-bottom:10px">
-      <strong style="color:var(--warn);font-size:13.5px">⚡ Your next unlock</strong>
-      <div style="font-size:12.5px;color:var(--muted);margin-top:4px">${escapeHtml(msg)}</div>
-      ${totalLocked > 0 ? `<div style="font-size:12px;color:var(--warn);margin-top:4px">Total locked: ₦${totalLocked.toLocaleString()}</div>` : ''}
+      <strong style="color:var(--warn);font-size:13.5px">⚡ Your next unlocks</strong>
+      <ul style="list-style:none;padding:0;margin:6px 0 0">
+        ${lines}
+      </ul>
+      ${totalLocked > 0 ? `<div style="font-size:12px;color:var(--warn);margin-top:6px">Total locked: ₦${totalLocked.toLocaleString()}</div>` : ''}
       <button type="button" class="small" style="margin-top:8px" onclick="showSection('boss')">View Boss Tree →</button>
     </div>
   `;
