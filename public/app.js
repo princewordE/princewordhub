@@ -1889,6 +1889,19 @@ async function loadAdminPayments(el) {
   el.innerHTML = rows.join('');
 }
 
+/* ---------- 17.4a Payment method prettifier ---------- */
+const PAYMENT_METHOD_LABELS = {
+  bank_transfer: 'Bank Transfer',
+  tier_duplicate: 'Tier Duplicate',
+  upgrade: 'Upgrade (Legacy)',
+  paystack: 'Paystack'
+};
+
+function paymentMethodLabel(m) {
+  if (!m) return '';
+  return PAYMENT_METHOD_LABELS[m] || m.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
 async function adminApprovePayment(id, method) {
   if (!currentProfile || currentProfile.role !== 'admin') { alert('Admin access only.'); return; }
   /* All payment types (signup, tier_duplicate, legacy upgrade) → approve_payment
