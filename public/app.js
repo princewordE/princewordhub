@@ -762,38 +762,79 @@ async function adminAddProduct() {
 
   const title = document.getElementById('pTitle').value.trim();
   const desc = document.getElementById('pDesc').value.trim();
-  const price = Number(document.getElementById('pPrice').value);
-  const seller = Number(document.getElementById('pSeller').value);
-  const platform = Number(document.getElementById('pPlatform').value);
+  const contentType = document.getElementById('pContentType').value;
   const access = document.getElementById('pAccess').value;
-  const urlInput = document.getElementById('pUrl').value.trim();
 
-  if (!title || !price) { setMsg('pMsg', 'Title and price are required.', 'error'); return; }
-  if (!seller || !platform || seller + platform !== 100) {
-    setMsg('pMsg', 'Seller % + Platform % must equal 100.', 'error'); return;
-  }
-  if (!productFileToUpload && !urlInput) {
-    setMsg('pMsg', 'Provide a file to upload OR paste a delivery link.', 'error'); return;
+  if (!title) { setMsg('pMsg', 'Title is required.', 'error'); return; }
+
+  let price = 0;
+  let sellerPct = 0;
+  let platformPct = 100;
+  let fileUrl = null;
+  let youtubeUrl = null;
+  let youtubeVideoId = null;
+  let youtubeSeries = [];
+  let duration = null;
+
+  if (contentType === 'product') {
+    price = Number(document.getElementById('pPrice').value);
+    sellerPct = Number(document.getElementById('pSeller').value);
+    platformPct = Number(document.getElementById('pPlatform').value);
+    const urlInput = document.getElementById('pUrl').value.trim();
+
+    if (!price) { setMsg('pMsg', 'Price is required for products.', 'error'); return; }
+    if (!sellerPct || !platformPct || sellerPct + platformPct !== 100) {
+      setMsg('pMsg', 'Seller % + Platform % must equal 100.', 'error'); return;
+    }
+    if (!productFileToUpload && !urlInput) {
+      setMsg('pMsg', 'Provide a file to upload OR paste a delivery link.', 'error'); return;
+    }
+
+    fileUrl = urlInput || null;
+    if (productFileToUpload) {
+      const safeName = productFileToUpload.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `${Date.now()}-${safeName}`;
+      const { error: upErr } = await supabaseClient.storage
+        .from('product-files').upload(path, productFileToUpload, { upsert: false });
+      if (upErr) { setMsg('pMsg', 'Upload failed: ' + upErr.message, 'error'); return; }
+      const { data: publicUrl } = supabaseClient.storage.from('product-files').getPublicUrl(path);
+      fileUrl = publicUrl.publicUrl;
+    }
+  } else if (contentType === 'lesson') {
+    youtubeUrl = document.getElementById('pYoutubeUrl').value.trim();
+    duration = document.getElementById('pDuration').value.trim() || null;
+    if (!youtubeUrl) { setMsg('pMsg', 'YouTube URL is required for lessons.', 'error'); return; }
+    youtubeVideoId = extractYouTubeId(youtubeUrl);
+    if (!youtubeVideoId) { setMsg('pMsg', 'Could not extract YouTube video ID from URL.', 'error'); return; }
+  } else if (contentType === 'class') {
+    const rows = document.querySelectorAll('[data-series-row]');
+    if (rows.length === 0) { setMsg('pMsg', 'Add at least one lesson video for a class.', 'error'); return; }
+    for (const row of rows) {
+      const url = row.querySelector('.p-series-url').value.trim();
+      const t = row.querySelector('.p-series-title').value.trim();
+      const d = row.querySelector('.p-series-duration').value.trim();
+      const vid = extractYouTubeId(url);
+      if (!vid) { setMsg('pMsg', 'Invalid YouTube URL in one of the lessons.', 'error'); return; }
+      youtubeSeries.push({ video_id: vid, title: t || 'Untitled', duration: d || null });
+    }
+    if (youtubeSeries.length > 0) {
+      youtubeVideoId = youtubeSeries[0].video_id;
+      youtubeUrl = 'https://www.youtube.com/watch?v=' + youtubeVideoId;
+    }
   }
 
   setMsg('pMsg', 'Saving...', '');
 
-  let fileUrl = urlInput || null;
-  if (productFileToUpload) {
-    const safeName = productFileToUpload.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const path = `${Date.now()}-${safeName}`;
-    const { error: upErr } = await supabaseClient.storage
-      .from('product-files').upload(path, productFileToUpload, { upsert: false });
-    if (upErr) { setMsg('pMsg', 'Upload failed: ' + upErr.message, 'error'); return; }
-    const { data: publicUrl } = supabaseClient.storage.from('product-files').getPublicUrl(path);
-    fileUrl = publicUrl.publicUrl;
-  }
-
   const { error } = await supabaseClient.from('products').insert({
     title, description: desc, price,
-    seller_percent: seller, platform_percent: platform,
+    seller_percent: sellerPct, platform_percent: platformPct,
     access_rule: access, is_active: true,
+    content_type: contentType,
     file_url: fileUrl,
+    youtube_url: youtubeUrl,
+    youtube_video_id: youtubeVideoId,
+    youtube_series: youtubeSeries,
+    duration: duration,
     created_by: currentUser.id
   });
 
