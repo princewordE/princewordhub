@@ -2889,9 +2889,9 @@ async function bossRenderHomeBanner() {
 
   let msg = '';
   if (data.task_needed) {
-    msg = `₦${lockedAmt.toLocaleString()} locked at Level ${lvl}. Bring 2 direct referrals or complete tasks to unlock.`;
+    msg = `₦${lockedAmt.toLocaleString()} locked at Level ${lvl + 1}. Bring 2 direct referrals or complete tasks to unlock.`;
   } else if (needed > 0) {
-    msg = `${needed} more ${needed === 1 ? 'person' : 'people'} → Level ${lvl} · ₦${(reward * needed).toLocaleString()} waiting.`;
+    msg = `${needed} more ${needed === 1 ? 'person' : 'people'} → Level ${lvl + 1} · ₦${(reward * needed).toLocaleString()} waiting.`;
   } else {
     return '';
   }
