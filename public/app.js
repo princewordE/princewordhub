@@ -1836,7 +1836,7 @@ async function loadAdminStats() {
     <div class="admin-stat"><span>Pending Payments</span><strong>${data.pending_payments || 0}</strong></div>
     <div class="admin-stat"><span>Pending Withdrawals</span><strong>${data.pending_withdrawals || 0}</strong></div>
     <div class="admin-stat"><span>Registration Revenue</span><strong>₦${Number(data.total_registration_revenue || 0).toLocaleString()}</strong></div>
-    <div class="admin-stat"><span>Platform Fees</span><strong>₦${Number(data.total_platform_fees || 0).toLocaleString()}</strong></div>
+    <div class="admin-stat"><span>Platform Fees <span id="adminStatFeePct" style="font-size:10px;color:var(--muted)"></span></span><strong>₦${Number(data.total_platform_fees || 0).toLocaleString()}</strong></div>
   `;
 }
 
