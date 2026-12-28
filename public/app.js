@@ -1837,7 +1837,17 @@ async function loadAdminStats() {
     <div class="admin-stat"><span>Pending Withdrawals</span><strong>${data.pending_withdrawals || 0}</strong></div>
     <div class="admin-stat"><span>Registration Revenue</span><strong>₦${Number(data.total_registration_revenue || 0).toLocaleString()}</strong></div>
     <div class="admin-stat"><span>Platform Fees <span id="adminStatFeePct" style="font-size:10px;color:var(--muted)"></span></span><strong>₦${Number(data.total_platform_fees || 0).toLocaleString()}</strong></div>
-  `;
+  
+
+  /* Fill the fee % label from settings */
+  try {
+    const { data: feeRow } = await supabaseClient
+      .from('settings').select('value').eq('key', 'platform_fee_percent').single();
+    const pct = feeRow ? (feeRow.value) : 10;
+    const label = document.getElementById('adminStatFeePct');
+    if (label) label.textContent = '(' + pct + '%)';
+  } catch (e) {}
+`;
 }
 
 async function loadAdminPayments(el) {
