@@ -470,30 +470,37 @@ try { bossBanner = await bossRenderHomeBanner(); } catch (e) {} document.getElem
   `;
 }
 
-/* ---------- 7.x Home: "My Tiers" cards ---------- */
+/* ---------- 7.x Home: "My Tiers" cards with earnings ---------- */
 async function renderHomeTierCards() {
   try {
-    const { data: tiersData } = await supabaseClient
-      .rpc('get_user_tiers', { p_user_id: currentUser.id });
+    const [{ data: tiersData }, { data: summaryData }] = await Promise.all([
+      supabaseClient.rpc('get_user_tiers', { p_user_id: currentUser.id }),
+      supabaseClient.rpc('get_user_tier_summary', { p_user_id: currentUser.id })
+    ]);
 
     if (!Array.isArray(tiersData) || tiersData.length === 0) return '';
 
     return `
       <div class="section-title">My Tiers (${tiersData.length})</div>
-      ${tiersData.map(t => `
-        <div class="stat" style="margin-bottom:8px;cursor:pointer" onclick="_bossCurrentTier='${t.tier}'; showSection('boss');">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <div>
+      ${tiersData.map(t => {
+        const sum = (summaryData && summaryData[t.tier]) || { locked: 0, earned: 0, withdrawn: 0 };
+        return `
+          <div class="stat" style="margin-bottom:8px;cursor:pointer" onclick="_bossCurrentTier='${t.tier}'; showSection('boss');">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
               <span class="${tierClass(t.tier)}">${tierLabel(t.tier)}</span>
-              <div style="font-size:11.5px;color:var(--muted);margin-top:4px">
-                ${t.galaxy_id ? 'Active in Galaxy' : 'Not placed yet'}
-                ${t.task_done ? ' · ✓ Task done' : ''}
-              </div>
+              <span style="font-size:11px;color:var(--accent)">View tree →</span>
             </div>
-            <span style="font-size:11px;color:var(--accent)">View tree →</span>
+            <div class="dash-grid" style="margin-top:0">
+              <div class="stat" style="margin:0"><span>Earned</span><strong>₦${Number(sum.earned).toLocaleString()}</strong></div>
+              <div class="stat" style="margin:0"><span>Locked</span><strong>₦${Number(sum.locked).toLocaleString()}</strong></div>
+            </div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:6px">
+              ${t.galaxy_id ? 'Active in Galaxy' : 'Not placed yet'}
+              ${t.task_done ? ' · ✓ Task done' : ''}
+            </div>
           </div>
-        </div>
-      `).join('')}
+        `;
+      }).join('')}
       <button type="button" class="small" style="width:100%;margin-top:6px" onclick="showSection('upgrade')">+ Add another tier</button>
     `;
   } catch (e) {
