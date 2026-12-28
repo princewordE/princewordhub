@@ -1612,6 +1612,7 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
 .mp-tabs::-webkit-scrollbar { display: none; }
 .mp-tab {
   flex-shrink: 0;
+  width: auto;
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid rgba(148,163,184,.2);
