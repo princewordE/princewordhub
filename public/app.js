@@ -966,6 +966,31 @@ async function renderHistory() {
   `;
 }
 
+/* ---------- 11.x History: entry type prettifier ---------- */
+const ENTRY_TYPE_LABELS = {
+  registration_completed: 'Registration Completed',
+  registration_fee: 'Registration Fee',
+  network_override: 'Network Override',
+  network_override_locked: 'Network Override (Locked)',
+  sale_commission: 'Sale Commission',
+  cycle_reward: 'Cycle Reward',
+  level_unlocked: 'Level Unlocked',
+  rush_hour_bonus: 'Rush Hour Bonus',
+  registration_renewal: 'Registration Renewal',
+  rush_hour_reentry: 'Registration Renewal',
+  withdrawal: 'Withdrawal',
+  withdrawal_request: 'Withdrawal Request',
+  withdrawal_rejected_refund: 'Withdrawal Refund',
+  tier_upgrade: 'Tier Upgrade',
+  admin_adjustment: 'Admin Adjustment',
+  upgrade_fee: 'Upgrade Fee'
+};
+
+function entryTypeLabel(t) {
+  if (!t) return '';
+  return ENTRY_TYPE_LABELS[t] || t.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
 function historyFilter(tier) {
   _historyTierFilter = tier;
   renderHistory();
