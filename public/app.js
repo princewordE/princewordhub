@@ -713,6 +713,48 @@ function onProductFileSelected() {
   document.getElementById('pFileName').textContent = `Selected: ${file.name} (${(file.size/1024/1024).toFixed(2)} MB)`;
 }
 
+/* ---------- 9.1b Content type toggle ---------- */
+function onContentTypeChange() {
+  const type = document.getElementById('pContentType').value;
+  document.getElementById('pProductFields').style.display = (type === 'product') ? 'block' : 'none';
+  document.getElementById('pLessonFields').style.display = (type === 'lesson') ? 'block' : 'none';
+  document.getElementById('pClassFields').style.display = (type === 'class') ? 'block' : 'none';
+}
+
+/* ---------- 9.1c Extract YouTube ID ---------- */
+function extractYouTubeId(url) {
+  if (!url) return null;
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+    /^([a-zA-Z0-9_-]{11})$/
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+/* ---------- 9.1d Class series editor ---------- */
+let _pSeriesRows = 0;
+function pAddSeriesRow() {
+  const list = document.getElementById('pSeriesList');
+  const idx = _pSeriesRows++;
+  const row = document.createElement('div');
+  row.style.cssText = 'background:rgba(4,9,20,.5);border:1px solid rgba(148,163,184,.15);border-radius:8px;padding:8px;margin-bottom:6px';
+  row.dataset.seriesRow = '1';
+  row.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <strong style="font-size:12px">Lesson ${idx + 1}</strong>
+      <button type="button" class="small danger" onclick="this.parentElement.parentElement.remove()" style="padding:4px 8px;font-size:11px">Remove</button>
+    </div>
+    <input type="text" class="p-series-url" placeholder="YouTube URL" style="margin-bottom:4px" />
+    <input type="text" class="p-series-title" placeholder="Title (e.g. Lesson 1 — Introduction)" style="margin-bottom:4px" />
+    <input type="text" class="p-series-duration" placeholder="Duration (e.g. 12:30)" />
+  `;
+  list.appendChild(row);
+}
+
 async function adminAddProduct() {
   if (!currentProfile || currentProfile.role !== 'admin') {
     setMsg('pMsg', 'Admin access only.', 'error'); return;
