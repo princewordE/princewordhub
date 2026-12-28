@@ -2667,10 +2667,13 @@ function bossRenderTree() {
     return;
   }
   const me = d.me || {};
+  const currentTier = d.tier || 'starter';
+
   if (d.not_placed) {
     document.getElementById('contentCard').innerHTML = `
-      <div class="section-title">Boss Tree</div>
-      <p class="small-note">You are not yet placed in a Galaxy. Contact support or bring referrals to start.</p>
+      ${bossTierTabsHtml()}
+      <div class="section-title">Boss Tree · ${escapeHtml(tierLabel(currentTier))}</div>
+      <p class="small-note">You are not yet placed in the ${escapeHtml(tierLabel(currentTier))} Galaxy. Contact support or bring referrals to start.</p>
     `;
     return;
   }
@@ -2687,19 +2690,20 @@ function bossRenderTree() {
   _bossNodeCache[meNid] = Object.assign({}, me, { is_me: true });
 
   let html = `
-    <div class="section-title">Boss Tree</div>
-    <p class="small-note" style="margin-bottom:14px">Your live downline. Tap any person to see their info and contact options.</p>
+    ${bossTierTabsHtml()}
+    <div class="section-title">Boss Tree · ${escapeHtml(tierLabel(currentTier))}</div>
+    <p class="small-note" style="margin-bottom:14px">Your live downline in ${escapeHtml(tierLabel(currentTier))}. Tap any person to see their info and contact options.</p>
 
     <div class="boss-level boss-level-you">
       <div class="boss-level-head">
-        <div class="boss-level-label">You</div>
-        <div class="boss-level-count">Level ${me.level || 1} · ${escapeHtml(tierLabel(me.tier || 'starter'))}</div>
+        <div class="boss-level-label">You (Root)</div>
+        <div class="boss-level-count">${escapeHtml(tierLabel(currentTier))}</div>
       </div>
       <div class="boss-grid" style="justify-content:center">
         <div class="boss-node" onclick="bossOpenNode('${meNid}')">
           <div class="boss-ball boss-ball-you">${meAvatar}</div>
           <div class="boss-name">${escapeHtml((me.full_name || '').split(' ')[0] || 'You')}</div>
-          <div class="boss-sub">L${me.level || 1}</div>
+          <div class="boss-sub">Root</div>
         </div>
       </div>
     </div>
@@ -2716,7 +2720,6 @@ function bossRenderTree() {
     const lockState = lv.lock_state || 'unlocked';
     const pctFull = expected > 0 ? Math.round((filled / expected) * 100) : 0;
 
-    /* Fill empty slots to match expected */
     const slotMap = {};
     slots.forEach(s => { slotMap[s.slot_number] = s; });
 
