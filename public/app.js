@@ -1089,6 +1089,37 @@ function rushHourSwitchTier(tier) {
   renderRushHour();
 }
 
+async function adminSimulateRushHour(tier) {
+  if (!currentProfile || currentProfile.role !== 'admin') { alert('Admin only.'); return; }
+  if (!confirm('Run complete_galaxy() on the ' + (tier ? tierLabel(tier) : 'current') + ' Galaxy? Continue?')) return;
+
+  let galaxyId = null;
+
+  if (tier) {
+    const { data: ut } = await supabaseClient
+      .from('user_tiers').select('galaxy_id')
+      .eq('user_id', currentUser.id).eq('tier', tier).limit(1);
+    if (ut && ut[0]) galaxyId = ut[0].galaxy_id;
+  }
+
+  if (!galaxyId) {
+    const { data: members } = await supabaseClient
+      .from('matrix_members').select('galaxy_id').eq('user_id', currentUser.id).limit(1);
+    if (members && members[0]) galaxyId = members[0].galaxy_id;
+  }
+
+  if (!galaxyId) { alert('You are not placed in a Galaxy.'); return; }
+
+  const { data, error } = await supabaseClient.rpc('trigger_rush_hour', {
+    p_galaxy_id: galaxyId
+  });
+
+  if (error) { alert('Error: ' + error.message); return; }
+  alert('Rush Hour simulated: ' + JSON.stringify(data));
+  await renderRushHour();
+  loadNotificationCount();
+}
+
 /* ============================================================
    13. MEMBER: PROFILE
    ============================================================ */
