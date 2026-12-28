@@ -1925,3 +1925,59 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
 .ico [data-lucide] { width:19px; height:19px; }
 .menu-toggle [data-lucide], .bell [data-lucide] { width:20px; height:20px; }
 .nav-item { gap:10px; }
+
+/* ============================================================
+   MARKETPLACE — product card (non-video) styling
+   ============================================================ */
+.mp-card-product .mp-card-thumb {
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(135deg, rgba(34,211,167,.08), rgba(59,130,246,.08));
+}
+.mp-card-product .mp-card-thumb img {
+  object-fit: cover;
+}
+.mp-thumb-product {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 36px;
+}
+.mp-thumb-product .mp-thumb-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.mp-video-play-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,.25);
+  pointer-events: none;
+}
+.mp-video-play-overlay::after {
+  content: '▶';
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(0,0,0,.65);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  padding-left: 4px;
+}
+.mp-meta-sales {
+  color: var(--warn);
+  font-weight: 700;
+  font-size: 11.5px;
+}
