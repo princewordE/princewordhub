@@ -983,45 +983,51 @@ function historyFilter(tier) {
 }
 
 
-/* ============================================================
-   12. MEMBER: RUSH HOUR
-   ============================================================ */
+/* ---------- 12. MEMBER: RUSH HOUR (tier-aware) ---------- */
+let _rushHourCurrentTier = null;
+
 async function renderRushHour() {
   document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading Rush Hour...</p>';
 
-  const { data, error } = await supabaseClient
-    .from('rush_hour_log').select('*').eq('user_id', currentUser.id)
-    .order('created_at', { ascending: false }).limit(30);
+  /* Get user's tiers */
+  const { data: tiersData } = await supabaseClient
+    .rpc('get_user_tiers', { p_user_id: currentUser.id });
+  const userTiers = Array.isArray(tiersData) ? tiersData : [];
 
-  if (error) {
-    document.getElementById('contentCard').innerHTML = `<p class="msg error">${escapeHtml(error.message)}</p>`;
+  if (userTiers.length === 0) {
+    document.getElementById('contentCard').innerHTML = '<div class="section-title">⚡ Rush Hour</div><p class="small-note">No active tiers.</p>';
     return;
   }
-  const logs = data || [];
 
-  const { data: members, error: memberError } = await supabaseClient
-    .from('matrix_members').select('galaxy_id, slot_number, depth_level')
-    .eq('user_id', currentUser.id).limit(1);
-
-  if (memberError) {
-    document.getElementById('contentCard').innerHTML = `<p class="msg error">${escapeHtml(memberError.message)}</p>`;
-    return;
+  if (!_rushHourCurrentTier || !userTiers.some(t => t.tier === _rushHourCurrentTier)) {
+    _rushHourCurrentTier = userTiers[0].tier;
   }
-  const memberRow = members && members[0];
 
+  const currentTier = _rushHourCurrentTier;
+
+  /* Tabs */
+  const tabsHtml = `
+    <div class="boss-tiers-tabs" style="margin-bottom:12px">
+      ${userTiers.map(t => `
+        <button type="button" class="boss-tier-tab ${t.tier === currentTier ? 'active' : ''}" onclick="rushHourSwitchTier('${t.tier}')">
+          ${escapeHtml(tierLabel(t.tier))}
+        </button>
+      `).join('')}
+    </div>
+  `;
+
+  /* Get galaxy for selected tier */
+  const ut = userTiers.find(t => t.tier === currentTier);
   let galaxyInfo = '<p class="small-note">You are not placed in a Galaxy yet.</p>';
-  if (memberRow) {
-    const { data: galaxy, error: galaxyError } = await supabaseClient
-      .from('galaxies').select('*').eq('id', memberRow.galaxy_id).single();
 
-    if (galaxyError) {
-      galaxyInfo = `<p class="msg error">${escapeHtml(galaxyError.message)}</p>`;
-    } else if (galaxy) {
+  if (ut && ut.galaxy_id) {
+    const { data: galaxy } = await supabaseClient
+      .from('galaxies').select('*').eq('id', ut.galaxy_id).single();
+
+    if (galaxy) {
       const totalSlots = Number(galaxy.total_slots) || 0;
       const filledSlots = Number(galaxy.filled_slots) || 0;
-      const pct = totalSlots > 0
-        ? Math.min(100, Math.max(0, Math.round((filledSlots / totalSlots) * 100)))
-        : 0;
+      const pct = totalSlots > 0 ? Math.min(100, Math.max(0, Math.round((filledSlots / totalSlots) * 100))) : 0;
 
       galaxyInfo = `
         <div class="dash-grid">
@@ -1037,28 +1043,40 @@ async function renderRushHour() {
     }
   }
 
+  /* History for selected tier */
+  const { data: logs } = await supabaseClient
+    .from('rush_hour_log').select('*')
+    .eq('user_id', currentUser.id)
+    .eq('tier', currentTier)
+    .order('created_at', { ascending: false }).limit(30);
+  const logList = logs || [];
+
+  /* Admin simulate button — only for current tier */
   const adminTest = currentProfile && currentProfile.role === 'admin'
-    ? '<button class="small" style="margin-top:10px;width:100%" onclick="adminSimulateRushHour()">🧪 Admin: Simulate Galaxy Complete</button>'
+    ? `<button class="small" style="margin-top:10px;width:100%" onclick="adminSimulateRushHour('${currentTier}')">🧪 Admin: Simulate Galaxy Complete</button>`
     : '';
 
   document.getElementById('contentCard').innerHTML = `
-    <div class="section-title">⚡ Rush Hour</div>
+    ${tabsHtml}
+    <div class="section-title">⚡ Rush Hour · ${escapeHtml(tierLabel(currentTier))}</div>
     <p class="small-note">When your Galaxy fills all 127 slots, your cycle completes automatically — registration renewal is deducted from your wallet, and the Galaxy resets for Cycle +1.</p>
+
     <div class="section-title">Current Galaxy</div>
     ${galaxyInfo}
+
     ${adminTest}
-    <div class="section-title">Cycle History (${logs.length})</div>
-    ${logs.length === 0 ? '<p class="small-note">No completed cycles yet.</p>' : logs.map(log => `
+
+    <div class="section-title">Cycle History (${logList.length})</div>
+    ${logList.length === 0 ? '<p class="small-note">No completed cycles yet.</p>' : logList.map(log => `
       <div class="stat" style="margin-bottom:8px">
         <div style="display:flex;justify-content:space-between">
           <div>
             <strong style="font-size:13.5px">${escapeHtml(log.action)} · Cycle ${escapeHtml(log.cycle_number)}</strong>
             <div style="font-size:11.5px;color:var(--muted)">${new Date(log.created_at).toLocaleString()}</div>
-            <div style="font-size:11.5px;color:var(--muted)">${escapeHtml(log.notes)}</div>
+            <div style="font-size:11.5px;color:var(--muted)">${escapeHtml(log.notes || '')}</div>
           </div>
           <div style="text-align:right">
-            <div style="font-size:12px;color:var(--accent)">+₦${Number(log.cycle_reward || 0).toLocaleString()}</div>
-            <div style="font-size:11.5px;color:var(--danger)">−₦${Number(log.wallet_debit || 0).toLocaleString()}</div>
+            <div style="font-size:12px;color:var(--danger)">−₦${Number(log.wallet_debit || 0).toLocaleString()}</div>
           </div>
         </div>
       </div>
@@ -1066,26 +1084,10 @@ async function renderRushHour() {
   `;
 }
 
-async function adminSimulateRushHour() {
-  if (!currentProfile || currentProfile.role !== 'admin') { alert('Admin only.'); return; }
-  if (!confirm('This will run complete_galaxy() on YOUR current Galaxy. Continue?')) return;
-
-  const { data: members, error: memberError } = await supabaseClient
-    .from('matrix_members').select('galaxy_id').eq('user_id', currentUser.id).limit(1);
-
-  if (memberError) { alert('Error: ' + memberError.message); return; }
-  if (!members || !members[0]) { alert('You are not placed in a Galaxy.'); return; }
-
-  const { data, error } = await supabaseClient.rpc('trigger_rush_hour', {
-    p_galaxy_id: members[0].galaxy_id
-  });
-
-  if (error) { alert('Error: ' + error.message); return; }
-  alert('Rush Hour simulated: ' + JSON.stringify(data));
-  await renderRushHour();
-  loadNotificationCount();
+function rushHourSwitchTier(tier) {
+  _rushHourCurrentTier = tier;
+  renderRushHour();
 }
-
 
 /* ============================================================
    13. MEMBER: PROFILE
