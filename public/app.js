@@ -465,6 +465,8 @@ try { bossBanner = await bossRenderHomeBanner(); } catch (e) {} document.getElem
       </div>
       <button class="copy-btn" style="padding:8px 12px" onclick="showSection('upgrade')">Upgrade</button>
     </div>
+
+    ${await renderHomeTierCards()}
   `;
 }
 
