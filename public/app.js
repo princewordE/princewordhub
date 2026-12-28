@@ -3047,7 +3047,7 @@ function bossTierTabsHtml() {
   `;
 }
 
-/* ---------- 20.3 Render tree ---------- */
+/* ---------- 20.3 Render tree (clean — no regex) ---------- */
 function bossRenderTree() {
   const d = _bossTreeData;
   if (!d || d.error) {
@@ -3077,7 +3077,15 @@ function bossRenderTree() {
   const meNid = 'boss-me';
   _bossNodeCache[meNid] = Object.assign({}, me, { is_me: true });
 
-  let html = `
+  /* ---------- HEADER (outside the scroll container) ---------- */
+  const headerHtml = `
+    ${bossTierTabsHtml()}
+    <div class="section-title">Boss Tree · ${escapeHtml(tierLabel(currentTier))}</div>
+    <p class="small-note" style="margin-bottom:14px">Your live downline in ${escapeHtml(tierLabel(currentTier))}. Tap any person to see their info and contact options.</p>
+  `;
+
+  /* ---------- TREE CONTENT (inside the scroll container) ---------- */
+  let treeHtml = `
     <div class="boss-level boss-level-you">
       <div class="boss-level-head">
         <div class="boss-level-label">You (Root)</div>
@@ -3107,7 +3115,7 @@ function bossRenderTree() {
     const slotMap = {};
     slots.forEach(s => { slotMap[s.slot_number] = s; });
 
-    html += `
+    treeHtml += `
       <div class="boss-level">
         <div class="boss-level-head">
           <div class="boss-level-label">Level ${r}</div>
@@ -3119,7 +3127,7 @@ function bossRenderTree() {
     for (let s = lv.slot_start; s <= lv.slot_end; s++) {
       const slot = slotMap[s];
       if (!slot || !slot.user_id) {
-        html += `
+        treeHtml += `
           <div class="boss-node boss-node-empty">
             <div class="boss-ball boss-ball-empty"></div>
             <div class="boss-name" style="opacity:.5">Empty</div>
@@ -3136,7 +3144,7 @@ function bossRenderTree() {
       const ballClass = lockState === 'locked' ? 'boss-ball-locked' : 'boss-ball-active';
       const showName = (slot.full_name || '').split(' ')[0] || 'Member';
 
-      html += `
+      treeHtml += `
         <div class="boss-node boss-node-active" onclick="bossOpenNode('${nid}')">
           <div class="boss-ball ${ballClass}">${fAvatar}</div>
           <div class="boss-name">${escapeHtml(showName)}</div>
@@ -3145,28 +3153,22 @@ function bossRenderTree() {
       `;
     }
 
-    html += `
+    treeHtml += `
         </div>
         <div class="boss-level-bar"><div class="boss-level-bar-fill" style="width:${pctFull}%"></div></div>
       </div>
     `;
   }
 
-  const finalHtml = `
-    ${bossTierTabsHtml()}
-    <div class="section-title">Boss Tree · ${escapeHtml(tierLabel(currentTier))}</div>
-    <p class="small-note" style="margin-bottom:14px">Your live downline in ${escapeHtml(tierLabel(currentTier))}. Tap any person to see their info and contact options.</p>
-
+  /* ---------- FINAL ASSEMBLY ---------- */
+  document.getElementById('contentCard').innerHTML = `
+    ${headerHtml}
     <div class="boss-tree-scroll">
-      ${html}
+      ${treeHtml}
     </div>
-
     <div class="small-note" style="margin-top:16px">Tree updates live as new members join. Only your downline is shown here.</div>
   `;
-
-  document.getElementById('contentCard').innerHTML = finalHtml;
 }
-
 /* ---------- 20.4 Open node popup ---------- */
 function bossOpenNode(nid) {
   const node = _bossNodeCache[nid];
