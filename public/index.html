@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PrinceWordHub</title>
   <link rel="stylesheet" href="/styles.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
 <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
 </head>
@@ -120,9 +121,9 @@
       <div class="topbar">
         <div class="brand-title">PrinceWordHub</div>
         <div class="topbar-row">
-          <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="bottomNav" onclick="toggleMenu()">☰</button>
+          <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="bottomNav" onclick="toggleMenu()"><i data-lucide="menu"></i></button>
           <div class="topbar-actions">
-            <div class="bell" onclick="showSection('notifications')">🔔<span class="dot hidden" id="notifDot">0</span></div>
+            <div class="bell" onclick="showSection('notifications')"><i data-lucide="bell"></i><span class="dot hidden" id="notifDot">0</span></div>
             <button class="ghost" style="width:auto;padding:8px 12px;margin:0;font-size:12.5px" onclick="doLogout()">Logout</button>
           </div>
         </div>
@@ -135,25 +136,25 @@
       <!-- Menu backdrop + drawer -->
       <div class="menu-backdrop" id="menuBackdrop" onclick="toggleMenu()"></div>
       <nav class="side-menu hidden" id="bottomNav" aria-label="Main navigation">
-        <button class="nav-item hidden" type="button" id="adminNavItem" data-sec="admin" onclick="showSection('admin')"><span class="ico">⚙️</span>Admin Dashboard</button>
+        <button class="nav-item hidden" type="button" id="adminNavItem" data-sec="admin" onclick="showSection('admin')"><span class="ico"><i data-lucide="settings"></i></span>Admin Dashboard</button>
         <button class="nav-item active" type="button" data-sec="home" onclick="showSection('home')">
-  <span class="ico">🏠</span>Home
+  <span class="ico"><i data-lucide="house"></i></span>Home
 </button>
 <button class="nav-item" type="button" data-sec="boss" onclick="showSection('boss')">
-  <span class="ico">🌳</span>Boss Tree
+  <span class="ico"><i data-lucide="network"></i></span>Boss Tree
 </button>
-        <button class="nav-item" type="button" data-sec="team" onclick="showSection('team')"><span class="ico">👥</span>Team</button>
+        <button class="nav-item" type="button" data-sec="team" onclick="showSection('team')"><span class="ico"><i data-lucide="users"></i></span>Team</button>
         <button class="nav-item" type="button" data-sec="marketplace" onclick="showSection('marketplace')">
-  <span class="ico">🏪</span>Marketplace
+  <span class="ico"><i data-lucide="store"></i></span>Marketplace
 </button>
-        <button class="nav-item" type="button" data-sec="products" onclick="showSection('products')"><span class="ico">🛍️</span>Products</button>
-        <button class="nav-item" type="button" data-sec="upgrade" onclick="showSection('upgrade')"><span class="ico">⬆️</span>Upgrade</button>
-        <button class="nav-item" type="button" data-sec="withdraw" onclick="showSection('withdraw')"><span class="ico">💰</span>Withdraw</button>
-        <button class="nav-item" type="button" data-sec="history" onclick="showSection('history')"><span class="ico">📜</span>History</button>
-        <button class="nav-item" type="button" data-sec="rushhour" onclick="showSection('rushhour')"><span class="ico">⚡</span>Rush Hour</button>
-        <button class="nav-item" type="button" data-sec="profile" onclick="showSection('profile')"><span class="ico">👤</span>Profile</button>
-        <button class="nav-item" type="button" data-sec="legal" onclick="showSection('legal')"><span class="ico">📘</span>Legal / About</button>
-        <button class="nav-item" type="button" data-sec="notifications" onclick="showSection('notifications')"><span class="ico">🔔</span>Notifications</button>
+        <button class="nav-item" type="button" data-sec="products" onclick="showSection('products')"><span class="ico"><i data-lucide="shopping-bag"></i></span>Products</button>
+        <button class="nav-item" type="button" data-sec="upgrade" onclick="showSection('upgrade')"><span class="ico"><i data-lucide="arrow-up-circle"></i></span>Upgrade</button>
+        <button class="nav-item" type="button" data-sec="withdraw" onclick="showSection('withdraw')"><span class="ico"><i data-lucide="wallet"></i></span>Withdraw</button>
+        <button class="nav-item" type="button" data-sec="history" onclick="showSection('history')"><span class="ico"><i data-lucide="scroll-text"></i></span>History</button>
+        <button class="nav-item" type="button" data-sec="rushhour" onclick="showSection('rushhour')"><span class="ico"><i data-lucide="zap"></i></span>Rush Hour</button>
+        <button class="nav-item" type="button" data-sec="profile" onclick="showSection('profile')"><span class="ico"><i data-lucide="user-round"></i></span>Profile</button>
+        <button class="nav-item" type="button" data-sec="legal" onclick="showSection('legal')"><span class="ico"><i data-lucide="book-open"></i></span>Legal / About</button>
+        <button class="nav-item" type="button" data-sec="notifications" onclick="showSection('notifications')"><span class="ico"><i data-lucide="bell"></i></span>Notifications</button>
       </nav>
 
     </div>
@@ -170,5 +171,16 @@
   <script src="/landing.js"></script>
   <script src="/app.js"></script>
 
+<script>
+(function () {
+  function refreshLucide(root) { if (window.lucide) window.lucide.createIcons({ root: root || document }); }
+  document.addEventListener("DOMContentLoaded", function () {
+    refreshLucide();
+    if (window.MutationObserver) new MutationObserver(function (records) {
+      for (const record of records) for (const node of record.addedNodes) if (node.nodeType === 1) refreshLucide(node);
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
 </body>
 </html>
