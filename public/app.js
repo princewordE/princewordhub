@@ -1001,7 +1001,7 @@ async function renderRushHour() {
 
   document.getElementById('contentCard').innerHTML = `
     <div class="section-title">⚡ Rush Hour</div>
-    <p class="small-note">When your Galaxy fills all 127 slots, your cycle completes automatically — cycle reward is credited, the re-entry fee is debited, and you are re-seated as root of a new Galaxy (Cycle +1).</p>
+    <p class="small-note">When your Galaxy fills all 127 slots, your cycle completes automatically — registration renewal is deducted from your wallet, and the Galaxy resets for Cycle +1.</p>
     <div class="section-title">Current Galaxy</div>
     ${galaxyInfo}
     ${adminTest}
