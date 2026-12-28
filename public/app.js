@@ -622,10 +622,40 @@ async function renderProducts() {
         </select>
       </div>
       <div class="field">
-        <label>Delivery — either upload a file OR paste a link</label>
-        <input type="file" id="pFile" accept="*/*" onchange="onProductFileSelected()" />
-        <div class="small-note" id="pFileName"></div>
-        <input type="text" id="pUrl" placeholder="…or paste a link (Google Drive, YouTube, etc.)" style="margin-top:6px" />
+        <label>Content Type</label>
+        <select id="pContentType" onchange="onContentTypeChange()">
+          <option value="product">📦 Product (sellable)</option>
+          <option value="lesson">🎬 Lesson (single video — free learn)</option>
+          <option value="class">📚 Class (video series — free learn)</option>
+        </select>
+      </div>
+
+      <div id="pProductFields">
+        <div class="field">
+          <label>Delivery — upload a file OR paste a link</label>
+          <input type="file" id="pFile" accept="*/*" onchange="onProductFileSelected()" />
+          <div class="small-note" id="pFileName"></div>
+          <input type="text" id="pUrl" placeholder="…or paste a download link" style="margin-top:6px" />
+        </div>
+      </div>
+
+      <div id="pLessonFields" style="display:none">
+        <div class="field">
+          <label>YouTube URL</label>
+          <input type="text" id="pYoutubeUrl" placeholder="https://youtube.com/watch?v=..." />
+        </div>
+        <div class="field">
+          <label>Duration (e.g. 12:30)</label>
+          <input type="text" id="pDuration" placeholder="12:30" />
+        </div>
+      </div>
+
+      <div id="pClassFields" style="display:none">
+        <div class="field">
+          <label>Video series — add each lesson</label>
+          <div id="pSeriesList"></div>
+          <button type="button" class="small" onclick="pAddSeriesRow()" style="margin-top:6px">＋ Add lesson video</button>
+        </div>
       </div>
       <button type="button" onclick="adminAddProduct()">Add Product</button>
       <div class="msg" id="pMsg"></div>
