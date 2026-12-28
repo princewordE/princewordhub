@@ -3278,6 +3278,262 @@ async function bossRenderHomeBanner() {
 }
 
 /* ============================================================
+   21. MARKETPLACE — browse all content (lessons, classes, products)
+   ============================================================ */
+
+let _mpContentType = 'all';   /* 'all' | 'lesson' | 'class' | 'product' */
+let _mpItems = [];
+
+/* ---------- 21.1 Main marketplace page ---------- */
+async function renderMarketplace() {
+  document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading marketplace...</p>';
+
+  const { data, error } = await supabaseClient.rpc('get_marketplace_items', { p_user_id: currentUser.id });
+  if (error) {
+    document.getElementById('contentCard').innerHTML = \`<p class="msg error">\${escapeHtml(error.message)}</p>\`;
+    return;
+  }
+  _mpItems = Array.isArray(data) ? data : [];
+
+  const now = new Date();
+  const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+  const newItems = _mpItems.filter(i => new Date(i.created_at) >= weekAgo).slice(0, 6);
+  const bestSellers = _mpItems
+    .filter(i => i.content_type === 'product' && Number(i.sales_count || 0) > 0)
+    .sort((a, b) => Number(b.sales_count || 0) - Number(a.sales_count || 0))
+    .slice(0, 6);
+  const filtered = _mpContentType === 'all'
+    ? _mpItems
+    : _mpItems.filter(i => i.content_type === _mpContentType);
+
+  const newWeekCount = _mpItems.filter(i => new Date(i.created_at) >= weekAgo).length;
+
+  /* Tabs */
+  const tabsHtml = \`
+    <div class="mp-tabs">
+      <button class="mp-tab \${_mpContentType === 'all' ? 'active' : ''}" onclick="mpFilter('all')">All (\${_mpItems.length})</button>
+      <button class="mp-tab \${_mpContentType === 'lesson' ? 'active' : ''}" onclick="mpFilter('lesson')">Lessons</button>
+      <button class="mp-tab \${_mpContentType === 'class' ? 'active' : ''}" onclick="mpFilter('class')">Classes</button>
+      <button class="mp-tab \${_mpContentType === 'product' ? 'active' : ''}" onclick="mpFilter('product')">Products</button>
+    </div>
+  \`;
+
+  /* New this week banner */
+  const banner = newWeekCount > 0
+    ? \`<div class="mp-banner">🆕 \${newWeekCount} new \${newWeekCount === 1 ? 'item' : 'items'} added this week</div>\`
+    : '';
+
+  /* Sections */
+  let html = \`
+    <div class="section-title" style="font-size:18px">🏪 Marketplace</div>
+    <p class="small-note" style="margin-bottom:14px">Browse lessons, classes, and products. Content is filtered by your tier.</p>
+
+    \${banner}
+    \${tabsHtml}
+  \`;
+
+  if (newItems.length > 0 && _mpContentType === 'all') {
+    html += \`
+      <div class="section-title">🆕 New This Week</div>
+      <div class="mp-grid">
+        \${newItems.map(i => renderMpCard(i)).join('')}
+      </div>
+    \`;
+  }
+
+  if (bestSellers.length > 0 && _mpContentType === 'all') {
+    html += \`
+      <div class="section-title">🔥 Best Sellers</div>
+      <div class="mp-grid">
+        \${bestSellers.map(i => renderMpCard(i)).join('')}
+      </div>
+    \`;
+  }
+
+  html += \`
+    <div class="section-title">📚 \${_mpContentType === 'all' ? 'All Content' : (_mpContentType === 'lesson' ? 'Lessons' : _mpContentType === 'class' ? 'Classes' : 'Products')} (\${filtered.length})</div>
+  \`;
+
+  if (filtered.length === 0) {
+    html += '<p class="small-note">No content in this category yet.</p>';
+  } else {
+    html += \`
+      <div class="mp-grid">
+        \${filtered.map(i => renderMpCard(i)).join('')}
+      </div>
+    \`;
+  }
+
+  html += \`<div class="small-note" style="margin-top:20px">Content updates live. Locked items become available when you join the required tier.</div>\`;
+
+  document.getElementById('contentCard').innerHTML = html;
+}
+
+function mpFilter(type) {
+  _mpContentType = type;
+  renderMarketplace();
+}
+
+/* ---------- 21.2 Marketplace card renderer ---------- */
+function renderMpCard(item) {
+  const type = item.content_type || 'product';
+  const typeLabel = type === 'lesson' ? 'LESSON' : type === 'class' ? 'CLASS' : 'PRODUCT';
+  const typeClass = \`mp-badge-\${type}\`;
+  const canAccess = item.can_access !== false;
+
+  /* Thumbnail URL */
+  let thumbUrl = null;
+  if (item.youtube_video_id) {
+    thumbUrl = \`https://img.youtube.com/vi/\${item.youtube_video_id}/maxresdefault.jpg\`;
+  } else if (item.thumbnail_url) {
+    thumbUrl = item.thumbnail_url;
+  }
+
+  /* Meta — duration or price */
+  let metaBottom = '';
+  if (type === 'lesson' || type === 'class') {
+    const count = type === 'class' ? (item.youtube_series || []).length : 0;
+    metaBottom = \`
+      <span class="mp-meta-duration">\${item.duration ? escapeHtml(item.duration) : (count > 0 ? count + ' lessons' : '')}</span>
+      \${!canAccess ? \`<span class="mp-meta-locked">🔒 Locked</span>\` : \`<span class="mp-meta-free">FREE</span>\`}
+    \`;
+  } else {
+    metaBottom = \`
+      <span class="mp-meta-price">₦\${Number(item.price).toLocaleString()}</span>
+      \${!canAccess ? \`<span class="mp-meta-locked">🔒 Locked</span>\` : ''}
+    \`;
+  }
+
+  /* Action button */
+  let actionBtn = '';
+  if (!canAccess) {
+    actionBtn = \`<button class="mp-action-btn locked" disabled>🔒 \${escapeHtml(item.access_rule)} Tier</button>\`;
+  } else if (type === 'product') {
+    actionBtn = \`<button class="mp-action-btn" onclick="event.stopPropagation(); openMpDetail('\${item.id}')">View Product</button>\`;
+  } else {
+    actionBtn = \`<button class="mp-action-btn" onclick="event.stopPropagation(); openMpDetail('\${item.id}')">Watch Now</button>\`;
+  }
+
+  const desc = (item.description || '').length > 70
+    ? escapeHtml(item.description).slice(0, 70) + '…'
+    : escapeHtml(item.description || '');
+
+  return \`
+    <div class="mp-card" onclick="openMpDetail('\${item.id}')">
+      <div class="mp-card-thumb">
+        \${thumbUrl ? \`<img src="\${escapeHtml(thumbUrl)}" alt="" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/\${escapeHtml(item.youtube_video_id || '')}/hqdefault.jpg'" />\` : \`<div class="mp-thumb-placeholder">\${type === 'lesson' ? '🎬' : type === 'class' ? '📚' : '📦'}</div>\`}
+        <div class="mp-badges">
+          <span class="mp-badge \${typeClass}">\${typeLabel}</span>
+          \${!canAccess ? '<span class="mp-badge mp-badge-lock">🔒</span>' : ''}
+        </div>
+      </div>
+      <div class="mp-card-body">
+        <div class="mp-card-title">\${escapeHtml(item.title || '')}</div>
+        <div class="mp-card-desc">\${desc}</div>
+        <div class="mp-card-meta">\${metaBottom}</div>
+        \${actionBtn}
+      </div>
+    </div>
+  \`;
+}
+
+/* ---------- 21.3 Video / Product detail modal ---------- */
+function openMpDetail(id) {
+  const item = _mpItems.find(i => i.id === id);
+  if (!item) return;
+
+  const type = item.content_type || 'product';
+
+  if (type === 'lesson') {
+    /* Open YouTube directly */
+    if (item.youtube_url) window.open(item.youtube_url, '_blank', 'noopener');
+    else if (item.youtube_video_id) window.open('https://www.youtube.com/watch?v=' + item.youtube_video_id, '_blank', 'noopener');
+    return;
+  }
+
+  if (type === 'class') {
+    showMpModal(renderClassModal(item));
+    return;
+  }
+
+  /* Product — show detail view */
+  showMpModal(renderProductModal(item));
+}
+
+function showMpModal(innerHtml) {
+  let existing = document.getElementById('mpModalBackdrop');
+  if (existing) existing.remove();
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'mpModalBackdrop';
+  backdrop.className = 'mp-modal-backdrop';
+  backdrop.onclick = (e) => { if (e.target === backdrop) closeMpModal(); };
+  backdrop.innerHTML = \`
+    <div class="mp-modal">
+      <button class="mp-modal-close" onclick="closeMpModal()">✕</button>
+      <div class="mp-modal-body">\${innerHtml}</div>
+    </div>
+  \`;
+  document.body.appendChild(backdrop);
+}
+
+function closeMpModal() {
+  const m = document.getElementById('mpModalBackdrop');
+  if (m) m.remove();
+}
+
+function renderClassModal(item) {
+  const series = item.youtube_series || [];
+  const desc = escapeHtml(item.description || '');
+
+  return \`
+    <div class="mp-modal-title">\${escapeHtml(item.title || '')}</div>
+    <div class="mp-modal-desc">\${desc}</div>
+
+    <div style="margin-top:16px">
+      <div class="mp-modal-section-title">\${series.length} \${series.length === 1 ? 'Lesson' : 'Lessons'}</div>
+      \${series.map((v, i) => \`
+        <a class="mp-lesson-row" href="https://www.youtube.com/watch?v=\${escapeHtml(v.video_id)}" target="_blank" rel="noopener" style="text-decoration:none">
+          <div class="mp-lesson-thumb">
+            <img src="https://img.youtube.com/vi/\${escapeHtml(v.video_id)}/mqdefault.jpg" alt="" />
+            <div class="mp-lesson-play">▶</div>
+          </div>
+          <div class="mp-lesson-info">
+            <div class="mp-lesson-title">\${escapeHtml(v.title || ('Lesson ' + (i + 1)))}</div>
+            \${v.duration ? \`<div class="mp-lesson-dur">\${escapeHtml(v.duration)}</div>\` : ''}
+          </div>
+        </a>
+      \`).join('')}
+    </div>
+  \`;
+}
+
+function renderProductModal(item) {
+  const desc = escapeHtml(item.description || '');
+  const price = Number(item.price || 0);
+  const canAccess = item.can_access !== false;
+
+  let previewHtml = '';
+  if (item.youtube_video_id) {
+    previewHtml = \`<div class="mp-video-preview"><img src="https://img.youtube.com/vi/\${escapeHtml(item.youtube_video_id)}/hqdefault.jpg" alt="" /></div>\`;
+  } else if (item.thumbnail_url) {
+    previewHtml = \`<div class="mp-video-preview"><img src="\${escapeHtml(item.thumbnail_url)}" alt="" /></div>\`;
+  }
+
+  return \`
+    \${previewHtml}
+    <div class="mp-modal-title">\${escapeHtml(item.title || '')}</div>
+    <div class="mp-modal-desc">\${desc}</div>
+    <div class="mp-modal-price">₦\${price.toLocaleString()}</div>
+
+    \${canAccess
+      ? \`<button class="mp-action-btn" style="width:100%;margin-top:16px" onclick="closeMpModal(); openSalePrompt('\${item.id}', '\${encodeURIComponent(item.title || '').replace(/'/g, '%27')}', \${price})">Sell This Product</button>\`
+      : \`<div class="mp-modal-locked">🔒 Requires \${escapeHtml(item.access_rule)} tier</div>\`}
+  \`;
+}
+
+/* ============================================================
    18. REFERRAL URL CAPTURE + BOOT
    ============================================================ */
 (function() {
