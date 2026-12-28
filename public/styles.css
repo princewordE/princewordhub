@@ -1564,3 +1564,35 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
   background: linear-gradient(90deg, #34f5c5, #22d3a7);
   transition: width .5s ease;
 }
+
+/* ============================================================
+   BOSS TIER TABS
+   ============================================================ */
+.boss-tiers-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 0 10px;
+  margin-bottom: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+.boss-tiers-tabs::-webkit-scrollbar { display: none; }
+.boss-tier-tab {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(148,163,184,.2);
+  background: rgba(4,9,20,.5);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .18s;
+}
+.boss-tier-tab.active {
+  background: linear-gradient(135deg, #34f5c5, #22d3a7);
+  color: #04120d;
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(34,211,167,.3);
+}
