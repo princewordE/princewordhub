@@ -2600,13 +2600,36 @@ let _bossUserTiers = [];
 /* ---------- 20.1 Main Boss page ---------- */
 async function renderBoss() {
   document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading your tree...</p>';
-  await bossLoadTree();
+
+  const { data: tiersData, error: tiersErr } = await supabaseClient
+    .rpc('get_user_tiers', { p_user_id: currentUser.id });
+
+  if (tiersErr) {
+    document.getElementById('contentCard').innerHTML = `<p class="msg error">${escapeHtml(tiersErr.message)}</p>`;
+    return;
+  }
+
+  _bossUserTiers = Array.isArray(tiersData) ? tiersData : [];
+
+  if (_bossUserTiers.length === 0) {
+    document.getElementById('contentCard').innerHTML = `<div class="section-title">Boss Tree</div><p class="small-note">No active tiers yet. Contact support.</p>`;
+    return;
+  }
+
+  if (!_bossCurrentTier || !_bossUserTiers.some(t => t.tier === _bossCurrentTier)) {
+    _bossCurrentTier = _bossUserTiers[0].tier;
+  }
+
+  await bossLoadTree(_bossCurrentTier);
   bossStartRealtime();
 }
 
-/* ---------- 20.2 Fetch tree via RPC ---------- */
-async function bossLoadTree() {
-  const { data, error } = await supabaseClient.rpc('get_boss_tree', { p_user_id: currentUser.id });
+/* ---------- 20.2 Fetch tree via RPC (tier-aware) ---------- */
+async function bossLoadTree(tier) {
+  const { data, error } = await supabaseClient.rpc('get_boss_tree', {
+    p_user_id: currentUser.id,
+    p_tier: tier
+  });
   if (error) {
     document.getElementById('contentCard').innerHTML = `<p class="msg error">${escapeHtml(error.message)}</p>`;
     return;
