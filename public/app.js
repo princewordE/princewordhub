@@ -624,9 +624,9 @@ async function renderProducts() {
       <div class="field">
         <label>Content Type</label>
         <select id="pContentType" onchange="onContentTypeChange()">
-          <option value="product"><i data-lucide="package" class="pw-icon"></i> Product (sellable)</option>
-          <option value="lesson"><i data-lucide="clapperboard" class="pw-icon"></i> Lesson (single video — free learn)</option>
-          <option value="class"><i data-lucide="book-open" class="pw-icon"></i> Class (video series — free learn)</option>
+          <option value="product">Product (sellable)</option>
+          <option value="lesson">Lesson (single video — free learn)</option>
+          <option value="class">Class (video series — free learn)</option>
         </select>
       </div>
 
@@ -3299,7 +3299,7 @@ async function renderMarketplace() {
 
   const { data, error } = await supabaseClient.rpc('get_marketplace_items', { p_user_id: currentUser.id });
   if (error) {
-    document.getElementById('contentCard').innerHTML = \`<p class="msg error">\${escapeHtml(error.message)}</p>\`;
+    document.getElementById('contentCard').innerHTML = `<p class="msg error">${escapeHtml(error.message)}</p>`;
     return;
   }
   _mpItems = Array.isArray(data) ? data : [];
@@ -3319,62 +3319,62 @@ async function renderMarketplace() {
   const newWeekCount = _mpItems.filter(i => new Date(i.created_at) >= weekAgo).length;
 
   /* Tabs */
-  const tabsHtml = \`
+  const tabsHtml = `
     <div class="mp-tabs">
-      <button class="mp-tab \${_mpContentType === 'all' ? 'active' : ''}" onclick="mpFilter('all')">All (\${_mpItems.length})</button>
-      <button class="mp-tab \${_mpContentType === 'lesson' ? 'active' : ''}" onclick="mpFilter('lesson')">Lessons</button>
-      <button class="mp-tab \${_mpContentType === 'class' ? 'active' : ''}" onclick="mpFilter('class')">Classes</button>
-      <button class="mp-tab \${_mpContentType === 'product' ? 'active' : ''}" onclick="mpFilter('product')">Products</button>
+      <button class="mp-tab ${_mpContentType === 'all' ? 'active' : ''}" onclick="mpFilter('all')">All (${_mpItems.length})</button>
+      <button class="mp-tab ${_mpContentType === 'lesson' ? 'active' : ''}" onclick="mpFilter('lesson')">Lessons</button>
+      <button class="mp-tab ${_mpContentType === 'class' ? 'active' : ''}" onclick="mpFilter('class')">Classes</button>
+      <button class="mp-tab ${_mpContentType === 'product' ? 'active' : ''}" onclick="mpFilter('product')">Products</button>
     </div>
-  \`;
+  `;
 
   /* New this week banner */
   const banner = newWeekCount > 0
-    ? \`<div class="mp-banner"><i data-lucide="sparkles" class="pw-icon"></i> \${newWeekCount} new \${newWeekCount === 1 ? 'item' : 'items'} added this week</div>\`
+    ? `<div class="mp-banner"><i data-lucide="sparkles" class="pw-icon"></i> ${newWeekCount} new ${newWeekCount === 1 ? 'item' : 'items'} added this week</div>`
     : '';
 
   /* Sections */
-  let html = \`
+  let html = `
     <div class="section-title" style="font-size:18px"><i data-lucide="store" class="pw-icon"></i> Marketplace</div>
     <p class="small-note" style="margin-bottom:14px">Browse lessons, classes, and products. Content is filtered by your tier.</p>
 
-    \${banner}
-    \${tabsHtml}
-  \`;
+    ${banner}
+    ${tabsHtml}
+  `;
 
   if (newItems.length > 0 && _mpContentType === 'all') {
-    html += \`
+    html += `
       <div class="section-title"><i data-lucide="sparkles" class="pw-icon"></i> New This Week</div>
       <div class="mp-grid">
-        \${newItems.map(i => renderMpCard(i)).join('')}
+        ${newItems.map(i => renderMpCard(i)).join('')}
       </div>
-    \`;
+    `;
   }
 
   if (bestSellers.length > 0 && _mpContentType === 'all') {
-    html += \`
+    html += `
       <div class="section-title"><i data-lucide="flame" class="pw-icon"></i> Best Sellers</div>
       <div class="mp-grid">
-        \${bestSellers.map(i => renderMpCard(i)).join('')}
+        ${bestSellers.map(i => renderMpCard(i)).join('')}
       </div>
-    \`;
+    `;
   }
 
-  html += \`
-    <div class="section-title"><i data-lucide="book-open" class="pw-icon"></i> \${_mpContentType === 'all' ? 'All Content' : (_mpContentType === 'lesson' ? 'Lessons' : _mpContentType === 'class' ? 'Classes' : 'Products')} (\${filtered.length})</div>
-  \`;
+  html += `
+    <div class="section-title"><i data-lucide="book-open" class="pw-icon"></i> ${_mpContentType === 'all' ? 'All Content' : (_mpContentType === 'lesson' ? 'Lessons' : _mpContentType === 'class' ? 'Classes' : 'Products')} (${filtered.length})</div>
+  `;
 
   if (filtered.length === 0) {
     html += '<p class="small-note">No content in this category yet.</p>';
   } else {
-    html += \`
+    html += `
       <div class="mp-grid">
-        \${filtered.map(i => renderMpCard(i)).join('')}
+        ${filtered.map(i => renderMpCard(i)).join('')}
       </div>
-    \`;
+    `;
   }
 
-  html += \`<div class="small-note" style="margin-top:20px">Content updates live. Locked items become available when you join the required tier.</div>\`;
+  html += `<div class="small-note" style="margin-top:20px">Content updates live. Locked items become available when you join the required tier.</div>`;
 
   document.getElementById('contentCard').innerHTML = html;
 }
@@ -3388,13 +3388,13 @@ function mpFilter(type) {
 function renderMpCard(item) {
   const type = item.content_type || 'product';
   const typeLabel = type === 'lesson' ? 'LESSON' : type === 'class' ? 'CLASS' : 'PRODUCT';
-  const typeClass = \`mp-badge-\${type}\`;
+  const typeClass = `mp-badge-${type}`;
   const canAccess = item.can_access !== false;
 
   /* Thumbnail URL */
   let thumbUrl = null;
   if (item.youtube_video_id) {
-    thumbUrl = \`https://img.youtube.com/vi/\${item.youtube_video_id}/maxresdefault.jpg\`;
+    thumbUrl = `https://img.youtube.com/vi/${item.youtube_video_id}/maxresdefault.jpg`;
   } else if (item.thumbnail_url) {
     thumbUrl = item.thumbnail_url;
   }
@@ -3403,48 +3403,48 @@ function renderMpCard(item) {
   let metaBottom = '';
   if (type === 'lesson' || type === 'class') {
     const count = type === 'class' ? (item.youtube_series || []).length : 0;
-    metaBottom = \`
-      <span class="mp-meta-duration">\${item.duration ? escapeHtml(item.duration) : (count > 0 ? count + ' lessons' : '')}</span>
-      \${!canAccess ? \`<span class="mp-meta-locked"><i data-lucide="lock" class="pw-icon"></i> Locked</span>\` : \`<span class="mp-meta-free">FREE</span>\`}
-    \`;
+    metaBottom = `
+      <span class="mp-meta-duration">${item.duration ? escapeHtml(item.duration) : (count > 0 ? count + ' lessons' : '')}</span>
+      ${!canAccess ? `<span class="mp-meta-locked"><i data-lucide="lock" class="pw-icon"></i> Locked</span>` : `<span class="mp-meta-free">FREE</span>`}
+    `;
   } else {
-    metaBottom = \`
-      <span class="mp-meta-price">₦\${Number(item.price).toLocaleString()}</span>
-      \${!canAccess ? \`<span class="mp-meta-locked"><i data-lucide="lock" class="pw-icon"></i> Locked</span>\` : ''}
-    \`;
+    metaBottom = `
+      <span class="mp-meta-price">₦${Number(item.price).toLocaleString()}</span>
+      ${!canAccess ? `<span class="mp-meta-locked"><i data-lucide="lock" class="pw-icon"></i> Locked</span>` : ''}
+    `;
   }
 
   /* Action button */
   let actionBtn = '';
   if (!canAccess) {
-    actionBtn = \`<button class="mp-action-btn locked" disabled><i data-lucide="lock" class="pw-icon"></i> \${escapeHtml(item.access_rule)} Tier</button>\`;
+    actionBtn = `<button class="mp-action-btn locked" disabled><i data-lucide="lock" class="pw-icon"></i> ${escapeHtml(item.access_rule)} Tier</button>`;
   } else if (type === 'product') {
-    actionBtn = \`<button class="mp-action-btn" onclick="event.stopPropagation(); openMpDetail('\${item.id}')">View Product</button>\`;
+    actionBtn = `<button class="mp-action-btn" onclick="event.stopPropagation(); openMpDetail('${item.id}')">View Product</button>`;
   } else {
-    actionBtn = \`<button class="mp-action-btn" onclick="event.stopPropagation(); openMpDetail('\${item.id}')">Watch Now</button>\`;
+    actionBtn = `<button class="mp-action-btn" onclick="event.stopPropagation(); openMpDetail('${item.id}')">Watch Now</button>`;
   }
 
   const desc = (item.description || '').length > 70
     ? escapeHtml(item.description).slice(0, 70) + '…'
     : escapeHtml(item.description || '');
 
-  return \`
-    <div class="mp-card" onclick="openMpDetail('\${item.id}')">
+  return `
+    <div class="mp-card" onclick="openMpDetail('${item.id}')">
       <div class="mp-card-thumb">
-        \${thumbUrl ? \`<img src="\${escapeHtml(thumbUrl)}" alt="" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/\${escapeHtml(item.youtube_video_id || '')}/hqdefault.jpg'" />\` : \`<div class="mp-thumb-placeholder">\${type === 'lesson' ? '<i data-lucide="clapperboard" class="pw-icon"></i>' : type === 'class' ? '<i data-lucide="book-open" class="pw-icon"></i>' : '<i data-lucide="package" class="pw-icon"></i>'}</div>\`}
+        ${thumbUrl ? `<img src="${escapeHtml(thumbUrl)}" alt="" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/${escapeHtml(item.youtube_video_id || '')}/hqdefault.jpg'" />` : `<div class="mp-thumb-placeholder">${type === 'lesson' ? '<i data-lucide="clapperboard" class="pw-icon"></i>' : type === 'class' ? '<i data-lucide="book-open" class="pw-icon"></i>' : '<i data-lucide="package" class="pw-icon"></i>'}</div>`}
         <div class="mp-badges">
-          <span class="mp-badge \${typeClass}">\${typeLabel}</span>
-          \${!canAccess ? '<span class="mp-badge mp-badge-lock"><i data-lucide="lock" class="pw-icon"></i></span>' : ''}
+          <span class="mp-badge ${typeClass}">${typeLabel}</span>
+          ${!canAccess ? '<span class="mp-badge mp-badge-lock"><i data-lucide="lock" class="pw-icon"></i></span>' : ''}
         </div>
       </div>
       <div class="mp-card-body">
-        <div class="mp-card-title">\${escapeHtml(item.title || '')}</div>
-        <div class="mp-card-desc">\${desc}</div>
-        <div class="mp-card-meta">\${metaBottom}</div>
-        \${actionBtn}
+        <div class="mp-card-title">${escapeHtml(item.title || '')}</div>
+        <div class="mp-card-desc">${desc}</div>
+        <div class="mp-card-meta">${metaBottom}</div>
+        ${actionBtn}
       </div>
     </div>
-  \`;
+  `;
 }
 
 /* ---------- 21.3 Video / Product detail modal ---------- */
@@ -3478,12 +3478,12 @@ function showMpModal(innerHtml) {
   backdrop.id = 'mpModalBackdrop';
   backdrop.className = 'mp-modal-backdrop';
   backdrop.onclick = (e) => { if (e.target === backdrop) closeMpModal(); };
-  backdrop.innerHTML = \`
+  backdrop.innerHTML = `
     <div class="mp-modal">
       <button class="mp-modal-close" onclick="closeMpModal()">✕</button>
-      <div class="mp-modal-body">\${innerHtml}</div>
+      <div class="mp-modal-body">${innerHtml}</div>
     </div>
-  \`;
+  `;
   document.body.appendChild(backdrop);
 }
 
@@ -3496,26 +3496,26 @@ function renderClassModal(item) {
   const series = item.youtube_series || [];
   const desc = escapeHtml(item.description || '');
 
-  return \`
-    <div class="mp-modal-title">\${escapeHtml(item.title || '')}</div>
-    <div class="mp-modal-desc">\${desc}</div>
+  return `
+    <div class="mp-modal-title">${escapeHtml(item.title || '')}</div>
+    <div class="mp-modal-desc">${desc}</div>
 
     <div style="margin-top:16px">
-      <div class="mp-modal-section-title">\${series.length} \${series.length === 1 ? 'Lesson' : 'Lessons'}</div>
-      \${series.map((v, i) => \`
-        <a class="mp-lesson-row" href="https://www.youtube.com/watch?v=\${escapeHtml(v.video_id)}" target="_blank" rel="noopener" style="text-decoration:none">
+      <div class="mp-modal-section-title">${series.length} ${series.length === 1 ? 'Lesson' : 'Lessons'}</div>
+      ${series.map((v, i) => `
+        <a class="mp-lesson-row" href="https://www.youtube.com/watch?v=${escapeHtml(v.video_id)}" target="_blank" rel="noopener" style="text-decoration:none">
           <div class="mp-lesson-thumb">
-            <img src="https://img.youtube.com/vi/\${escapeHtml(v.video_id)}/mqdefault.jpg" alt="" />
+            <img src="https://img.youtube.com/vi/${escapeHtml(v.video_id)}/mqdefault.jpg" alt="" />
             <div class="mp-lesson-play"><i data-lucide="play" class="pw-icon"></i></div>
           </div>
           <div class="mp-lesson-info">
-            <div class="mp-lesson-title">\${escapeHtml(v.title || ('Lesson ' + (i + 1)))}</div>
-            \${v.duration ? \`<div class="mp-lesson-dur">\${escapeHtml(v.duration)}</div>\` : ''}
+            <div class="mp-lesson-title">${escapeHtml(v.title || ('Lesson ' + (i + 1)))}</div>
+            ${v.duration ? `<div class="mp-lesson-dur">${escapeHtml(v.duration)}</div>` : ''}
           </div>
         </a>
-      \`).join('')}
+      `).join('')}
     </div>
-  \`;
+  `;
 }
 
 function renderProductModal(item) {
@@ -3525,21 +3525,21 @@ function renderProductModal(item) {
 
   let previewHtml = '';
   if (item.youtube_video_id) {
-    previewHtml = \`<div class="mp-video-preview"><img src="https://img.youtube.com/vi/\${escapeHtml(item.youtube_video_id)}/hqdefault.jpg" alt="" /></div>\`;
+    previewHtml = `<div class="mp-video-preview"><img src="https://img.youtube.com/vi/${escapeHtml(item.youtube_video_id)}/hqdefault.jpg" alt="" /></div>`;
   } else if (item.thumbnail_url) {
-    previewHtml = \`<div class="mp-video-preview"><img src="\${escapeHtml(item.thumbnail_url)}" alt="" /></div>\`;
+    previewHtml = `<div class="mp-video-preview"><img src="${escapeHtml(item.thumbnail_url)}" alt="" /></div>`;
   }
 
-  return \`
-    \${previewHtml}
-    <div class="mp-modal-title">\${escapeHtml(item.title || '')}</div>
-    <div class="mp-modal-desc">\${desc}</div>
-    <div class="mp-modal-price">₦\${price.toLocaleString()}</div>
+  return `
+    ${previewHtml}
+    <div class="mp-modal-title">${escapeHtml(item.title || '')}</div>
+    <div class="mp-modal-desc">${desc}</div>
+    <div class="mp-modal-price">₦${price.toLocaleString()}</div>
 
-    \${canAccess
-      ? \`<button class="mp-action-btn" style="width:100%;margin-top:16px" onclick="closeMpModal(); openSalePrompt('\${item.id}', '\${encodeURIComponent(item.title || '').replace(/'/g, '%27')}', \${price})">Sell This Product</button>\`
-      : \`<div class="mp-modal-locked"><i data-lucide="lock" class="pw-icon"></i> Requires \${escapeHtml(item.access_rule)} tier</div>\`}
-  \`;
+    ${canAccess
+      ? `<button class="mp-action-btn" style="width:100%;margin-top:16px" onclick="closeMpModal(); openSalePrompt('${item.id}', '${encodeURIComponent(item.title || '').replace(/'/g, '%27')}', ${price})">Sell This Product</button>`
+      : `<div class="mp-modal-locked"><i data-lucide="lock" class="pw-icon"></i> Requires ${escapeHtml(item.access_rule)} tier</div>`}
+  `;
 }
 
 /* ============================================================
