@@ -2967,7 +2967,7 @@ function bossRenderTree() {
       <div class="boss-level">
         <div class="boss-level-head">
           <div class="boss-level-label">Level ${r}</div>
-          <div class="boss-level-count">${filled}/${expected} filled${lockState === 'locked' ? ' · 🔒 locked' : ''}</div>
+          <div class="boss-level-count">${filled}/${expected}${lockState === 'locked' ? ` · 🔒 ₦${Number(lv.lock_amount || 0).toLocaleString()} locked` : ''}</div>
         </div>
         <div class="boss-grid">
     `;
