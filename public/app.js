@@ -952,7 +952,7 @@ async function renderHistory() {
       <div class="stat" style="margin-bottom:8px">
         <div style="display:flex;justify-content:space-between">
           <div>
-            <strong style="font-size:13px">${escapeHtml(e.entry_type)}</strong>
+            <strong style="font-size:13px">${escapeHtml(entryTypeLabel(e.entry_type))}</strong>
             ${e.tier ? `<span class="${tierClass(e.tier)}" style="margin-left:6px;font-size:10px;padding:2px 6px">${escapeHtml(tierLabel(e.tier))}</span>` : ''}
             <div style="font-size:11.5px;color:var(--muted)">${new Date(e.created_at).toLocaleString()}</div>
             <div style="font-size:11.5px;color:var(--muted)">${escapeHtml(e.description || '')}</div>
