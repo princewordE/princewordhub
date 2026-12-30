@@ -4059,13 +4059,14 @@ async function loadAdminDemo(el) {
           <div style="font-size:12px;color:var(--muted);margin-top:4px">Users: ${s.users || 0} · Payments: ${s.payments || 0} · Sales: ${s.sales || 0} · Withdrawals: ${s.withdrawals || 0}</div>
         </div>
       ` : '<div class="small-note" style="margin-bottom:10px">No demo data currently. Clean slate ✓</div>'}
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-        <button type="button" class="small" onclick="adminDemoCreateUsers(5)">+ 5 demo users</button>
-        <button type="button" class="small" onclick="adminDemoCreateUsers(10)">+ 10 demo users</button>
-        <button type="button" class="small" onclick="adminDemoCreateUsers(20)">+ 20 demo users</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+        <button type="button" class="small" onclick="adminDemoCreateUsers(1)">+ 1 user</button>
+        <button type="button" class="small" onclick="adminDemoCreateUsers(5)">+ 5 users</button>
+        <button type="button" class="small" onclick="adminDemoCreateUsers(10)">+ 10 users</button>
+        <button type="button" class="small" onclick="adminDemoCreateUsers(20)">+ 20 users</button>
         <button type="button" class="small" onclick="adminDemoCreateSale()">+ Demo sale</button>
         <button type="button" class="small" onclick="adminDemoCreateWithdrawal()">+ Demo withdrawal</button>
-        <button type="button" class="small danger" onclick="adminDemoClearAll()">🗑️ Clear ALL demo</button>
+        <button type="button" class="small danger" style="grid-column:1/-1" onclick="adminDemoClearAll()">🗑️ Clear ALL demo</button>
       </div>
       <div class="msg" id="demoMsg"></div>
     </div>
