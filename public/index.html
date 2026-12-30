@@ -136,26 +136,64 @@
       <!-- Menu backdrop + drawer -->
       <div class="menu-backdrop" id="menuBackdrop" onclick="toggleMenu()"></div>
       <nav class="side-menu hidden" id="bottomNav" aria-label="Main navigation">
-        <button class="nav-item hidden" type="button" id="adminNavItem" data-sec="admin" onclick="showSection('admin')"><span class="ico"><i data-lucide="settings"></i></span>Admin Dashboard</button>
-        <button class="nav-item active" type="button" data-sec="home" onclick="showSection('home')">
-  <span class="ico"><i data-lucide="house"></i></span>Home
-</button>
-<button class="nav-item" type="button" data-sec="boss" onclick="showSection('boss')">
-  <span class="ico"><i data-lucide="network"></i></span>Boss Tree
-</button>
-        <button class="nav-item" type="button" data-sec="team" onclick="showSection('team')"><span class="ico"><i data-lucide="users"></i></span>Team</button>
-        <button class="nav-item" type="button" data-sec="marketplace" onclick="showSection('marketplace')">
-  <span class="ico"><i data-lucide="store"></i></span>Marketplace
-</button>
-        <button class="nav-item" type="button" id="productsNavItem" data-sec="products" onclick="showSection('products')"><span class="ico"><i data-lucide="shopping-bag"></i></span>Products</button>
-        <button class="nav-item" type="button" data-sec="upgrade" onclick="showSection('upgrade')"><span class="ico"><i data-lucide="arrow-up-circle"></i></span>Upgrade</button>
-        <button class="nav-item" type="button" data-sec="withdraw" onclick="showSection('withdraw')"><span class="ico"><i data-lucide="wallet"></i></span>Withdraw</button>
-        <button class="nav-item" type="button" data-sec="history" onclick="showSection('history')"><span class="ico"><i data-lucide="scroll-text"></i></span>History</button>
-        <button class="nav-item" type="button" data-sec="rushhour" onclick="showSection('rushhour')"><span class="ico"><i data-lucide="zap"></i></span>Rush Hour</button>
-        <button class="nav-item" type="button" data-sec="profile" onclick="showSection('profile')"><span class="ico"><i data-lucide="user-round"></i></span>Profile</button>
-        <button class="nav-item" type="button" data-sec="legal" onclick="showSection('legal')"><span class="ico"><i data-lucide="book-open"></i></span>Legal / About</button>
-        <button class="nav-item" type="button" data-sec="notifications" onclick="showSection('notifications')"><span class="ico"><i data-lucide="bell"></i></span>Notifications</button>
-      </nav>
+
+  <!-- Main links -->
+  <div class="nav-links">
+    <button class="nav-item hidden" type="button" id="adminNavItem" data-sec="admin" onclick="showSection('admin')">
+      <span class="ico"><i data-lucide="settings"></i></span>Admin Dashboard
+    </button>
+    <button class="nav-item active" type="button" data-sec="home" onclick="showSection('home')">
+      <span class="ico"><i data-lucide="house"></i></span>Home
+    </button>
+    <button class="nav-item" type="button" data-sec="boss" onclick="showSection('boss')">
+      <span class="ico"><i data-lucide="network"></i></span>Boss Tree
+    </button>
+    <button class="nav-item" type="button" data-sec="team" onclick="showSection('team')">
+      <span class="ico"><i data-lucide="users"></i></span>Team
+    </button>
+    <button class="nav-item" type="button" data-sec="marketplace" onclick="showSection('marketplace')">
+      <span class="ico"><i data-lucide="store"></i></span>Marketplace
+    </button>
+    <button class="nav-item hidden" type="button" id="productsNavItem" data-sec="products" onclick="showSection('products')">
+      <span class="ico"><i data-lucide="shopping-bag"></i></span>Products (Admin)
+    </button>
+    <button class="nav-item" type="button" data-sec="upgrade" onclick="showSection('upgrade')">
+      <span class="ico"><i data-lucide="arrow-up-circle"></i></span>Upgrade
+    </button>
+    <button class="nav-item" type="button" data-sec="withdraw" onclick="showSection('withdraw')">
+      <span class="ico"><i data-lucide="wallet"></i></span>Withdraw
+    </button>
+    <button class="nav-item" type="button" data-sec="history" onclick="showSection('history')">
+      <span class="ico"><i data-lucide="scroll-text"></i></span>History
+    </button>
+    <button class="nav-item" type="button" data-sec="rushhour" onclick="showSection('rushhour')">
+      <span class="ico"><i data-lucide="zap"></i></span>Rush Hour
+    </button>
+    <button class="nav-item" type="button" data-sec="legal" onclick="showSection('legal')">
+      <span class="ico"><i data-lucide="book-open"></i></span>Legal / About
+    </button>
+    <button class="nav-item" type="button" data-sec="notifications" onclick="showSection('notifications')">
+      <span class="ico"><i data-lucide="bell"></i></span>Notifications
+    </button>
+  </div>
+
+  <!-- Bottom actions -->
+  <div class="nav-bottom">
+    <button class="nav-action-btn" type="button" onclick="showSection('profile')">
+      <span class="ico"><i data-lucide="user-round"></i></span>My Profile
+    </button>
+    <button class="nav-action-btn" type="button" onclick="navGoChangePassword()">
+      <span class="ico"><i data-lucide="lock-keyhole"></i></span>Change Password
+    </button>
+    <button class="nav-action-btn nav-action-logout" type="button" onclick="doLogout()">
+      <span class="ico"><i data-lucide="log-out"></i></span>Secure Logout
+    </button>
+  </div>
+
+  <!-- Footer credit -->
+  <div class="nav-footer-credit"><i data-lucide="zap"></i> ENGINEERED BY PRINCEWORDHUB</div>
+
+</nav>
 
     </div>
   </div>
