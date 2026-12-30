@@ -2079,13 +2079,35 @@ function paymentMethodLabel(m) {
   return PAYMENT_METHOD_LABELS[m] || m.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 }
 
+/* ---------- 17.5 Admin: approve payment (with gating warning) ---------- */
 async function adminApprovePayment(id, method) {
   if (!currentProfile || currentProfile.role !== 'admin') { alert('Admin access only.'); return; }
-  /* All payment types (signup, tier_duplicate, legacy upgrade) → approve_payment
-     which calls process_registration_payout — now handles all cases. */
+
+  /* Check if this is a gated tier payment for an ineligible user */
+  const { data: payRow } = await supabaseClient
+    .from('payments').select('user_id, tier, payment_method').eq('id', id).single();
+
+  if (payRow && ['platinum', 'diamond', 'sovereign'].includes(payRow.tier)) {
+    const { data: elig } = await supabaseClient.rpc('check_tier_unlock_eligibility', {
+      p_user_id: payRow.user_id,
+      p_tier: payRow.tier
+    });
+    if (elig && !elig.eligible) {
+      const reqText = (elig.requirements || []).map(r => (r.met ? '✅' : '❌') + ' ' + r.label).join('\n');
+      const ok = confirm(
+        `⚠️ User does NOT meet requirements for ${payRow.tier}.\n\n` +
+        `Requirements:\n${reqText}\n\n` +
+        `Admin override — approve anyway?`
+      );
+      if (!ok) return;
+    }
+  }
+
+  /* Proceed with approval */
   const { data, error } = await supabaseClient.rpc('approve_payment', {
     p_payment_id: id, p_admin_id: currentUser.id
   });
+
   if (error) { alert('Error: ' + error.message); return; }
   alert('Approved: ' + JSON.stringify(data));
   adminSub('payments');
