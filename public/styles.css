@@ -2217,3 +2217,12 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
 .stat .mp-tabs {
   margin-bottom: 8px;
 }
+
+/* ============================================================
+   POINTS + BONUSES — small styles
+   ============================================================ */
+
+/* Points page hero card looks good with existing .stat */
+#contentCard .stat[style*="text-align:center"] {
+  /* optional polish */
+}
