@@ -2141,3 +2141,79 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
   padding: 4px 0 2px;
   opacity: .8;
 }
+
+/* ============================================================
+   SCROLLABLE TABS — universal fix
+   Handles 1, 6, 10, 100+ tabs — never breaks layout.
+   Applies to: Boss Tree, Rush Hour, History, Marketplace, Admin subtabs
+   ============================================================ */
+
+/* ---------- Tab container: horizontal scroll, never wraps ---------- */
+.boss-tiers-tabs,
+.mp-tabs,
+.admin-subtabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 6px;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 2px 12px;
+  margin-bottom: 10px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.boss-tiers-tabs::-webkit-scrollbar,
+.mp-tabs::-webkit-scrollbar,
+.admin-subtabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Each tab: intrinsic width, never stretches ---------- */
+.boss-tiers-tabs > .boss-tier-tab,
+.mp-tabs > .mp-tab,
+.admin-subtabs > .admin-subtab {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+  white-space: nowrap;
+  box-sizing: border-box;
+  /* Never gets squeezed */
+  flex-shrink: 0;
+}
+
+/* ---------- Ensure active state stays readable ---------- */
+.boss-tiers-tabs > .boss-tier-tab.active,
+.mp-tabs > .mp-tab.active,
+.admin-subtabs > .admin-subtab.active {
+  flex: 0 0 auto !important;
+  width: auto !important;
+}
+
+/* ---------- Landing page pills — already good, reinforce ---------- */
+.lp-pills {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  scrollbar-width: none;
+}
+.lp-pills::-webkit-scrollbar { display: none; }
+.lp-pills > .lp-pill {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  white-space: nowrap;
+}
+
+/* ---------- Any tab container inside cards gets boxed properly ---------- */
+.stat .boss-tiers-tabs,
+.stat .mp-tabs {
+  margin-bottom: 8px;
+}
