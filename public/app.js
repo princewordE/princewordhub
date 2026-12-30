@@ -375,6 +375,9 @@ function showSection(sec) {
   const prevSection = currentSection;
   currentSection = sec;
 
+  /* Save current section to localStorage so refresh stays on same page */
+  try { localStorage.setItem('pwh_current_section', sec); } catch (e) {}
+
   /* Stop Boss realtime when leaving the Boss page */
   if (prevSection === 'boss' && sec !== 'boss') {
     bossStopRealtime();
