@@ -1348,6 +1348,18 @@ const { error } = await supabaseClient
   loadNotificationCount();
 }
 
+/* ---------- Navigate to Profile + scroll to password section ---------- */
+function navGoChangePassword() {
+  showSection('profile');
+  setTimeout(() => {
+    const el = document.getElementById('profPass');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.focus();
+    }
+  }, 300);
+}
+
 async function changePassword() {
   const password = document.getElementById('profPass').value;
   if (!password || password.length < 6) {
