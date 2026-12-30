@@ -4024,6 +4024,131 @@ async function adminRejectBonusClaim(claimId) {
 }
 
 /* ============================================================
+   17.20 Admin: Demo simulator tools
+   ============================================================ */
+
+async function loadAdminDemo(el) {
+  el.innerHTML = '<p class="small-note">Loading demo status...</p>';
+  const { data: status, error } = await supabaseClient.rpc('demo_status');
+  if (error) {
+    el.innerHTML = \`<p class="msg error">\${escapeHtml(error.message)}</p>\`;
+    return;
+  }
+  const s = status || {};
+  const hasDemo = (s.users || 0) + (s.payments || 0) + (s.sales || 0) + (s.withdrawals || 0) > 0;
+  el.innerHTML = \`
+    <div class="stat" style="margin-bottom:14px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:10px">🎮 Demo Simulator</div>
+      <p class="small-note" style="margin-bottom:12px">Create fake users, sales, and withdrawals to test the platform. Everything is flagged as demo — clear with one click.</p>
+      \${hasDemo ? \`
+        <div class="bank-box" style="border-style:solid;border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.08);margin-bottom:12px">
+          <strong style="color:var(--warn);font-size:13px">⚠️ Demo data present</strong>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">Users: \${s.users || 0} · Payments: \${s.payments || 0} · Sales: \${s.sales || 0} · Withdrawals: \${s.withdrawals || 0}</div>
+        </div>
+      \` : '<div class="small-note" style="margin-bottom:10px">No demo data currently. Clean slate ✓</div>'}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+        <button type="button" class="small" onclick="adminDemoCreateUsers(5)">+ 5 demo users</button>
+        <button type="button" class="small" onclick="adminDemoCreateUsers(10)">+ 10 demo users</button>
+        <button type="button" class="small" onclick="adminDemoCreateUsers(20)">+ 20 demo users</button>
+        <button type="button" class="small" onclick="adminDemoCreateSale()">+ Demo sale</button>
+        <button type="button" class="small" onclick="adminDemoCreateWithdrawal()">+ Demo withdrawal</button>
+        <button type="button" class="small danger" onclick="adminDemoClearAll()">🗑️ Clear ALL demo</button>
+      </div>
+      <div class="msg" id="demoMsg"></div>
+    </div>
+    <div class="stat" style="margin-bottom:14px">
+      <div style="font-weight:700;font-size:13px;margin-bottom:8px">How it works</div>
+      <div style="font-size:12.5px;color:var(--muted);line-height:1.6">
+        • <b>Demo users</b> — created with random names, marked demo, auto-approved (skip payment upload), placed in your Galaxy with you as referrer<br>
+        • <b>Overrides flow normally</b> — you'll see earnings appear in your wallet, level buckets fill, notifications fire<br>
+        • <b>Demo sale</b> — creates a fake sale of your first active product — commission goes to your wallet + 20 points<br>
+        • <b>Demo withdrawal</b> — creates a pending withdrawal request from your wallet<br>
+        • <b>Clear all demo</b> — deletes all demo-flagged records — safe<br>
+        • Demo data <b>counts in admin stats</b> — so dashboard shows realistic numbers during test
+      </div>
+    </div>
+    <div class="stat">
+      <div style="font-weight:700;font-size:13px;margin-bottom:8px">After clearing demo — what happens</div>
+      <div style="font-size:12.5px;color:var(--muted);line-height:1.6">
+        • All demo users/payments/sales/withdrawals/notifications/ledger entries removed<br>
+        • Galaxies created by demo users removed (if empty after clear)<br>
+        • Your admin wallet recomputed from remaining real ledger entries<br>
+        • Stats return to real-world values only
+      </div>
+    </div>
+  \`;
+}
+
+async function adminDemoCreateUsers(count) {
+  if (!currentProfile || currentProfile.role !== 'admin') return;
+  if (!confirm(\`Create \${count} demo users in your Starter Galaxy? They will appear in your Boss Tree and earnings will flow to you.\`)) return;
+  setMsg('demoMsg', \`Creating \${count} demo users...\`, '');
+  const adminCode = currentProfile.referral_code || 'PWA-000001';
+  const { data, error } = await supabaseClient.rpc('demo_create_users', {
+    p_count: count,
+    p_referral_code: adminCode
+  });
+  if (error) {
+    setMsg('demoMsg', 'Error: ' + error.message, 'error');
+    return;
+  }
+  setMsg('demoMsg', \`Created \${data.count} demo users ✓\`, 'success');
+  setTimeout(() => loadAdminDemo(document.getElementById('adminPanel')), 1500);
+}
+
+async function adminDemoCreateSale() {
+  if (!currentProfile || currentProfile.role !== 'admin') return;
+  if (!confirm('Create a demo sale from your first active product?')) return;
+  setMsg('demoMsg', 'Creating demo sale...', '');
+  const { data, error } = await supabaseClient.rpc('demo_create_sale');
+  if (error) {
+    setMsg('demoMsg', 'Error: ' + error.message, 'error');
+    return;
+  }
+  if (data.status === 'no_product') {
+    setMsg('demoMsg', 'No active products. Add a product first.', 'error');
+    return;
+  }
+  setMsg('demoMsg', \`Demo sale recorded — ₦\${Number(data.amount).toLocaleString()} (you earned ₦\${Number(data.seller_share).toLocaleString()})\`, 'success');
+  setTimeout(() => loadAdminDemo(document.getElementById('adminPanel')), 1500);
+}
+
+async function adminDemoCreateWithdrawal() {
+  if (!currentProfile || currentProfile.role !== 'admin') return;
+  const amtStr = prompt('Demo withdrawal amount (₦):', '5000');
+  if (!amtStr) return;
+  const amt = Number(amtStr);
+  if (!amt || amt < 1000) {
+    alert('Minimum withdrawal is ₦1,000.');
+    return;
+  }
+  setMsg('demoMsg', 'Creating demo withdrawal...', '');
+  const { data, error } = await supabaseClient.rpc('demo_create_withdrawal', { p_amount: amt });
+  if (error) { setMsg('demoMsg', 'Error: ' + error.message, 'error'); return; }
+  if (data.status === 'insufficient_balance') {
+    setMsg('demoMsg', \`Insufficient balance (₦\${Number(data.balance).toLocaleString()})\`, 'error');
+    return;
+  }
+  setMsg('demoMsg', \`Demo withdrawal of ₦\${Number(amt).toLocaleString()} created (pending). Review in Withdrawals tab.\`, 'success');
+  setTimeout(() => loadAdminDemo(document.getElementById('adminPanel')), 1500);
+}
+
+async function adminDemoClearAll() {
+  if (!currentProfile || currentProfile.role !== 'admin') return;
+  if (!confirm('⚠️ This will delete ALL demo data. Real users, real payments, real products are NOT affected.\n\nProceed?')) return;
+  setMsg('demoMsg', 'Clearing demo data...', '');
+  const { data, error } = await supabaseClient.rpc('demo_clear_all');
+  if (error) { setMsg('demoMsg', 'Error: ' + error.message, 'error'); return; }
+  const d = data && data.deleted ? data.deleted : {};
+  const summary = Object.keys(d).filter(k => d[k] > 0).map(k => \`\${k}: \${d[k]}\`).join(' · ');
+  setMsg('demoMsg', 'Cleared ✓ ' + summary, 'success');
+  setTimeout(() => {
+    loadAdminDemo(document.getElementById('adminPanel'));
+    loadAdminStats();
+  }, 1800);
+}
+
+/* ============================================================
    18. REFERRAL URL CAPTURE + BOOT
    ============================================================ */
 (function() {
