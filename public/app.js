@@ -2135,6 +2135,7 @@ async function renderAdmin() {
   <div class="admin-subtab" data-admin-tab="ledger" onclick="adminSub('ledger')">Ledger</div>
   <div class="admin-subtab" data-admin-tab="bonuses" onclick="adminSub('bonuses')">Bonuses</div>
   <div class="admin-subtab" data-admin-tab="calculator" onclick="adminSub('calculator')">Calculator</div>
+  <div class="admin-subtab" data-admin-tab="demo" onclick="adminSub('demo')">🎮 Demo</div>
   <div class="admin-subtab" data-admin-tab="settings" onclick="adminSub('settings')">Settings</div>
 </div>
     
