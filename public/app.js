@@ -394,6 +394,7 @@ function showSection(sec) {
 else if (sec === 'team') renderTeam();
   else if (sec === 'rushhour') renderRushHour();
   else if (sec === 'bonuses') renderBonuses();
+  else if (sec === 'points') renderPoints();
   else if (sec === 'products') renderProducts();
   else if (sec === 'upgrade') renderUpgrade();
   else if (sec === 'withdraw') renderWithdraw();
@@ -1263,6 +1264,147 @@ async function adminSimulateRushHour(tier) {
   alert('Rush Hour simulated: ' + JSON.stringify(data));
   await renderRushHour();
   loadNotificationCount();
+}
+
+/* ============================================================
+   11.5 MEMBER: POINTS PAGE
+   ============================================================ */
+async function renderPoints() {
+  document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading points...</p>';
+
+  const { data, error } = await supabaseClient.rpc('get_user_points');
+  if (error) { document.getElementById('contentCard').innerHTML = `<p class="msg error">${escapeHtml(error.message)}</p>`; return; }
+
+  const points = (data && data.points) || 0;
+  const history = (data && data.history) || [];
+  const nextThreshold = 50;
+  const remaining = Math.max(0, nextThreshold - points);
+  const pct = Math.min(100, (points / nextThreshold) * 100);
+
+  document.getElementById('contentCard').innerHTML = `
+    <div class="section-title">⭐ Points</div>
+
+    <div class="stat" style="text-align:center;padding:24px 16px;margin-bottom:12px">
+      <div style="font-size:44px;font-weight:800;color:var(--accent);line-height:1">${points}</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:6px">Total points</div>
+      <div style="margin-top:14px;background:rgba(148,163,184,.15);border-radius:999px;height:8px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#34f5c5,#22d3a7)"></div>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:8px">
+        ${points >= 50
+          ? '✓ 50 points reached — L1 unlock activated'
+          : `${remaining} more points → L1 unlock`}
+      </div>
+    </div>
+
+    <div class="stat" style="margin-bottom:12px">
+      <div style="font-size:12.5px;color:var(--muted);line-height:1.6">
+        <b>How to earn points:</b><br>
+        • Sell a product → <b>+20 pts</b><br>
+        • Bring a direct referral (active) → <b>+40 pts</b><br>
+        • Complete tasks / admin grants → variable<br><br>
+        <b>50 points = L1 unlock</b> (same as 2 own referrals — either route works).
+      </div>
+    </div>
+
+    <div class="section-title">Points History (${history.length})</div>
+    ${history.length === 0 ? '<p class="small-note">No points activity yet.</p>' : history.map(h => `
+      <div class="stat" style="margin-bottom:6px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <strong style="font-size:13px">+${h.points} pts</strong>
+            <div style="font-size:11.5px;color:var(--muted)">${escapeHtml(h.description || h.activity_type || '')}</div>
+            <div style="font-size:11px;color:var(--muted)">${new Date(h.created_at).toLocaleString()}</div>
+          </div>
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+/* ============================================================
+   11.6 MEMBER: BONUSES PAGE
+   ============================================================ */
+async function renderBonuses() {
+  document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading bonuses...</p>';
+
+  const { data, error } = await supabaseClient.rpc('get_user_bonuses');
+  if (error) { document.getElementById('contentCard').innerHTML = `<p class="msg error">${escapeHtml(error.message)}</p>`; return; }
+
+  const bonuses = Array.isArray(data) ? data : [];
+
+  if (bonuses.length === 0) {
+    document.getElementById('contentCard').innerHTML = `
+      <div class="section-title">🎁 Bonuses</div>
+      <p class="small-note">No active bonuses right now. Check back soon!</p>
+    `;
+    return;
+  }
+
+  document.getElementById('contentCard').innerHTML = `
+    <div class="section-title">🎁 Available Bonuses (${bonuses.length})</div>
+    <p class="small-note" style="margin-bottom:12px">Complete the requirements — claim — admin approves — bonus credited to your wallet.</p>
+    ${bonuses.map(b => {
+      const claimed = b.claimed;
+      const claimStatus = b.claim_status;
+      const deadline = b.deadline ? new Date(b.deadline).toLocaleString() : null;
+
+      let btnHtml = '';
+      if (claimed) {
+        if (claimStatus === 'pending') {
+          btnHtml = `<button type="button" class="small" style="width:100%;margin-top:8px;opacity:.6;cursor:not-allowed" disabled>⏳ Pending admin approval</button>`;
+        } else if (claimStatus === 'approved') {
+          btnHtml = `<div style="font-size:12px;color:var(--accent);font-weight:700;margin-top:8px;text-align:center">✓ Approved — paid to wallet</div>`;
+        } else if (claimStatus === 'rejected') {
+          btnHtml = `<div style="font-size:12px;color:var(--danger);font-weight:700;margin-top:8px;text-align:center">✗ Not approved</div>`;
+        }
+      } else {
+        btnHtml = `<button type="button" class="small" style="width:100%;margin-top:8px" onclick="claimBonus('${b.id}')">🎁 Claim Bonus</button>`;
+      }
+
+      return `
+        <div class="stat" style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div style="flex:1">
+              <strong style="font-size:15px;color:var(--text)">${escapeHtml(b.title || '')}</strong>
+              <div style="font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.5">${escapeHtml(b.description || '')}</div>
+            </div>
+            <div style="font-size:18px;font-weight:800;color:var(--accent);white-space:nowrap;margin-left:10px">₦${Number(b.amount).toLocaleString()}</div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:10px">
+            ${b.min_points > 0 ? `📊 Min points: ${b.min_points}<br>` : ''}
+            ${b.min_tier ? `🏷️ Requires tier: ${escapeHtml(tierLabel(b.min_tier))}<br>` : ''}
+            ${deadline ? `⏳ Deadline: ${deadline}` : ''}
+          </div>
+          ${btnHtml}
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+async function claimBonus(bonusId) {
+  if (!confirm('Claim this bonus? Admin will review your claim.')) return;
+
+  const { data, error } = await supabaseClient.rpc('claim_bonus', { p_bonus_id: bonusId });
+  if (error) { alert('Error: ' + error.message); return; }
+
+  if (data.status === 'pending') {
+    alert('Claim submitted! Admin will review it.');
+    renderBonuses();
+    loadNotificationCount();
+  } else if (data.status === 'already_claimed') {
+    alert('You already claimed this bonus.');
+    renderBonuses();
+  } else if (data.status === 'insufficient_points') {
+    alert(`You need ${data.needed} points (you have ${data.have}).`);
+  } else if (data.status === 'tier_required') {
+    alert(`You need to be in the ${tierLabel(data.tier)} tier to claim this.`);
+  } else if (data.status === 'expired') {
+    alert('This bonus has expired.');
+  } else {
+    alert('Error: ' + JSON.stringify(data));
+  }
 }
 
 /* ============================================================
