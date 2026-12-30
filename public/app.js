@@ -3570,7 +3570,7 @@ function bossRenderTree() {
 
     if (showChildren) {
       const childHtml = [];
-      if (depth < 5) {
+      if (depth < 6) {
         /* Recurse to render the 2 children */
         const leftHtml = renderNode(left, depth + 1, visited);
         const rightHtml = renderNode(right, depth + 1, visited);
