@@ -436,9 +436,25 @@ async function renderHome() {
     `;
   }
 
- /* Boss next-unlock banner */
+/* Fetch points + bonuses summary for Home */
+let pointsSummary = { points: 0 };
+try {
+  const { data: ptsData } = await supabaseClient.rpc('get_user_points');
+  if (ptsData) pointsSummary = ptsData;
+} catch (e) {}
+
+let bonusCount = 0;
+try {
+  const { data: bonData } = await supabaseClient.rpc('get_user_bonuses');
+  if (Array.isArray(bonData)) {
+    bonusCount = bonData.filter(b => !b.claimed).length;
+  }
+} catch (e) {}
+
+/* Boss next-unlock banner */
 let bossBanner = '';
-try { bossBanner = await bossRenderHomeBanner(); } catch (e) {} document.getElementById('contentCard').innerHTML = `
+try { bossBanner = await bossRenderHomeBanner(); } catch (e) {}
+document.getElementById('contentCard').innerHTML = `
   ${rushHourBanner}
   ${bossBanner}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
