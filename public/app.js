@@ -2568,7 +2568,8 @@ async function loadAdminMembers(el) {
           <strong style="color:var(--accent)">₦${Number(member.wallet_balance || 0).toLocaleString()}</strong>
         </div>
         <div style="display:flex;gap:6px;margin-top:8px">
-          <button class="small" style="flex:1" onclick="adminReseatUser('${member.id}', '${escapeHtml(member.full_name || member.email || '').replace(/'/g, '')}')">Re-seat in Galaxy</button>
+          <button class="small" style="flex:1" onclick="adminGrantPoints('${member.id}', '${escapeHtml(member.full_name || member.email || '').replace(/'/g, '')}')">⭐ Points</button>
+          <button class="small" style="flex:1" onclick="adminReseatUser('${member.id}', '${escapeHtml(member.full_name || member.email || '').replace(/'/g, '')}')">Re-seat</button>
         </div>
       </div>
     `;
