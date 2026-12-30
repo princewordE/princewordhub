@@ -1273,6 +1273,15 @@ function rushHourSwitchTier(tier) {
   renderRushHour();
 }
 
+/* Force Boss Tree refresh after Rush Hour (from any caller) */
+async function bossRefreshIfVisible() {
+  _bossExpanded = {};
+  _bossTreeData = null;
+  if (currentSection === 'boss') {
+    await bossLoadTree(_bossCurrentTier || 'starter');
+  }
+}
+
 async function adminSimulateRushHour(tier) {
   if (!currentProfile || currentProfile.role !== 'admin') { alert('Admin only.'); return; }
   if (!confirm('Run complete_galaxy() on the ' + (tier ? tierLabel(tier) : 'current') + ' Galaxy? Continue?')) return;
@@ -1303,14 +1312,7 @@ async function adminSimulateRushHour(tier) {
   await renderRushHour();
   loadNotificationCount();
 
-  /* Reset Boss Tree state and force refresh if Boss Tree was open */
-  _bossExpanded = {};
-  if (currentSection === 'boss') {
-    await bossLoadTree(_bossCurrentTier || 'starter');
-  } else {
-    /* Clear cached tree so next visit fetches fresh */
-    _bossTreeData = null;
-  }
+  await bossRefreshIfVisible();
 }
 
 /* ============================================================
