@@ -3368,6 +3368,7 @@ async function bossLoadTree(tier) {
 function bossSwitchTier(tier) {
   if (!tier || tier === _bossCurrentTier) return;
   _bossCurrentTier = tier;
+  _bossExpanded = {};   /* reset expansion when switching tier */
   bossLoadTree(tier);
 }
 
