@@ -3326,6 +3326,7 @@ let _bossUserTiers = [];
 /* ---------- 20.1 Main Boss page ---------- */
 async function renderBoss() {
   document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading your tree...</p>';
+  _bossExpanded = {};   /* fresh expand state when page loads */
 
   const { data: tiersData, error: tiersErr } = await supabaseClient
     .rpc('get_user_tiers', { p_user_id: currentUser.id });
