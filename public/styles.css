@@ -2062,3 +2062,82 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
   font-weight: 700;
   font-size: 11.5px;
 }
+
+/* ============================================================
+   SIDE MENU — bottom actions + footer credit (drawer layout)
+   ============================================================ */
+
+.side-menu {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 16px 12px 12px;
+}
+
+/* Main nav links scroll area */
+.side-menu .nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 12px;
+}
+
+/* Bottom action buttons pinned to bottom */
+.side-menu .nav-bottom {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148,163,184,.15);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.side-menu .nav-action-btn {
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(148,163,184,.2);
+  background: rgba(4,9,20,.55);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background .18s, border-color .18s;
+}
+.side-menu .nav-action-btn:hover {
+  background: rgba(34,211,167,.08);
+  border-color: rgba(34,211,167,.35);
+}
+.side-menu .nav-action-btn .ico {
+  font-size: 15px;
+}
+
+/* Logout button — subtle danger accent */
+.side-menu .nav-action-logout {
+  border-color: rgba(251,113,133,.35);
+  color: #fecdd3;
+}
+.side-menu .nav-action-logout:hover {
+  background: rgba(251,113,133,.12);
+  border-color: rgba(251,113,133,.55);
+}
+
+/* Footer credit */
+.side-menu .nav-footer-credit {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 1px;
+  margin-top: 12px;
+  padding: 4px 0 2px;
+  opacity: .8;
+}
