@@ -1302,6 +1302,15 @@ async function adminSimulateRushHour(tier) {
   alert('Rush Hour simulated: ' + JSON.stringify(data));
   await renderRushHour();
   loadNotificationCount();
+
+  /* Reset Boss Tree state and force refresh if Boss Tree was open */
+  _bossExpanded = {};
+  if (currentSection === 'boss') {
+    await bossLoadTree(_bossCurrentTier || 'starter');
+  } else {
+    /* Clear cached tree so next visit fetches fresh */
+    _bossTreeData = null;
+  }
 }
 
 /* ============================================================
