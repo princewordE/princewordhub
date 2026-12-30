@@ -2607,6 +2607,28 @@ async function adminReseatUser(userId, userName) {
   loadAdminMembers(document.getElementById('adminPanel'));
 }
 
+/* ---------- Admin: grant points to a user ---------- */
+async function adminGrantPoints(userId, userName) {
+  if (!currentProfile || currentProfile.role !== 'admin') { alert('Admin only.'); return; }
+
+  const pointsStr = prompt(`Grant points to ${userName}\n\nHow many points?`);
+  if (!pointsStr) return;
+  const pts = Number(pointsStr);
+  if (!pts || pts <= 0 || isNaN(pts)) { alert('Enter a positive number.'); return; }
+
+  const reason = prompt('Reason (e.g. "Completed training", "Bonus activity")') || 'Admin grant';
+
+  const { data, error } = await supabaseClient.rpc('admin_grant_points', {
+    p_user_id: userId,
+    p_points: pts,
+    p_reason: reason
+  });
+
+  if (error) { alert('Error: ' + error.message); return; }
+  alert(`Granted ${pts} points to ${userName}.` + (pts >= 50 ? '\n\n50+ points → L1 unlock activated.' : ''));
+  loadAdminMembers(document.getElementById('adminPanel'));
+}
+
 async function loadAdminLedger(el) {
   el.innerHTML = '<p class="small-note">Loading ledger...</p>';
   const { data, error } = await supabaseClient
