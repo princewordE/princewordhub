@@ -1520,131 +1520,282 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
 }
 
 /* ============================================================
-   BOSS TREE
+   BOSS TREE v2 — vertical org-chart layout
+   Root at top, children below. Lines connect parent → child.
    ============================================================ */
 
-.boss-level {
-  margin-bottom: 16px;
-  padding: 14px 12px;
-  background: rgba(4,9,20,.55);
-  border: 1px solid rgba(148,163,184,.12);
+/* ---------- Outer scroll container (both directions) ---------- */
+.boss-tree-scroll {
+  max-height: 70vh;
+  overflow: auto;
+  padding: 20px 12px 24px;
+  border: 1px solid rgba(148,163,184,.15);
   border-radius: 14px;
-  text-align: center;
+  background: rgba(4,9,20,.45);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148,163,184,.4) transparent;
 }
-.boss-level-you {
-  border-color: rgba(34,211,167,.45);
-  background: rgba(34,211,167,.06);
+.boss-tree-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.boss-tree-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148,163,184,.4);
+  border-radius: 4px;
 }
-.boss-level-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-  padding: 0 4px;
-}
-.boss-level-label {
-  font-size: 11.5px;
-  font-weight: 800;
-  color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-.boss-level-count {
-  font-size: 11.5px;
-  color: var(--muted);
-  font-weight: 600;
-}
-.boss-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-}
-.boss-node {
+
+/* ---------- Tree canvas ---------- */
+.boss-tree-canvas {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  width: 68px;
+  min-width: max-content;
+  gap: 0;
+}
+
+/* ---------- Each "branch" — a node + its children below ---------- */
+.tree-branch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+/* ---------- Node ---------- */
+.tree-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   cursor: pointer;
-  animation: bossNodeIn .4s ease;
+  z-index: 2;
+  padding: 4px 2px;
+  transition: transform .15s;
 }
-.boss-node-empty { cursor: default; }
-@keyframes bossNodeIn {
-  from { opacity: 0; transform: scale(.8); }
-  to   { opacity: 1; transform: scale(1); }
-}
-.boss-ball {
-  width: 46px;
-  height: 46px;
+.tree-node:active { transform: scale(.95); }
+
+.tree-node .ball {
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
   font-weight: 800;
+  font-size: 15px;
+  color: #fff;
   overflow: hidden;
   border: 2px solid transparent;
+  position: relative;
+  background: rgba(148,163,184,.2);
 }
-.boss-ball-you {
-  width: 74px;
-  height: 74px;
-  font-size: 26px;
+
+/* Root — gold glow */
+.tree-node.node-root .ball {
+  width: 64px;
+  height: 64px;
+  font-size: 22px;
   background: linear-gradient(135deg, #fde68a, #f59e0b);
   color: #2a1a04;
   border-color: rgba(255,215,80,.7);
   box-shadow: 0 0 22px rgba(255,215,80,.5);
-  animation: bossYouPulse 2.2s ease-in-out infinite;
+  animation: treeRootPulse 2.2s ease-in-out infinite;
 }
-@keyframes bossYouPulse {
+@keyframes treeRootPulse {
   0%,100% { box-shadow: 0 0 20px rgba(255,215,80,.5); }
   50%     { box-shadow: 0 0 32px rgba(255,215,80,.85); }
 }
-.boss-ball-active {
+
+/* Active — green (full 2/2) */
+.tree-node.node-full .ball {
   background: linear-gradient(135deg, #34f5c5, #22d3a7);
   color: #04120d;
-  box-shadow: 0 0 14px rgba(34,211,167,.5), 0 0 26px rgba(34,211,167,.25);
-  animation: bossPulse 2.4s ease-in-out infinite;
+  border-color: rgba(34,211,167,.6);
+  box-shadow: 0 0 14px rgba(34,211,167,.45);
 }
-@keyframes bossPulse {
-  0%,100% { box-shadow: 0 0 14px rgba(34,211,167,.5), 0 0 26px rgba(34,211,167,.25); }
-  50%     { box-shadow: 0 0 20px rgba(34,211,167,.7), 0 0 36px rgba(34,211,167,.42); }
+
+/* Active — blue (1/2 — needs one more) */
+.tree-node.node-partial .ball {
+  background: linear-gradient(135deg, #60a5fa, #3b82f6);
+  color: #fff;
+  border-color: rgba(96,165,250,.6);
+  box-shadow: 0 0 14px rgba(59,130,246,.45);
 }
-.boss-ball-locked {
+
+/* Locked — amber */
+.tree-node.node-locked .ball {
   background: linear-gradient(135deg, #fbbf24, #f59e0b);
   color: #2a1a04;
+  border-color: rgba(251,191,36,.6);
   box-shadow: 0 0 14px rgba(251,191,36,.45);
 }
-.boss-ball-empty {
-  background: rgba(148,163,184,.15);
-  border: 2px dashed rgba(148,163,184,.3);
+
+/* Empty slot — grey dashed */
+.tree-node.node-empty { cursor: default; }
+.tree-node.node-empty .ball {
+  background: rgba(148,163,184,.08);
+  border: 2px dashed rgba(148,163,184,.35);
+  color: rgba(148,163,184,.5);
+  box-shadow: none;
 }
-.boss-name {
+
+/* Name under the ball */
+.tree-node .name {
+  margin-top: 6px;
   font-size: 10.5px;
   font-weight: 700;
+  color: var(--text);
   text-align: center;
-  line-height: 1.2;
+  max-width: 76px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 68px;
+  line-height: 1.2;
 }
-.boss-sub {
-  font-size: 9.5px;
+.tree-node.node-empty .name {
   color: var(--muted);
+  opacity: .6;
+  font-style: italic;
 }
-.boss-level-bar {
-  height: 4px;
+
+/* Fill badge (2/2 · 1/2 · 0/2) */
+.tree-node .fill-badge {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  padding: 2px 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  border-radius: 999px;
+  background: rgba(4,9,20,.9);
+  border: 1px solid rgba(148,163,184,.3);
+  color: var(--text);
+  letter-spacing: .3px;
+}
+.tree-node.node-full .fill-badge {
+  background: rgba(34,211,167,.25);
+  border-color: rgba(34,211,167,.5);
+  color: var(--accent);
+}
+.tree-node.node-partial .fill-badge {
+  background: rgba(59,130,246,.25);
+  border-color: rgba(96,165,250,.5);
+  color: #93c5fd;
+}
+
+/* Lock badge overlay */
+.tree-node .lock-badge {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(251,191,36,.95);
+  color: #2a1a04;
+  white-space: nowrap;
+}
+
+/* Expand chevron */
+.tree-node .chevron {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: 6px;
   background: rgba(148,163,184,.12);
-  border-radius: 2px;
-  margin-top: 12px;
-  overflow: hidden;
+  transition: background .15s;
+  user-select: none;
 }
-.boss-level-bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #34f5c5, #22d3a7);
-  transition: width .5s ease;
+.tree-node .chevron:hover { background: rgba(34,211,167,.2); color: var(--accent); }
+.tree-node .chevron.down { color: var(--accent); }
+
+/* ---------- Connecting lines (pseudo-elements) ---------- */
+
+/* Vertical line DOWN from a node to its children row */
+.tree-children {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  position: relative;
+  padding-top: 14px;
 }
+
+/* The vertical stem from the parent node down to the horizontal bar */
+.tree-children::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 14px;
+  background: rgba(148,163,184,.35);
+  transform: translateX(-50%);
+}
+
+/* Horizontal bar across the top of children */
+.tree-children::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 15%;
+  right: 15%;
+  height: 2px;
+  background: rgba(148,163,184,.35);
+}
+
+/* Each child branch */
+.tree-children > .tree-branch {
+  position: relative;
+  padding-top: 8px;
+}
+
+/* Vertical stem going DOWN into each child from the horizontal bar */
+.tree-children > .tree-branch::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 8px;
+  background: rgba(148,163,184,.35);
+  transform: translateX(-50%);
+}
+
+/* Single child — no horizontal bar, just vertical line */
+.tree-children.single-child::after { display: none; }
+.tree-children.single-child > .tree-branch::before {
+  height: 14px;
+}
+
+/* Color the lines green when both children are active */
+.tree-children.full-children::before,
+.tree-children.full-children::after,
+.tree-children.full-children > .tree-branch::before {
+  background: rgba(34,211,167,.45);
+}
+
+/* ---------- Zoom toggle (future-friendly) ---------- */
+.boss-tree-zoom-bar {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.boss-tree-zoom-bar button {
+  width: auto;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  border-radius: 8px;
+  background: rgba(4,9,20,.6);
+  border: 1px solid rgba(148,163,184,.2);
+  color: var(--muted);
+  box-shadow: none;
+  cursor: pointer;
+}
+.boss-tree-zoom-bar button:hover { color: var(--accent); border-color: rgba(34,211,167,.4); }
 
 /* ============================================================
    BOSS TIER TABS
@@ -1980,25 +2131,6 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
   line-height: 1.3;
 }
 .mp-lesson-dur { font-size: 11px; color: var(--muted); }
-
-/* ============================================================
-   BOSS TREE — scrollable container
-   ============================================================ */
-.boss-tree-scroll {
-  max-height: 65vh;
-  overflow-y: auto;
-  padding-right: 6px;
-  border-radius: 12px;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(148,163,184,.4) transparent;
-}
-.boss-tree-scroll::-webkit-scrollbar { width: 6px; }
-.boss-tree-scroll::-webkit-scrollbar-thumb {
-  background: rgba(148,163,184,.4);
-  border-radius: 3px;
-}
-
 
 /* Modern Lucide icon system */
 [data-lucide], .pw-icon { width:1.15em; height:1.15em; stroke-width:1.8; display:inline-block; vertical-align:-0.18em; flex:0 0 auto; }
