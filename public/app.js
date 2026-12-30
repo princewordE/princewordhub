@@ -1414,7 +1414,7 @@ let _upgradePendingAmount = null;
 let _upgradeChosenReferral = null;
 let _upgradeProofFile = null;
 
-/* ---------- 14.1 Main "Add tier" page ---------- */
+/* ---------- 14.1 Main "Add tier" page (gated) ---------- */
 async function renderUpgrade() {
   document.getElementById('contentCard').innerHTML = '<p class="small-note">Loading tiers...</p>';
 
@@ -1426,19 +1426,34 @@ async function renderUpgrade() {
   settingsRows.forEach(r => settings[r.key] = r.value);
   const tierAmounts = settings.tier_amounts || {};
 
-  /* Get user's existing tiers */
   const { data: tiersData } = await supabaseClient
     .rpc('get_user_tiers', { p_user_id: currentUser.id });
   const ownedTiers = (Array.isArray(tiersData) ? tiersData : []).map(t => t.tier);
 
   const allTiers = [
-    { key: 'starter',   label: 'Starter (Bronze)' },
-    { key: 'silver',    label: 'Silver' },
-    { key: 'gold',      label: 'Gold' },
-    { key: 'platinum',  label: 'Platinum' },
-    { key: 'diamond',   label: 'Diamond' },
-    { key: 'sovereign', label: 'Sovereign' }
+    { key: 'starter',   label: 'Starter (Bronze)', is_public: true },
+    { key: 'silver',    label: 'Silver',           is_public: true },
+    { key: 'gold',      label: 'Gold',             is_public: true },
+    { key: 'platinum',  label: 'Platinum',         is_public: false },
+    { key: 'diamond',   label: 'Diamond',          is_public: false },
+    { key: 'sovereign', label: 'Sovereign',        is_public: false }
   ];
+
+  const isAdmin = currentProfile && currentProfile.role === 'admin';
+
+  /* Fetch eligibility for all gated tiers */
+  const eligibility = {};
+  for (const t of allTiers) {
+    if (t.is_public) {
+      eligibility[t.key] = { eligible: true, requirements: [] };
+      continue;
+    }
+    const { data } = await supabaseClient.rpc('check_tier_unlock_eligibility', {
+      p_user_id: currentUser.id,
+      p_tier: t.key
+    });
+    eligibility[t.key] = data || { eligible: false, requirements: [] };
+  }
 
   const ownedList = allTiers.filter(t => ownedTiers.includes(t.key));
   const availableToAdd = allTiers.filter(t => !ownedTiers.includes(t.key));
@@ -1460,12 +1475,34 @@ async function renderUpgrade() {
     <p class="small-note">Pay the full registration for the tier you want to add. You keep all your existing tiers — earnings continue in each.</p>
     ${availableToAdd.map(t => {
       const amount = Number(tierAmounts[t.key] || 0);
+      const elig = eligibility[t.key] || { eligible: false, requirements: [] };
+      const canAdd = isAdmin || t.is_public || elig.eligible;
+
+      if (!canAdd) {
+        return `
+          <div class="stat" style="margin-bottom:10px;opacity:.88">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <strong>🔒 ${t.label}</strong>
+              <strong style="color:var(--muted)">₦${amount.toLocaleString()}</strong>
+            </div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Requirements to unlock</div>
+            ${(elig.requirements || []).map(r => `
+              <div style="font-size:12px;margin-bottom:4px;color:${r.met ? 'var(--accent)' : 'var(--muted)'}">
+                ${r.met ? '✅' : '❌'} ${escapeHtml(r.label)}
+              </div>
+            `).join('')}
+            <button type="button" class="small" style="width:100%;margin-top:8px;opacity:.6;cursor:not-allowed" disabled>Complete requirements to unlock</button>
+          </div>
+        `;
+      }
+
       return `
         <div class="stat" style="margin-bottom:10px">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <strong>${t.label}</strong>
+            <strong>${t.label}${!t.is_public && isAdmin ? ' 🔓' : ''}</strong>
             <strong style="color:var(--accent)">₦${amount.toLocaleString()}</strong>
           </div>
+          ${!t.is_public && isAdmin ? '<div style="font-size:11px;color:var(--warn);margin-top:4px">Admin override — bypassed</div>' : ''}
           <button type="button" class="small" style="margin-top:8px;width:100%" onclick="upgradeStartAdd('${t.key}')">
             Add ${t.label} — ₦${amount.toLocaleString()}
           </button>
@@ -1480,7 +1517,6 @@ async function renderUpgrade() {
     <div id="upgradePaymentArea"></div>
   `;
 }
-
 /* ---------- 14.2 User picks a tier — show referral choice ---------- */
 async function upgradeStartAdd(tier) {
   _upgradePendingTier = tier;
