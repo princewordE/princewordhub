@@ -2795,7 +2795,10 @@ async function loadAdminSettings(el) {
   /* Find the landing_content row */
   const landingRow = data.find(r => r.key === 'landing_content');
   const landing = landingRow ? landingRow.value : {};
-  const otherSettings = data.filter(r => r.key !== 'landing_content');
+  const otherSettings = data.filter(r =>
+    r.key !== 'landing_content' &&
+    r.key !== 'points_unlock_l1'
+  );
 
 
   /* ---------- Landing editor HTML ---------- */
