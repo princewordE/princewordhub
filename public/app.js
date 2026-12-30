@@ -1303,7 +1303,7 @@ async function renderPoints() {
         • Sell a product → <b>+20 pts</b><br>
         • Bring a direct referral (active) → <b>+40 pts</b><br>
         • Complete tasks / admin grants → variable<br><br>
-        <b>50 points = L1 unlock</b> (same as 2 own referrals — either route works).
+        <b>${nextThreshold} points = L1 unlock</b> (same as 2 own referrals — either route works).
       </div>
     </div>
 
