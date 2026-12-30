@@ -2901,9 +2901,27 @@ async function loadAdminSettings(el) {
     </div>
   `).join('');
 
-    el.innerHTML = `
+  /* ---------- Points Settings section ---------- */
+  const pointsRow = data.find(r => r.key === 'points_unlock_l1');
+  const currentThreshold = pointsRow ? Number(pointsRow.value || 50) : 50;
+
+  const pointsEditor = `
+    <div class="stat" style="margin-bottom:14px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:10px">Points Settings</div>
+      <p class="small-note" style="margin-bottom:12px">L1 unlock threshold — how many points a member needs to unlock Level 1 earnings (alternative to bringing 2 direct referrals).</p>
+      <div class="field">
+        <label>Points needed for L1 unlock</label>
+        <input type="number" id="pSettingL1" value="${currentThreshold}" min="1" step="1" />
+      </div>
+      <button type="button" class="small" onclick="adminSavePointsSettings()">Save Points Settings</button>
+      <div class="msg" id="pointsSettingsMsg"></div>
+    </div>
+  `;
+
+  el.innerHTML = `
     ${landingEditor}
     ${legalEditorHtml()}
+    ${pointsEditor}
     <div class="section-title" style="margin-top:20px">Other Settings (raw JSON)</div>
     ${otherEditor}
   `;
