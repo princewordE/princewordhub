@@ -1685,6 +1685,23 @@ async function upgradeSubmitPayment() {
   if (!_upgradeProofFile) { setMsg('upgradeMsg', 'Upload payment proof first.', 'error'); return; }
   const btn = document.getElementById('upgradeSubmitBtn');
   btn.disabled = true;
+
+
+  /* Gate check — gated tier requires eligibility (admin bypass) */
+  if (['platinum', 'diamond', 'sovereign'].includes(_upgradePendingTier)) {
+    const isAdmin = currentProfile && currentProfile.role === 'admin';
+    if (!isAdmin) {
+      const { data: elig } = await supabaseClient.rpc('check_tier_unlock_eligibility', {
+        p_user_id: currentUser.id,
+        p_tier: _upgradePendingTier
+      });
+      if (!elig || !elig.eligible) {
+        btn.disabled = false;
+        setMsg('upgradeMsg', 'You do not meet the requirements for this tier.', 'error');
+        return;
+      }
+    }
+  }
   setMsg('upgradeMsg', 'Uploading proof...', '');
 
   const safeName = _upgradeProofFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
