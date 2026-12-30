@@ -1277,7 +1277,7 @@ async function renderPoints() {
 
   const points = (data && data.points) || 0;
   const history = (data && data.history) || [];
-  const nextThreshold = 50;
+  const nextThreshold = (data && Number(data.threshold)) || 50;
   const remaining = Math.max(0, nextThreshold - points);
   const pct = Math.min(100, (points / nextThreshold) * 100);
 
@@ -1291,8 +1291,8 @@ async function renderPoints() {
         <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#34f5c5,#22d3a7)"></div>
       </div>
       <div style="font-size:11.5px;color:var(--muted);margin-top:8px">
-        ${points >= 50
-          ? '✓ 50 points reached — L1 unlock activated'
+        ${points >= nextThreshold
+          ? `✓ ${nextThreshold} points reached — L1 unlock activated`
           : `${remaining} more points → L1 unlock`}
       </div>
     </div>
