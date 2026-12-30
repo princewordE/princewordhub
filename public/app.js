@@ -2156,6 +2156,7 @@ function adminSub(tab) {
 else if (tab === 'withdrawals') loadAdminWithdrawals(panel);
 else if (tab === 'members') loadAdminMembers(panel);
 else if (tab === 'ledger') loadAdminLedger(panel);
+else if (tab === 'bonuses') loadAdminBonuses(panel);
 else if (tab === 'calculator') loadAdminCalculator(panel);
 else if (tab === 'settings') loadAdminSettings(panel);
 }
