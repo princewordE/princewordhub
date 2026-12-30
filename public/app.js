@@ -4095,7 +4095,8 @@ async function loadAdminDemo(el) {
 
 async function adminDemoCreateUsers(count) {
   if (!currentProfile || currentProfile.role !== 'admin') return;
-  if (!confirm(`Create ${count} demo users in your Starter Galaxy? They will appear in your Boss Tree and earnings will flow to you.`)) return;
+  const noun = count === 1 ? 'user' : 'users';
+  if (!confirm(`Create ${count} demo ${noun} in your Starter Galaxy? They will appear in your Boss Tree and earnings will flow to you.`)) return;
   setMsg('demoMsg', `Creating ${count} demo users...`, '');
   const adminCode = currentProfile.referral_code || 'PWA-000001';
   const { data, error } = await supabaseClient.rpc('demo_create_users', {
@@ -4106,7 +4107,8 @@ async function adminDemoCreateUsers(count) {
     setMsg('demoMsg', 'Error: ' + error.message, 'error');
     return;
   }
-  setMsg('demoMsg', `Created ${data.count} demo users ✓`, 'success');
+  const noun2 = data.count === 1 ? 'user' : 'users';
+  setMsg('demoMsg', `Created ${data.count} demo ${noun2} ✓`, 'success');
   setTimeout(() => loadAdminDemo(document.getElementById('adminPanel')), 1500);
 }
 
