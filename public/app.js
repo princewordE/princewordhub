@@ -455,7 +455,20 @@ try {
 /* Boss next-unlock banner */
 let bossBanner = '';
 try { bossBanner = await bossRenderHomeBanner(); } catch (e) {}
+/* Demo mode indicator */
+let demoBanner = '';
+if (currentProfile && currentProfile.role === 'admin') {
+  try {
+    const { data: ds } = await supabaseClient.rpc('demo_status');
+    const hasDemo = ds && ((ds.users||0) + (ds.payments||0) + (ds.sales||0) + (ds.withdrawals||0)) > 0;
+    if (hasDemo) {
+      demoBanner = `<div style="background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);color:var(--warn);padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;margin-bottom:10px">🎮 Demo data active (${ds.users||0} users) — <span style="text-decoration:underline;cursor:pointer" onclick="showSection('admin')">manage in Admin → Demo</span></div>`;
+    }
+  } catch (e) {}
+}
+
 document.getElementById('contentCard').innerHTML = `
+  ${demoBanner}
   ${rushHourBanner}
   ${bossBanner}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
