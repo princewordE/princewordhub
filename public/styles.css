@@ -1528,7 +1528,7 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
 .boss-tree-scroll {
   max-height: 70vh;
   overflow: auto;
-  padding: 20px 12px 24px;
+  padding: 12px 8px 16px;
   border: 1px solid rgba(148,163,184,.15);
   border-radius: 14px;
   background: rgba(4,9,20,.45);
@@ -1547,8 +1547,9 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: max-content;
   gap: 0;
+  width: 100%;
+  min-width: fit-content;
 }
 
 /* ---------- Each "branch" — a node + its children below ---------- */
@@ -1557,6 +1558,7 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
   flex-direction: column;
   align-items: center;
   position: relative;
+  flex: 0 0 auto;
 }
 
 /* ---------- Node ---------- */
@@ -1717,9 +1719,10 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
 .tree-children {
   display: flex;
   justify-content: center;
-  gap: 20px;
+  gap: 12px;
   position: relative;
   padding-top: 14px;
+  margin: 0 auto;
 }
 
 /* The vertical stem from the parent node down to the horizontal bar */
@@ -1734,13 +1737,13 @@ button.danger { background: linear-gradient(135deg,#fb7185,#ef4444); color:#fff;
   transform: translateX(-50%);
 }
 
-/* Horizontal bar across the top of children */
+/* Horizontal bar across the top of children — spans from left-child center to right-child center */
 .tree-children::after {
   content: '';
   position: absolute;
   top: 14px;
-  left: 15%;
-  right: 15%;
+  left: 25%;
+  right: 25%;
   height: 2px;
   background: rgba(148,163,184,.35);
 }
