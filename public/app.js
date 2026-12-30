@@ -464,8 +464,8 @@ document.getElementById('contentCard').innerHTML = `
     <div class="dash-grid">
       <div class="stat"><span>Wallet</span><strong>₦${Number(profile.wallet_balance || 0).toLocaleString()}</strong></div>
       <div class="stat"><span>Level</span><strong>L${profile.level || 1}</strong></div>
-      <div class="stat"><span>Points</span><strong>${profile.points || 0}</strong></div>
-      <div class="stat"><span>Direct Team</span><strong>${teamCount || 0}</strong></div>
+      <div class="stat" style="cursor:pointer" onclick="showSection('points')"><span>Points</span><strong>${pointsSummary.points || 0}</strong></div>
+      <div class="stat" style="cursor:pointer" onclick="showSection('bonuses')"><span>Bonuses${bonusCount > 0 ? ` <span style="color:var(--accent);font-size:10px">● ${bonusCount} new</span>` : ''}</span><strong>🎁</strong></div>
     </div>
     <div class="section-title">Your ID & Referral Link</div>
     <div class="bank-box" style="border-style:solid">
