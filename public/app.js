@@ -171,6 +171,9 @@ applyTheme('dark'); /* reset when logged out */
   window.scrollTo({ top: 0, behavior: 'smooth' });
   applyTheme('dark');
   bossStopRealtime();
+
+  /* Clear saved section on logout */
+  try { localStorage.removeItem('pwh_current_section'); } catch (e) {}
 }
 
 /* ---------- 3.4 Boot — strict single source of truth ---------- */
