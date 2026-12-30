@@ -3429,6 +3429,20 @@ function bossRenderTree() {
   /* Root slot = me at slot_number from me */
   const mySlot = me.slot_number || 1;
 
+  /* ⚠️ IMPORTANT: add the root user to slotMap so it renders as "You" not "Empty" */
+  if (me && me.user_id && !slotMap[mySlot]) {
+    slotMap[mySlot] = {
+      slot_number: mySlot,
+      user_id: me.user_id,
+      full_name: me.full_name,
+      avatar_url: me.avatar_url,
+      phone: me.phone,
+      telegram_username: me.telegram_username,
+      level: me.level,
+      tier: me.tier
+    };
+  }
+
   /* Slot map must use absolute slot numbers — but get_boss_tree returns
      slot numbers relative to the whole Galaxy. For rendering, we compute
      each descendant's relative position. The slot numbers in `levels` are
