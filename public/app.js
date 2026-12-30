@@ -239,7 +239,26 @@ const adminNav = document.getElementById('adminNavItem');
   } else if (profile.status === 'active') {
     document.getElementById('menuToggle').classList.remove('hidden');
     document.getElementById('bottomNav').classList.add('hidden');
-    showSection('home');
+
+    /* Restore last section from localStorage (fallback to Home) */
+    let savedSec = 'home';
+    try {
+      const stored = localStorage.getItem('pwh_current_section');
+      if (stored) {
+        /* Valid sections — anything showSection knows how to handle */
+        const validSections = ['home','boss','team','marketplace','products','upgrade','withdraw','history','rushhour','profile','legal','notifications','bonuses','points','admin'];
+        if (validSections.includes(stored)) {
+          /* If saved section is admin → only restore if user is admin */
+          if (stored === 'admin' && profile.role !== 'admin') {
+            savedSec = 'home';
+          } else {
+            savedSec = stored;
+          }
+        }
+      }
+    } catch (e) {}
+
+    showSection(savedSec);
   } else {
     document.getElementById('contentCard').innerHTML =
       `<p class="msg error">Account status: ${profile.status}</p>`;
