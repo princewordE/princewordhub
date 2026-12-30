@@ -3823,6 +3823,158 @@ function renderProductModal(item) {
 }
 
 /* ============================================================
+   17.13b Admin: Bonuses management
+   ============================================================ */
+async function loadAdminBonuses(el) {
+  el.innerHTML = '<p class="small-note">Loading bonuses...</p>';
+
+  const [{ data: bonuses, error: bErr }, { data: claims, error: cErr }] = await Promise.all([
+    supabaseClient.from('bonuses').select('*').order('created_at', { ascending: false }),
+    supabaseClient.rpc('admin_get_bonus_claims')
+  ]);
+
+  if (bErr) { el.innerHTML = `<p class="msg error">${escapeHtml(bErr.message)}</p>`; return; }
+
+  const pendingClaims = Array.isArray(claims) ? claims.filter(c => c.status === 'pending') : [];
+  const otherClaims = Array.isArray(claims) ? claims.filter(c => c.status !== 'pending').slice(0, 20) : [];
+
+  const formHtml = `
+    <div class="stat" style="margin-bottom:14px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:10px">Create a new bonus</div>
+      <div class="field"><label>Title</label><input type="text" id="bonTitle" placeholder="e.g. Monthly Top Seller" /></div>
+      <div class="field"><label>Description</label><input type="text" id="bonDesc" placeholder="Complete 5 sales to earn" /></div>
+      <div class="field"><label>Amount (₦)</label><input type="number" id="bonAmount" placeholder="5000" min="1" /></div>
+      <div class="field"><label>Min Points Required</label><input type="number" id="bonMinPoints" placeholder="0" min="0" value="0" /></div>
+      <div class="field"><label>Min Tier (optional)</label>
+        <select id="bonMinTier">
+          <option value="">Any tier</option>
+          <option value="starter">Starter (Bronze)</option>
+          <option value="silver">Silver</option>
+          <option value="gold">Gold</option>
+          <option value="platinum">Platinum</option>
+          <option value="diamond">Diamond</option>
+          <option value="sovereign">Sovereign</option>
+        </select>
+      </div>
+      <div class="field"><label>Deadline (optional)</label><input type="datetime-local" id="bonDeadline" /></div>
+      <button type="button" class="small" style="width:100%" onclick="adminCreateBonus()">Create Bonus</button>
+      <div class="msg" id="bonMsg"></div>
+    </div>
+  `;
+
+  const pendingHtml = pendingClaims.length > 0 ? `
+    <div class="section-title" style="font-size:14px">Pending Claims (${pendingClaims.length})</div>
+    ${pendingClaims.map(c => `
+      <div class="stat" style="margin-bottom:10px;border-color:rgba(251,191,36,.4)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div style="flex:1">
+            <strong style="font-size:13.5px">${escapeHtml(c.user_name || '')}</strong>
+            <div style="font-size:12px;color:var(--muted)">${escapeHtml(c.user_email || '')}</div>
+            <div style="font-size:12.5px;color:var(--accent);margin-top:4px">${escapeHtml(c.bonus_title || '')} · ₦${Number(c.bonus_amount || 0).toLocaleString()}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">${new Date(c.claimed_at).toLocaleString()}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button type="button" class="small" style="flex:1" onclick="adminApproveBonusClaim('${c.id}')">✓ Approve</button>
+          <button type="button" class="small danger" style="flex:1" onclick="adminRejectBonusClaim('${c.id}')">✗ Reject</button>
+        </div>
+      </div>
+    `).join('')}
+  ` : '<div class="small-note" style="margin-bottom:12px">No pending bonus claims.</div>';
+
+  const activeHtml = (bonuses && bonuses.length > 0)
+    ? bonuses.map(b => `
+      <div class="stat" style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div style="flex:1">
+            <strong style="font-size:13.5px">${escapeHtml(b.title)} ${b.is_active ? '' : '<span class="pill rejected" style="font-size:10px">Inactive</span>'}</strong>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:3px">${escapeHtml(b.description || '')}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:3px">
+              Min pts: ${b.min_points} · Tier: ${b.min_tier ? escapeHtml(tierLabel(b.min_tier)) : 'any'}${b.deadline ? ' · Deadline: ' + new Date(b.deadline).toLocaleString() : ''}
+            </div>
+          </div>
+          <div style="font-size:16px;font-weight:800;color:var(--accent);white-space:nowrap;margin-left:8px">₦${Number(b.amount).toLocaleString()}</div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button type="button" class="small" style="flex:1" onclick="adminToggleBonus('${b.id}', ${b.is_active})">${b.is_active ? 'Deactivate' : 'Activate'}</button>
+          <button type="button" class="small danger" style="flex:1" onclick="adminDeleteBonus('${b.id}')">Delete</button>
+        </div>
+      </div>
+    `).join('')
+    : '<div class="small-note">No bonuses created yet.</div>';
+
+  el.innerHTML = `
+    ${formHtml}
+    ${pendingHtml}
+    <div class="section-title" style="font-size:14px">All Bonuses (${(bonuses || []).length})</div>
+    ${activeHtml}
+  `;
+}
+
+async function adminCreateBonus() {
+  if (!currentProfile || currentProfile.role !== 'admin') return;
+
+  const title = document.getElementById('bonTitle').value.trim();
+  const description = document.getElementById('bonDesc').value.trim();
+  const amount = Number(document.getElementById('bonAmount').value);
+  const min_points = Number(document.getElementById('bonMinPoints').value || 0);
+  const min_tier = document.getElementById('bonMinTier').value || null;
+  const deadlineRaw = document.getElementById('bonDeadline').value;
+  const deadline = deadlineRaw ? new Date(deadlineRaw).toISOString() : null;
+
+  if (!title || !amount || amount <= 0) {
+    setMsg('bonMsg', 'Title and amount are required.', 'error'); return;
+  }
+
+  setMsg('bonMsg', 'Creating...', '');
+
+  const { error } = await supabaseClient.from('bonuses').insert({
+    title, description, amount, min_points, min_tier, deadline,
+    is_active: true, created_by: currentUser.id
+  });
+
+  if (error) { setMsg('bonMsg', error.message, 'error'); return; }
+  setMsg('bonMsg', 'Bonus created ✓', 'success');
+  setTimeout(() => loadAdminBonuses(document.getElementById('adminPanel')), 900);
+}
+
+async function adminToggleBonus(id, isActive) {
+  const { error } = await supabaseClient.from('bonuses').update({ is_active: !isActive }).eq('id', id);
+  if (error) { alert('Error: ' + error.message); return; }
+  loadAdminBonuses(document.getElementById('adminPanel'));
+}
+
+async function adminDeleteBonus(id) {
+  if (!confirm('Delete this bonus? This cannot be undone.')) return;
+  const { error } = await supabaseClient.from('bonuses').delete().eq('id', id);
+  if (error) { alert('Error: ' + error.message); return; }
+  loadAdminBonuses(document.getElementById('adminPanel'));
+}
+
+async function adminApproveBonusClaim(claimId) {
+  const { data, error } = await supabaseClient.rpc('approve_bonus_claim', {
+    p_claim_id: claimId,
+    p_admin_id: currentUser.id
+  });
+  if (error) { alert('Error: ' + error.message); return; }
+  alert('Approved: ' + JSON.stringify(data));
+  loadAdminBonuses(document.getElementById('adminPanel'));
+  loadAdminStats();
+}
+
+async function adminRejectBonusClaim(claimId) {
+  const note = prompt('Reason (optional):') || '';
+  const { error } = await supabaseClient.rpc('reject_bonus_claim', {
+    p_claim_id: claimId,
+    p_admin_id: currentUser.id,
+    p_note: note
+  });
+  if (error) { alert('Error: ' + error.message); return; }
+  alert('Rejected.');
+  loadAdminBonuses(document.getElementById('adminPanel'));
+}
+
+/* ============================================================
    18. REFERRAL URL CAPTURE + BOOT
    ============================================================ */
 (function() {
