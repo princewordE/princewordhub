@@ -3386,6 +3386,12 @@ function bossTierTabsHtml() {
 }
 
 /* ---------- 20.3 Render tree (clean — no regex) ---------- */
+/* ============================================================
+   20.3 Boss Tree — vertical org-chart layout with lines
+   ============================================================ */
+
+let _bossExpanded = {};   /* track which nodes are expanded */
+
 function bossRenderTree() {
   const d = _bossTreeData;
   if (!d || d.error) {
@@ -3407,106 +3413,225 @@ function bossRenderTree() {
   _bossNodeCache = {};
   _bossNodeCounter = 0;
 
-  const initial = (me.full_name || 'U').charAt(0).toUpperCase();
-  const meAvatar = me.avatar_url
-    ? `<img src="${escapeHtml(me.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />`
-    : `<span>${escapeHtml(initial)}</span>`;
-
-  const meNid = 'boss-me';
-  _bossNodeCache[meNid] = Object.assign({}, me, { is_me: true });
-
-  /* ---------- HEADER (outside the scroll container) ---------- */
-  const headerHtml = `
-    ${bossTierTabsHtml()}
-    <div class="section-title">Boss Tree · ${escapeHtml(tierLabel(currentTier))}</div>
-    <p class="small-note" style="margin-bottom:14px">Your live downline in ${escapeHtml(tierLabel(currentTier))}. Tap any person to see their info and contact options.</p>
-  `;
-
-  /* ---------- TREE CONTENT (inside the scroll container) ---------- */
-  let treeHtml = `
-    <div class="boss-level boss-level-you">
-      <div class="boss-level-head">
-        <div class="boss-level-label">You (Root)</div>
-        <div class="boss-level-count">${escapeHtml(tierLabel(currentTier))}</div>
-      </div>
-      <div class="boss-grid" style="justify-content:center">
-        <div class="boss-node" onclick="bossOpenNode('${meNid}')">
-          <div class="boss-ball boss-ball-you">${meAvatar}</div>
-          <div class="boss-name">${escapeHtml((me.full_name || '').split(' ')[0] || 'You')}</div>
-          <div class="boss-sub">Root</div>
-        </div>
-      </div>
-    </div>
-  `;
-
+  /* Build a flat slot map (slot_number → user data) */
+  const slotMap = {};
   const levels = d.levels || {};
   for (let r = 1; r <= 6; r++) {
     const lv = levels['l' + r];
-    if (!lv) continue;
-
-    const filled = lv.filled || 0;
-    const expected = lv.expected || 0;
-    const slots = lv.slots || [];
-    const lockState = lv.lock_state || 'unlocked';
-    const pctFull = expected > 0 ? Math.round((filled / expected) * 100) : 0;
-
-    const slotMap = {};
-    slots.forEach(s => { slotMap[s.slot_number] = s; });
-
-    treeHtml += `
-      <div class="boss-level">
-        <div class="boss-level-head">
-          <div class="boss-level-label">Level ${r}</div>
-          <div class="boss-level-count">${filled}/${expected}${lockState === 'locked' ? ` · <i data-lucide="lock" class="pw-icon"></i> ₦${Number(lv.lock_amount || 0).toLocaleString()} locked` : ''}</div>
-        </div>
-        <div class="boss-grid">
-    `;
-
-    for (let s = lv.slot_start; s <= lv.slot_end; s++) {
-      const slot = slotMap[s];
-      if (!slot || !slot.user_id) {
-        treeHtml += `
-          <div class="boss-node boss-node-empty">
-            <div class="boss-ball boss-ball-empty"></div>
-            <div class="boss-name" style="opacity:.5">Empty</div>
-          </div>
-        `;
-        continue;
-      }
-      const nid = 'boss-n-' + (_bossNodeCounter++);
-      _bossNodeCache[nid] = slot;
-      const fInitial = (slot.full_name || 'U').charAt(0).toUpperCase();
-      const fAvatar = slot.avatar_url
-        ? `<img src="${escapeHtml(slot.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />`
-        : `<span>${escapeHtml(fInitial)}</span>`;
-      const ballClass = lockState === 'locked' ? 'boss-ball-locked' : 'boss-ball-active';
-      const showName = (slot.full_name || '').split(' ')[0] || 'Member';
-
-      treeHtml += `
-        <div class="boss-node boss-node-active" onclick="bossOpenNode('${nid}')">
-          <div class="boss-ball ${ballClass}">${fAvatar}</div>
-          <div class="boss-name">${escapeHtml(showName)}</div>
-          ${lockState === 'locked' ? `<div class="boss-sub" style="color:var(--warn);font-weight:700"><i data-lucide="lock" class="pw-icon"></i> ₦${Number(lv.lock_amount || 0).toLocaleString()}</div>` : ''}
-        </div>
-      `;
-    }
-
-    treeHtml += `
-        </div>
-        <div class="boss-level-bar"><div class="boss-level-bar-fill" style="width:${pctFull}%"></div></div>
-      </div>
-    `;
+    if (!lv || !Array.isArray(lv.slots)) continue;
+    lv.slots.forEach(s => {
+      if (s && s.user_id) slotMap[s.slot_number] = s;
+    });
   }
 
-  /* ---------- FINAL ASSEMBLY ---------- */
-  document.getElementById('contentCard').innerHTML = `
-    ${headerHtml}
-    <div class="boss-tree-scroll">
-      ${treeHtml}
+  /* Root slot = me at slot_number from me */
+  const mySlot = me.slot_number || 1;
+
+  /* Slot map must use absolute slot numbers — but get_boss_tree returns
+     slot numbers relative to the whole Galaxy. For rendering, we compute
+     each descendant's relative position. The slot numbers in `levels` are
+     the *global* slot numbers (1..127), so we work from those. */
+
+  /* Build children map: parent slot → [left slot, right slot] */
+  /* Parent of slot N = floor(N / 2) for N > 1 */
+  function getChildren(slotNumber) {
+    const left = slotNumber * 2;
+    const right = slotNumber * 2 + 1;
+    return { left, right };
+  }
+
+  /* Find max slot number in this Galaxy (should be 127) */
+  let maxSlot = 127;
+  const galTotal = 127;
+
+  /* ---------- Render one node (with recursive children below) ---------- */
+  function renderNode(slot, depth, visited) {
+    if (visited.has(slot)) return '';
+    visited.add(slot);
+
+    const user = slotMap[slot];
+    const isRoot = (slot === mySlot);
+    const isMeSlot = isRoot;
+
+    /* Compute fill badge: 2/2 · 1/2 · 0/2 — only for existing users */
+    let filledChildren = 0;
+    if (user) {
+      const { left, right } = getChildren(slot);
+      if (slotMap[left]) filledChildren++;
+      if (slotMap[right]) filledChildren++;
+    }
+
+    /* Determine node state */
+    let nodeClass = 'node-empty';
+    let ballInner = '';
+    let nameText = 'Empty';
+    let fillBadge = '';
+    let lockBadge = '';
+    let nodeId = '';
+    let onclick = '';
+
+    if (!user) {
+      /* Empty slot */
+      nodeClass = 'node-empty';
+      ballInner = '·';
+      nameText = 'Empty';
+    } else {
+      /* Filled */
+      const initial = (user.full_name || 'U').charAt(0).toUpperCase();
+      const avatar = user.avatar_url
+        ? `<img src="${escapeHtml(user.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />`
+        : `<span>${escapeHtml(initial)}</span>`;
+
+      if (isMeSlot) {
+        nodeClass = 'node-root';
+      } else if (filledChildren >= 2) {
+        nodeClass = 'node-full';
+      } else if (filledChildren === 1) {
+        nodeClass = 'node-partial';
+      } else {
+        /* Has a user but no children yet — treat as partial (needs 2) */
+        nodeClass = 'node-partial';
+      }
+
+      ballInner = avatar;
+      nameText = (user.full_name || '').split(' ')[0] || 'Member';
+
+      /* Show badge if filled */
+      fillBadge = `<span class="fill-badge">${filledChildren}/2</span>`;
+
+      /* Node click → popup */
+      nodeId = 'boss-n-' + (_bossNodeCounter++);
+      _bossNodeCache[nodeId] = user;
+      onclick = `onclick="event.stopPropagation(); bossOpenNode('${nodeId}')"`;
+    }
+
+    /* Check lock amount (from level data) */
+    /* Depth relative to root determines the level bucket. */
+    /* We don't easily know lock amount per node from slot alone, skip for now */
+    /* (Lock badge can be added later when more info available) */
+
+    /* Determine children (only for slots with user + space) */
+    const { left, right } = getChildren(slot);
+    const hasLeft = left <= galTotal && slotMap[left];
+    const hasRight = right <= galTotal && slotMap[right];
+    const hasChildrenData = hasLeft || hasRight;
+
+    /* Expansion logic:
+       - Depth 0 (root) → always expanded
+       - Depth 1 → always expanded (levels 1-2 visible by default)
+       - Depth 2+ → expandable via tap
+       - If slot has no children data and no potential children, no chevron
+    */
+    const defaultExpanded = (depth <= 1);   /* root + level 1 */
+    const isExpanded = (depth === 0) || (depth === 1 && hasChildrenData) || _bossExpanded[slot] === true;
+    /* Note: even if no data, at depth ≤1 we still show empty slots below for context */
+
+    /* Potential children display:
+       - Root (depth 0) → show Level 1 (2 slots) even if empty
+       - Level 1 (depth 1) → show Level 2 (4 slots) — via expansion
+       - Level 2+ → expandable, show children only if data or expanded
+    */
+    const showChildren = isExpanded && (slot * 2) <= galTotal;
+
+    /* Chevron: shown if slot CAN have children (within 127) AND has at least one child OR can expand */
+    const canExpand = (slot * 2) <= galTotal && (slotMap[slot * 2] || slotMap[slot * 2 + 1]);
+    let chevron = '';
+    if (canExpand && depth >= 2) {
+      chevron = `<div class="chevron ${isExpanded ? 'down' : ''}" onclick="event.stopPropagation(); bossToggleNode(${slot})">${isExpanded ? '▼' : '▶'}</div>`;
+    } else if (canExpand && depth === 1) {
+      chevron = `<div class="chevron down" onclick="event.stopPropagation(); bossToggleNode(${slot})">▼</div>`;
+    }
+
+    let html = `
+      <div class="tree-branch">
+        <div class="tree-node ${nodeClass}" ${onclick}>
+          ${fillBadge}
+          <div class="ball">${ballInner}</div>
+          <div class="name">${escapeHtml(nameText)}</div>
+          ${chevron}
+        </div>
+    `;
+
+    if (showChildren) {
+      const childHtml = [];
+      if (depth < 5) {
+        /* Recurse to render the 2 children */
+        const leftHtml = renderNode(left, depth + 1, visited);
+        const rightHtml = renderNode(right, depth + 1, visited);
+        if (leftHtml || rightHtml) {
+          const fullClass = (hasLeft && hasRight) ? 'full-children' : '';
+          const singleClass = (hasLeft !== hasRight) ? 'single-child' : '';
+          childHtml.push(`<div class="tree-children ${fullClass} ${singleClass}">${leftHtml}${rightHtml}</div>`);
+        }
+      }
+      html += childHtml.join('');
+    }
+
+    html += `</div>`;
+    return html;
+  }
+
+  /* Render from root */
+  const visited = new Set();
+  const treeHtml = renderNode(mySlot, 0, visited);
+
+  /* Zoom controls (future-friendly) */
+  const zoomBar = `
+    <div class="boss-tree-zoom-bar">
+      <button type="button" onclick="bossZoom(-1)">− Zoom out</button>
+      <button type="button" onclick="bossZoom(1)">+ Zoom in</button>
+      <button type="button" onclick="bossExpandAll()">Expand all</button>
+      <button type="button" onclick="bossCollapseAll()">Collapse all</button>
     </div>
-    <div class="small-note" style="margin-top:16px">Tree updates live as new members join. Only your downline is shown here.</div>
+  `;
+
+  document.getElementById('contentCard').innerHTML = `
+    ${bossTierTabsHtml()}
+    <div class="section-title">Boss Tree · ${escapeHtml(tierLabel(currentTier))}</div>
+    <p class="small-note" style="margin-bottom:10px">Your live downline. Tap any person to see contact options. Use arrows to expand deeper levels.</p>
+
+    ${zoomBar}
+
+    <div class="boss-tree-scroll" id="bossTreeScroll">
+      <div class="boss-tree-canvas" id="bossTreeCanvas" style="transform-origin: top center;">
+        ${treeHtml}
+      </div>
+    </div>
+
+    <div class="small-note" style="margin-top:16px">
+      Green = 2/2 full · Blue = 1/2 needs more · Gold = you · Grey = empty · Tap arrows to expand · Scroll both directions
+    </div>
   `;
 }
+
+/* ---------- Expand/collapse toggle ---------- */
+function bossToggleNode(slot) {
+  _bossExpanded[slot] = !_bossExpanded[slot];
+  bossRenderTree();
+}
+
+/* ---------- Expand all / collapse all ---------- */
+function bossExpandAll() {
+  /* Expand all slots that have children */
+  for (let slot = 1; slot <= 63; slot++) {
+    _bossExpanded[slot] = true;
+  }
+  bossRenderTree();
+}
+
+function bossCollapseAll() {
+  _bossExpanded = {};
+  bossRenderTree();
+}
+
+/* ---------- Zoom (uses CSS transform — keeps tree readable) ---------- */
+let _bossZoom = 1;
+function bossZoom(delta) {
+  _bossZoom = Math.min(1.4, Math.max(0.5, _bossZoom + delta * 0.1));
+  const canvas = document.getElementById('bossTreeCanvas');
+  if (canvas) canvas.style.transform = `scale(${_bossZoom})`;
+}
+
 /* ---------- 20.4 Open node popup ---------- */
 function bossOpenNode(nid) {
   const node = _bossNodeCache[nid];
