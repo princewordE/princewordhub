@@ -1284,35 +1284,23 @@ async function bossRefreshIfVisible() {
 
 async function adminSimulateRushHour(tier) {
   if (!currentProfile || currentProfile.role !== 'admin') { alert('Admin only.'); return; }
-  if (!confirm('Run complete_galaxy() on the ' + (tier ? tierLabel(tier) : 'current') + ' Galaxy? Continue?')) return;
+  if (!confirm('Run Rush Hour reset for YOUR account? You will be re-seated under your L6 person, your L1 directs become roots, and the renewal fee will be debited.')) return;
 
-  let galaxyId = null;
-
-  if (tier) {
-    const { data: ut } = await supabaseClient
-      .from('user_tiers').select('galaxy_id')
-      .eq('user_id', currentUser.id).eq('tier', tier).limit(1);
-    if (ut && ut[0]) galaxyId = ut[0].galaxy_id;
-  }
-
-  if (!galaxyId) {
-    const { data: members } = await supabaseClient
-      .from('matrix_members').select('galaxy_id').eq('user_id', currentUser.id).limit(1);
-    if (members && members[0]) galaxyId = members[0].galaxy_id;
-  }
-
-  if (!galaxyId) { alert('You are not placed in a Galaxy.'); return; }
-
-  const { data, error } = await supabaseClient.rpc('trigger_rush_hour', {
-    p_galaxy_id: galaxyId
+  const { data, error } = await supabaseClient.rpc('complete_user_rush_hour', {
+    p_user_id: currentUser.id
   });
 
   if (error) { alert('Error: ' + error.message); return; }
-  alert('Rush Hour simulated: ' + JSON.stringify(data));
+  alert('Rush Hour reset complete: ' + JSON.stringify(data));
+
+  /* Reset Boss Tree state + reload */
+  _bossExpanded = {};
+  _bossTreeData = null;
   await renderRushHour();
   loadNotificationCount();
-
-  await bossRefreshIfVisible();
+  if (currentSection === 'boss') {
+    await bossLoadTree(_bossCurrentTier || 'starter');
+  }
 }
 
 /* ============================================================
