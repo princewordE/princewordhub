@@ -80,7 +80,8 @@ BEGIN
   DELETE FROM public.rush_hour_log
   WHERE user_id = ANY(v_user_ids)
      OR galaxy_id = ANY(v_galaxy_ids)
-     OR new_galaxy_id = ANY(v_galaxy_ids);
+     OR new_galaxy_id = ANY(v_galaxy_ids)
+     OR is_demo IS TRUE;
   GET DIAGNOSTICS v_count = ROW_COUNT;
   v_deleted := v_deleted || jsonb_build_object('rush_hour_log', v_count);
 
@@ -93,7 +94,8 @@ BEGIN
   WHERE user_id = ANY(v_user_ids)
      OR parent_id = ANY(v_user_ids)
      OR earning_parent_id = ANY(v_user_ids)
-     OR galaxy_id = ANY(v_galaxy_ids);
+     OR galaxy_id = ANY(v_galaxy_ids)
+     OR is_demo IS TRUE;
   GET DIAGNOSTICS v_count = ROW_COUNT;
   v_deleted := v_deleted || jsonb_build_object('matrix_members', v_count);
 
