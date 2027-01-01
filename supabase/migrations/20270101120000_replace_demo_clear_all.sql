@@ -167,6 +167,12 @@ BEGIN
   GET DIAGNOSTICS v_count = ROW_COUNT;
   v_deleted := v_deleted || jsonb_build_object('users', v_count);
 
+  -- Remove the matching Supabase Auth identities after their public profiles.
+  DELETE FROM auth.users
+  WHERE id = ANY(v_user_ids);
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  v_deleted := v_deleted || jsonb_build_object('auth_users', v_count);
+
   RETURN jsonb_build_object('ok', true, 'deleted', v_deleted);
 END;
 $function$;
