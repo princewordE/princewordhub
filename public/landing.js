@@ -192,24 +192,25 @@ function lpGalleryTiles(gallery) {
 }
 
 function lpLadderChart() {
-  const ladder = [
-    { label:'L1', pct:27.7778 }, { label:'L2', pct:22.2222 }, { label:'L3', pct:13.8889 },
-    { label:'L4', pct:9.7222 },  { label:'L5', pct:5.2083 },  { label:'L6', pct:15.625 }
+  const rewards = [
+    { label:'Level 1', amount:10000 }, { label:'Level 2', amount:16000 },
+    { label:'Level 3', amount:20000 }, { label:'Level 4', amount:28000 },
+    { label:'Level 5', amount:30000 }, { label:'Level 6', amount:160000 }
   ];
-  const max = 27.7778;
+  const max = 160000;
   return `
     <div class="lp-chart">
-      <div class="lp-chart-title">Class rewards are based on completed level milestones</div>
+      <div class="lp-chart-title">Starter class rewards by completed level</div>
       <div class="lp-chart-bars">
-        ${ladder.map(r => `
+        ${rewards.map(r => `
           <div class="lp-chart-row">
             <div class="lp-chart-label">${r.label}</div>
-            <div class="lp-chart-track"><div class="lp-chart-fill" style="width:${(r.pct / max * 100).toFixed(1)}%"></div></div>
-            <div class="lp-chart-val">${r.pct.toFixed(2)}%</div>
+            <div class="lp-chart-track"><div class="lp-chart-fill" style="width:${(r.amount / max * 100).toFixed(1)}%"></div></div>
+            <div class="lp-chart-val">₦${r.amount.toLocaleString()}</div>
           </div>
         `).join('')}
       </div>
-      <div class="lp-chart-note">Displayed amounts are the published rewards for each completed level.</div>
+      <div class="lp-chart-note">Rewards are subject to the qualifying requirements for each level.</div>
     </div>
   `;
 }
@@ -422,16 +423,14 @@ async function renderLanding() {
   `;
 
   /* ---------- WHY JOIN ---------- */
-  const whyCards = (Array.isArray(c.benefits) && c.benefits.length)
-    ? c.benefits
-    : [
-        { icon:'📚', title:'Learn with every class', text:'Every class includes a video-and-book learning package.' },
-        { icon:'🛍️', title:'Promote real products', text:'Build practical product promotion and sales skills.' },
-        { icon:'🤝', title:'Build your team', text:'Learn to support, train, and grow your community.' },
-        { icon:'⚡', title:'Rush Hour rewards', text:'Progress through defined class milestones and cycles.' },
-        { icon:'🏆', title:'Grow your knowledge', text:'Advance through classes with structured learning.' },
-        { icon:'📖', title:'Learn the platform', text:'Understand class guidance, policies, and regulations.' }
-      ];
+  const whyCards = [
+    { icon:'📚', title:'Learn with every class', text:'Every class includes a video-and-book learning package.' },
+    { icon:'🛍️', title:'Promote real products', text:'Build practical product promotion and sales skills.' },
+    { icon:'🤝', title:'Build your team', text:'Learn to support, train, and grow your community.' },
+    { icon:'⚡', title:'Rush Hour rewards', text:'Progress through defined class milestones and cycles.' },
+    { icon:'🏆', title:'Grow your knowledge', text:'Advance through classes with structured learning.' },
+    { icon:'📖', title:'Learn the platform', text:'Understand class guidance, policies, and regulations.' }
+  ];
 
   const whySection = c.show_benefits !== false ? `
     <section class="lp-sec" data-page="why">
@@ -557,15 +556,13 @@ async function renderLanding() {
   `;
 
   /* ---------- HOW IT WORKS ---------- */
-  const howSteps = (Array.isArray(c.how_steps) && c.how_steps.length)
-    ? c.how_steps
-    : [
-        { title:'Choose a class', text:'Select your class and complete registration to receive its included video-and-book learning package.' },
-        { title:'Start learning', text:'Study the class lessons on product promotion, sales, team building, platform guidance, rules and regulations.' },
-        { title:'Build your class', text:'Register two new people into your class through your personal invitation link to qualify for the Level 1 reward of ₦10,000.' },
-        { title:'Progress through milestones', text:'As your class grows and completes the required placements, you can qualify for the published rewards at each level.' },
-        { title:'Continue your journey', text:'Rush Hour starts the next class cycle under the platform’s class renewal terms. You can keep learning, promoting products and building your community.' }
-      ];
+  const howSteps = [
+    { title:'Choose a class', text:'Select your class and complete registration to receive its included video-and-book learning package.' },
+    { title:'Start learning', text:'Study the class lessons on product promotion, sales, team building, platform guidance, rules and regulations.' },
+    { title:'Build your class', text:'Register two new people into your class through your personal invitation link to qualify for the Level 1 reward of ₦10,000.' },
+    { title:'Progress through milestones', text:'As your class grows and completes the required placements, you can qualify for the published rewards at each level.' },
+    { title:'Continue your journey', text:'Rush Hour starts the next class cycle under the platform’s class renewal terms. You can keep learning, promoting products and building your community.' }
+  ];
 
   const howSection = c.show_how !== false ? `
     <section class="lp-sec lp-sec-alt" data-page="how">
@@ -651,9 +648,7 @@ async function renderLanding() {
   ` : '';
 
   /* ---------- FAQ (new defaults) ---------- */
-  const faqItems = (Array.isArray(c.faq) && c.faq.length)
-    ? c.faq
-    : [
+  const faqItems = [
         { q:'What is PrinceWordHub?', a:'PrinceWordHub is a digital school and reward community. Members join structured classes, receive educational materials, learn product promotion and team building, and can qualify for class rewards and marketplace sales commissions.' },
         { q:'What do I receive when I register?', a:'Every class registration includes a video-and-book course covering the class, product promotion, sales, team building, platform guidance, rules and regulations. Members should allow at least a week to work through the learning materials.' },
         { q:'How do I qualify for the Level 1 reward?', a:'Register two new people into your class through your personal invitation link. When the required conditions are met, the published Level 1 reward is ₦10,000.' },
