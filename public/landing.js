@@ -66,18 +66,18 @@ const LP_TIER_LABELS = {
   platinum:'Platinum', diamond:'Diamond', sovereign:'Sovereign'
 };
 const LP_TIER_CEILINGS = {
-  starter:284000, silver:426000, gold:710000,
-  platinum:1420000, diamond:3550000, sovereign:7100000
+  starter:264000, silver:396000, gold:660000,
+  platinum:1320000, diamond:3300000, sovereign:6600000
 };
 const LP_TIER_JACKPOTS = {
-  starter:180000, silver:270000, gold:450000,
-  platinum:900000, diamond:2250000, sovereign:4500000
+  starter:160000, silver:240000, gold:400000,
+  platinum:800000, diamond:2000000, sovereign:4000000
 };
 const LP_TIER_CLASS = { starter:1, silver:2, gold:3, platinum:4, diamond:5, sovereign:6 };
 const LP_TIER_CLASS_TITLE = { starter:'Fundamentals', silver:'Building', gold:'Growth', platinum:'Pro', diamond:'Expert', sovereign:'Master' };
 const LP_TIER_TOPICS = {
   starter:   ['Money mindset','Networking basics','How the platform works','Goal setting','Community awareness'],
-  silver:    ['Build your team','Sales fundamentals','Communication skills','Referral mastery','1-on-1 outreach'],
+  silver:    ['Build your team','Sales fundamentals','Communication skills','Product promotion','Customer relationships'],
   gold:      ['Advanced networking','Leadership basics','Marketing fundamentals','Content creation','Building a movement'],
   platinum:  ['Advanced sales','AI analytics & automation','Team management','Delegation strategies','Scaling systems'],
   diamond:   ['Multi-tier leadership','Teaching to teach','Systems design','Large team operations','Advanced delegation'],
@@ -199,7 +199,7 @@ function lpLadderChart() {
   const max = 27.7778;
   return `
     <div class="lp-chart">
-      <div class="lp-chart-title">Payout ladder — 90% of every registration split across 6 uplines</div>
+      <div class="lp-chart-title">Class rewards are based on completed level milestones</div>
       <div class="lp-chart-bars">
         ${ladder.map(r => `
           <div class="lp-chart-row">
@@ -209,7 +209,7 @@ function lpLadderChart() {
           </div>
         `).join('')}
       </div>
-      <div class="lp-chart-note">Sum = 94.44% of pool · 5.56% → platform. L6 is the jackpot level.</div>
+      <div class="lp-chart-note">Displayed amounts are the published rewards for each completed level.</div>
     </div>
   `;
 }
@@ -224,7 +224,7 @@ function lpFooter(c) {
               <span class="lp-brand-badge" style="width:36px;height:36px;font-size:16px">P</span>
               <span>PrinceWordHub</span>
             </div>
-            <p class="lp-footer-desc">${lescape(c.footer_text || 'Learn. Grow. Earn. A community-driven academy where members build teams, sell real products, and get paid.')}</p>
+            <p class="lp-footer-desc">${lescape(c.footer_text || 'Learn. Grow. Get Rewarded. A digital school and reward community where members gain practical skills, promote products, build teams, and earn rewards.')}</p>
           </div>
           <div>
             <div class="lp-footer-h">Navigation</div>
@@ -300,7 +300,7 @@ async function renderLanding() {
   const strip = document.getElementById('lpTaglineStrip');
   if (strip) {
     const lines = (Array.isArray(c.tagline_strip) && c.tagline_strip.length)
-      ? c.tagline_strip : ['Learn. Grow. Earn.'];
+      ? c.tagline_strip : ['Learn. Grow. Get Rewarded.'];
     strip.textContent = lines[0];
   }
 
@@ -343,8 +343,8 @@ async function renderLanding() {
         <div class="lp-hero-split">
           <div class="lp-hero-left">
             <div class="lp-kicker">${lescape(c.kicker || 'YOUR DIGITAL ACADEMY + COMMUNITY')}</div>
-            <h1 class="lp-headline">${lescape(c.headline || 'PrinceWordHub — Learn. Grow. Earn.')}</h1>
-            <p class="lp-sub">${lescape(c.subheadline || 'Turn your network into daily income. Build a team, sell real products, get paid.')}</p>
+            <h1 class="lp-headline">${lescape(c.headline || 'PrinceWordHub — Learn. Grow. Get Rewarded.')}</h1>
+            <p class="lp-sub">${lescape(c.subheadline || 'Join a digital school and reward community. Gain practical knowledge, promote products, build a team, and qualify for rewards.')}</p>
             <div class="lp-hero-btns">
               <button class="lp-cta" type="button" onclick="landingGoSignup()">${lescape(c.hero_cta_text || 'Create Free Account')} →</button>
               <button class="lp-cta-ghost" type="button" onclick="landingGoLogin()">Sign In</button>
@@ -396,7 +396,7 @@ async function renderLanding() {
           </div>
           <h2 class="lp-sec-title" style="font-size:24px">Platform in Motion</h2>
           <p style="font-size:14px;color:var(--lp-muted);margin-bottom:20px;line-height:1.6;max-width:640px">
-            Real numbers — updated live as members join and Galaxies fill.
+            Live platform activity, updated as members join and participate.
           </p>
 
           <div class="lp-stats-row">
@@ -425,12 +425,12 @@ async function renderLanding() {
   const whyCards = (Array.isArray(c.benefits) && c.benefits.length)
     ? c.benefits
     : [
-        { icon:'💰', title:'Two income streams', text:'Earn from network overrides + product sales.' },
-        { icon:'📚', title:'Real academy', text:'AI training, sales skills, ebooks, webinars.' },
-        { icon:'⚡', title:'Rush Hour cycles', text:'Complete your Galaxy, reset, earn again.' },
-        { icon:'📊', title:'Transparent ledger', text:'Every naira tracked and visible.' },
-        { icon:'🏆', title:'Multiple tiers', text:'Own Bronze + Silver + Gold — earn from all of them at once.' },
-        { icon:'🤝', title:'Own your community', text:'Your team stays with you as you grow across tiers.' }
+        { icon:'📚', title:'Learn with every class', text:'Every class includes a video-and-book learning package.' },
+        { icon:'🛍️', title:'Promote real products', text:'Build practical product promotion and sales skills.' },
+        { icon:'🤝', title:'Build your team', text:'Learn to support, train, and grow your community.' },
+        { icon:'⚡', title:'Rush Hour rewards', text:'Progress through defined class milestones and cycles.' },
+        { icon:'🏆', title:'Grow your knowledge', text:'Advance through classes with structured learning.' },
+        { icon:'📖', title:'Learn the platform', text:'Understand class guidance, policies, and regulations.' }
       ];
 
   const whySection = c.show_benefits !== false ? `
@@ -468,12 +468,12 @@ async function renderLanding() {
         ${!isPublic ? `<div class="lp-plan-badge" style="background:linear-gradient(135deg,#6b7280,#4b5563);display:inline-flex;align-items:center;gap:4px">${lpIcon('lock',12)} Locked</div>` : ''}
         <div class="lp-plan-name">CLASS ${clsNum} · ${lescape(lp_tierLabel(t)).toUpperCase()}</div>
         <div class="lp-plan-price">₦${price.toLocaleString()}</div>
-        <div class="lp-plan-meta">${isPublic ? `Full cycle ceiling ₦${lp_ceiling(t).toLocaleString()}` : 'Unlock after completing Gold Rush Hour'}</div>
+        <div class="lp-plan-meta">${isPublic ? 'Includes a class learning package' : 'Unlock after completing Gold Rush Hour'}</div>
         <ul class="lp-plan-list">
           <li><b>${lescape(clsTitle)}</b> — Class ${clsNum} curriculum</li>
-          <li>L6 jackpot: ₦${lp_jackpot(t).toLocaleString()}</li>
-          <li>Network overrides L1–L6</li>
-          <li>${isPublic ? 'Registration renewal at Rush Hour' : 'Full amount + renewal at upgrade'}</li>
+          <li>Video-and-book class course included</li>
+          <li>Sales, product promotion and team-building lessons</li>
+          <li>Class guidance, rules and regulations</li>
         </ul>
         ${isPublic
           ? `<button class="lp-plan-btn" type="button" onclick="landingGoSignup()">Join ${lescape(lp_tierLabel(t))}</button>`
@@ -487,7 +487,7 @@ async function renderLanding() {
       <div class="lp-container">
         ${lpSectionHeader('MEMBERSHIP PLANS', 'Six classes. One earning structure.')}
         <p style="font-size:15px;color:var(--lp-muted);margin-bottom:20px;line-height:1.6;max-width:640px">
-          Start with any of the <b>three public tiers</b> — join today, earn from day one.
+          Choose a class and gain access to its learning package, then develop your product-promotion and team-building skills while working toward class rewards.
         </p>
         <div class="lp-plans">
           ${publicTiers.map(t => buildPlanCard(t, true)).join('')}
@@ -505,20 +505,20 @@ async function renderLanding() {
         </div>
 
         <div style="margin-top:40px;padding-top:32px;border-top:1px solid var(--lp-border)">
-          <div class="lp-kicker">EARNINGS BY LEVEL</div>
-          <h3 class="lp-sec-title" style="font-size:22px">How the earnings add up — Starter example</h3>
+          <div class="lp-kicker">CLASS REWARDS</div>
+          <h3 class="lp-sec-title" style="font-size:22px">Starter class reward milestones</h3>
+          <p style="font-size:14px;color:var(--lp-muted);margin-bottom:14px;line-height:1.6">Bring two people to register in your class and receive the Level 1 reward. As your class grows and reaches each milestone, the corresponding reward becomes available.</p>
           <div class="lp-chart">
-            <div class="lp-chart-row"><div class="lp-chart-label">L1</div><div style="font-size:12px;color:var(--lp-muted)">2 people × ₦5,000</div><div class="lp-chart-val">₦10,000</div></div>
-            <div class="lp-chart-row"><div class="lp-chart-label">L2</div><div style="font-size:12px;color:var(--lp-muted)">4 people × ₦4,000</div><div class="lp-chart-val">₦16,000</div></div>
-            <div class="lp-chart-row"><div class="lp-chart-label">L3</div><div style="font-size:12px;color:var(--lp-muted)">8 people × ₦2,500</div><div class="lp-chart-val">₦20,000</div></div>
-            <div class="lp-chart-row"><div class="lp-chart-label">L4</div><div style="font-size:12px;color:var(--lp-muted)">16 people × ₦1,750</div><div class="lp-chart-val">₦28,000</div></div>
-            <div class="lp-chart-row"><div class="lp-chart-label">L5</div><div style="font-size:12px;color:var(--lp-muted)">32 people × ₦937.50</div><div class="lp-chart-val">₦30,000</div></div>
-            <div class="lp-chart-row"><div class="lp-chart-label">L6</div><div style="font-size:12px;color:var(--lp-muted)">64 people × ₦2,812.50</div><div class="lp-chart-val" style="color:var(--lp-green);font-weight:800">₦180,000</div></div>
-            <div class="lp-chart-note" style="font-weight:800;color:var(--lp-green);font-size:13px;margin-top:12px">Full cycle total: ₦284,000 · Other tiers scale proportionally</div>
+            <div class="lp-chart-row"><div class="lp-chart-label">Level 1</div><div class="lp-chart-val">₦10,000</div></div>
+            <div class="lp-chart-row"><div class="lp-chart-label">Level 2</div><div class="lp-chart-val">₦16,000</div></div>
+            <div class="lp-chart-row"><div class="lp-chart-label">Level 3</div><div class="lp-chart-val">₦20,000</div></div>
+            <div class="lp-chart-row"><div class="lp-chart-label">Level 4</div><div class="lp-chart-val">₦28,000</div></div>
+            <div class="lp-chart-row"><div class="lp-chart-label">Level 5</div><div class="lp-chart-val">₦30,000</div></div>
+            <div class="lp-chart-row"><div class="lp-chart-label">Level 6</div><div class="lp-chart-val" style="color:var(--lp-green);font-weight:800">₦160,000</div></div>
           </div>
         </div>
 
-        <div class="lp-footnote">You can upgrade only at Rush Hour — pay the full amount of the next tier + registration renewal. Your old tier stays active and keeps earning.</div>
+        <div class="lp-footnote">Class renewal and upgrade conditions are explained in the class terms before you join. Each class includes its own learning package and reward structure.</div>
         ${lpPrevNext('plans')}
       </div>
     </section>
@@ -530,7 +530,7 @@ async function renderLanding() {
       <div class="lp-container">
         ${lpSectionHeader('THE CURRICULUM', 'Six classes. One path from beginner to master.')}
         <p style="font-size:15px;color:var(--lp-muted);margin-bottom:28px;line-height:1.6;max-width:680px">
-          Each tier is a class. Start with Class 1 and progress through the levels — every class covers specific skills that take you from beginner to expert. Higher tiers unlock after completing lower classes and Rush Hours.
+          Each tier is a class with its own video-and-book course. The materials cover the class structure, product promotion, sales, team building, platform guidance, rules and regulations. Members can work through the learning package over at least one week.
         </p>
         <div class="lp-plans">
           ${['starter','silver','gold','platinum','diamond','sovereign'].map(t => {
@@ -542,6 +542,7 @@ async function renderLanding() {
                 <div class="lp-plan-meta">${isPublic ? `Join for ₦${Number(tierAmounts[t]||0).toLocaleString()}` : 'Locked · Unlock after Gold Rush Hour'}</div>
                 <ul class="lp-plan-list">
                   ${LP_TIER_TOPICS[t].map(topic => `<li>${lescape(topic)}</li>`).join('')}
+                  <li>Video-and-book course included with class registration</li>
                 </ul>
               </div>
             `;
@@ -559,11 +560,11 @@ async function renderLanding() {
   const howSteps = (Array.isArray(c.how_steps) && c.how_steps.length)
     ? c.how_steps
     : [
-        { title:'Register', text:'Pick a public tier — Starter ₦20,000, Silver ₦30,000, or Gold ₦50,000. Pay, upload proof.' },
-        { title:'Get activated', text:'Admin confirms within minutes — your dashboard unlocks.' },
-        { title:'Grow your network', text:'Share your referral link. Bring 2 direct to unlock L1 earnings and grow your team.' },
-        { title:'Reach Rush Hour', text:'Fill all 127 slots in your Galaxy. At Rush Hour, registration renewal is deducted and your cycle resets.' },
-        { title:'Add another tier', text:'At Rush Hour — optionally upgrade to a higher class. Pay full amount + renewal. Keep your old tier earning.' }
+        { title:'Choose a class', text:'Select your class and complete registration to receive its included video-and-book learning package.' },
+        { title:'Start learning', text:'Study the class lessons on product promotion, sales, team building, platform guidance, rules and regulations.' },
+        { title:'Build your class', text:'Register two new people into your class through your personal invitation link to qualify for the Level 1 reward of ₦10,000.' },
+        { title:'Progress through milestones', text:'As your class grows and completes the required placements, you can qualify for the published rewards at each level.' },
+        { title:'Continue your journey', text:'Rush Hour starts the next class cycle under the platform’s class renewal terms. You can keep learning, promoting products and building your community.' }
       ];
 
   const howSection = c.show_how !== false ? `
@@ -623,8 +624,8 @@ async function renderLanding() {
           <div class="lp-expect lp-expect-yes">
             <h3>✅ What we DO guarantee</h3>
             <ul>
-              <li>Every payout backed by a real registration or real sale</li>
-              <li>Full ledger transparency</li>
+              <li>Rewards are subject to qualifying class activity and available platform funds</li>
+              <li>Wallet transactions and sales commissions are recorded in platform records</li>
               <li>Admin approval on every payment</li>
               <li>Real payment proof for every withdrawal</li>
               <li>Every tier earns independently — you keep what you have built</li>
@@ -635,7 +636,7 @@ async function renderLanding() {
             <ul>
               <li>Fixed income or guaranteed returns</li>
               <li>"Get rich quick"</li>
-              <li>Anything beyond real registrations + real sales</li>
+              <li>Rewards for activity that has not met the published class requirements</li>
               <li>Auto-upgrades from uplines — every upgrade is self-paid</li>
             </ul>
           </div>
@@ -653,18 +654,16 @@ async function renderLanding() {
   const faqItems = (Array.isArray(c.faq) && c.faq.length)
     ? c.faq
     : [
-        { q:'What is PrinceWordHub?', a:'PrinceWordHub is a community-driven academy and network platform. Members learn in six classes (Class 1 to Class 6), build teams across tiers, sell products, and earn from network overrides and sales commissions.' },
-        { q:'Is this legit?', a:'Yes. Every payout is backed by real registrations or real product sales. 10% of each registration is the platform fee and 90% goes to the payout pool. Every movement is recorded in the wallet ledger and platform ledger.' },
-        { q:'How do I earn?', a:'Two income streams. (1) Network overrides — when someone registers in a tier you own, you earn at your level position (L1 to L6). (2) Product commission — sell products from the marketplace and earn your seller share on each sale.' },
-        { q:'What are the tiers and classes?', a:'Six classes: Class 1 Starter (Bronze) — ₦20,000. Class 2 Silver — ₦30,000. Class 3 Gold — ₦50,000 — all three public. Class 4 Platinum — ₦100,000. Class 5 Diamond — ₦250,000. Class 6 Sovereign — ₦500,000 — unlock after completing Gold Rush Hour.' },
-        { q:'Can I own more than one tier?', a:'Yes. You can add any public tier at any time by paying the full registration amount. Each tier is its own Galaxy with its own team and earnings. Your old tier stays active — you keep earning from all of them.' },
-        { q:'How do higher-tier upgrades work?', a:'Higher tiers (Platinum, Diamond, Sovereign) can only be added at Rush Hour — after your current Galaxy completes. You pay the full amount for the new tier plus the registration renewal. Nothing is deleted — you keep your previous tier and team.' },
-        { q:'How does Rush Hour work?', a:'A Galaxy holds 127 slots: 1 root plus 126 downline across 6 levels (2, 4, 8, 16, 32, 64). When all 127 are filled, Rush Hour triggers. The registration renewal is deducted from the root wallet. The Galaxy resets — last member becomes new root, old root moves to slot 2, new cycle starts.' },
-        { q:'Why are my earnings locked?', a:'Overrides for each level stay locked in that level bucket until the level is full. At Level 1 you also need the activation task — bring 2 direct referrals or earn points. When the level is full and the task is done, the locked amount is released to your wallet automatically. Locked amounts show in the Boss Tree with a lock icon.' },
-        { q:'What if I do not bring referrals?', a:'You can still sell products for commission. To unlock Level 1 earnings you can earn points through sales and activity instead of referrals. Network overrides grow as your team grows — that is the core of the platform.' },
-        { q:'How do withdrawals work?', a:'Tap Withdraw in your dashboard. Minimum ₦1,000, flat ₦50 fee. Admin processes the payout manually and you receive a notification with proof once paid. If a request is rejected, the amount is refunded to your wallet automatically.' },
-        { q:'How do I reach my team?', a:'The Boss Tree shows your downline per tier — tap any member to see Call, WhatsApp and Telegram buttons (when they have shared contact details). Only your downline is visible from the tree.' },
-        { q:'Do uplines pay for my upgrades?', a:'No. Every tier and every upgrade is paid by you — from your wallet or a fresh bank transfer. Uplines only earn overrides from registrations made in tiers they own using their referral link.' }
+        { q:'What is PrinceWordHub?', a:'PrinceWordHub is a digital school and reward community. Members join structured classes, receive educational materials, learn product promotion and team building, and can qualify for class rewards and marketplace sales commissions.' },
+        { q:'What do I receive when I register?', a:'Every class registration includes a video-and-book course covering the class, product promotion, sales, team building, platform guidance, rules and regulations. Members should allow at least a week to work through the learning materials.' },
+        { q:'How do I qualify for the Level 1 reward?', a:'Register two new people into your class through your personal invitation link. When the required conditions are met, the published Level 1 reward is ₦10,000.' },
+        { q:'How do class rewards work?', a:'As your class grows and completes the required placements at each level, you may qualify for the corresponding published reward. Starter class rewards range from ₦10,000 at Level 1 to ₦160,000 at Level 6. Rewards are not guaranteed income and depend on qualifying activity.' },
+        { q:'How does Rush Hour work?', a:'Rush Hour marks the completion of a class cycle and starts the next cycle under the class renewal terms. The renewal arrangement is explained in the class terms before registration. Your dashboard shows your current class progress and eligible rewards.' },
+        { q:'Can I earn from product sales?', a:'Yes. Members can promote eligible marketplace products. When a genuine purchase through an affiliate link is confirmed, the product commission is shared under the published affiliate policy: 80% to the promoter, 15% to their permanent direct upline, and 5% to PrinceWordhub.' },
+        { q:'Do I earn from everyone my team introduces?', a:'Marketplace direct-upline commission is paid only to the promoter’s permanent direct referrer. It does not continue through unlimited levels.' },
+        { q:'What are the classes?', a:'PrinceWordhub has six classes: Starter, Silver, Gold, Platinum, Diamond and Sovereign. Each class has its own registration amount and learning package. Availability and upgrade conditions are shown before you register.' },
+        { q:'How do withdrawals work?', a:'Withdrawal requests are subject to the platform’s current minimum, applicable withdrawal fee and admin processing. The amount and any fee are shown before you confirm a withdrawal.' },
+        { q:'How do I reach my team?', a:'The Boss Tree shows your class placement team. Your permanent direct team is maintained separately for ongoing team support and marketplace upline relationships.' }
       ];
 
   const faqSection = c.show_faq !== false ? `
@@ -697,7 +696,7 @@ async function renderLanding() {
             <button class="lp-chip lp-chip-active" type="button" onclick="landingGoSignup()">Class 3 · Gold · ₦${Number(tierAmounts.gold||50000).toLocaleString()}</button>
           </div>
           <div class="lp-start-title" style="margin-top:16px">Ready to create your account?</div>
-          <p class="lp-start-text">Takes 30 seconds. No card needed to sign up — pay after admin confirms. Advanced classes unlock later at Rush Hour.</p>
+          <p class="lp-start-text">Choose your class, complete the registration process, and receive the class video-and-book course. Advanced class availability and upgrade conditions are explained before registration.</p>
           <div class="lp-start-btns">
             <button class="lp-cta" type="button" onclick="landingGoSignup()">${lescape(c.hero_cta_text || 'Create Free Account')} →</button>
             ${c.telegram_link ? `<a class="lp-cta-ghost" style="gap:6px" href="${lescape(c.telegram_link)}" target="_blank" rel="noopener">${lpIcon('send',18)}<span>Join Telegram</span></a>` : ''}
