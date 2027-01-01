@@ -225,7 +225,7 @@ function lpFooter(c) {
               <span class="lp-brand-badge" style="width:36px;height:36px;font-size:16px">P</span>
               <span>PrinceWordHub</span>
             </div>
-            <p class="lp-footer-desc">${lescape(c.footer_text || 'Learn. Grow. Get Rewarded. A digital school and reward community where members gain practical skills, promote products, build teams, and earn rewards.')}</p>
+            <p class="lp-footer-desc">${lescape(c.footer_text && !/Learn\. Grow\. Earn/i.test(c.footer_text) ? c.footer_text : 'Learn. Grow. Get Rewarded. A digital school and reward community where members gain practical skills, promote products, build teams, and earn rewards.')}</p>
           </div>
           <div>
             <div class="lp-footer-h">Navigation</div>
