@@ -505,7 +505,7 @@ async function renderLanding() {
         <div style="margin-top:40px;padding-top:32px;border-top:1px solid var(--lp-border)">
           <div class="lp-kicker">CLASS REWARDS</div>
           <h3 class="lp-sec-title" style="font-size:22px">Starter class reward milestones</h3>
-          <p style="font-size:14px;color:var(--lp-muted);margin-bottom:14px;line-height:1.6">Bring two people to register in your class and receive the Level 1 reward. As your class grows and reaches each milestone, the corresponding reward becomes available.</p>
+          <p style="font-size:14px;color:var(--lp-muted);margin-bottom:14px;line-height:1.6">Register two new members into your class and qualify for the Level 1 reward. As your class grows and reaches each milestone, the corresponding reward becomes available.</p>
           <div class="lp-chart">
             <div class="lp-chart-row"><div class="lp-chart-label">Level 1</div><div class="lp-chart-val">₦10,000</div></div>
             <div class="lp-chart-row"><div class="lp-chart-label">Level 2</div><div class="lp-chart-val">₦16,000</div></div>
@@ -692,7 +692,7 @@ async function renderLanding() {
           <div class="lp-start-title" style="margin-top:16px">Ready to create your account?</div>
           <p class="lp-start-text">Choose your class, complete the registration process, and receive the class video-and-book course. Advanced class availability and upgrade conditions are explained before registration.</p>
           <div class="lp-start-btns">
-            <button class="lp-cta" type="button" onclick="landingGoSignup()">${lescape(c.hero_cta_text || 'Create Free Account')} →</button>
+            <button class="lp-cta" type="button" onclick="landingGoSignup()">${lescape(c.hero_cta_text && c.hero_cta_text !== 'Create Free Account' ? c.hero_cta_text : 'Choose Your Class')} →</button>
             ${c.telegram_link ? `<a class="lp-cta-ghost" style="gap:6px" href="${lescape(c.telegram_link)}" target="_blank" rel="noopener">${lpIcon('send',18)}<span>Join Telegram</span></a>` : ''}
             ${c.whatsapp_link ? `<a class="lp-cta-ghost" style="gap:6px" href="${lescape(c.whatsapp_link)}" target="_blank" rel="noopener">${lpIcon('message',18)}<span>Chat on WhatsApp</span></a>` : ''}
           </div>
