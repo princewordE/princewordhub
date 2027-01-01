@@ -300,8 +300,7 @@ async function renderLanding() {
 
   const strip = document.getElementById('lpTaglineStrip');
   if (strip) {
-    const lines = (Array.isArray(c.tagline_strip) && c.tagline_strip.length)
-      ? c.tagline_strip : ['Learn. Grow. Get Rewarded.'];
+    const lines = ['Learn. Grow. Get Rewarded.'];
     strip.textContent = lines[0];
   }
 
@@ -344,10 +343,10 @@ async function renderLanding() {
         <div class="lp-hero-split">
           <div class="lp-hero-left">
             <div class="lp-kicker">${lescape(c.kicker || 'YOUR DIGITAL ACADEMY + COMMUNITY')}</div>
-            <h1 class="lp-headline">${lescape(c.headline || 'PrinceWordHub — Learn. Grow. Get Rewarded.')}</h1>
-            <p class="lp-sub">${lescape(c.subheadline || 'Join a digital school and reward community. Gain practical knowledge, promote products, build a team, and qualify for rewards.')}</p>
+            <h1 class="lp-headline">${lescape('PrinceWordHub — Learn. Grow. Get Rewarded.')}</h1>
+            <p class="lp-sub">${lescape('Join a digital school and reward community. Gain practical knowledge, promote products, build a team, and qualify for rewards.')}</p>
             <div class="lp-hero-btns">
-              <button class="lp-cta" type="button" onclick="landingGoSignup()">${lescape(c.hero_cta_text || 'Create Free Account')} →</button>
+              <button class="lp-cta" type="button" onclick="landingGoSignup()">${lescape(c.hero_cta_text && c.hero_cta_text !== 'Create Free Account' ? c.hero_cta_text : 'Choose Your Class')} →</button>
               <button class="lp-cta-ghost" type="button" onclick="landingGoLogin()">Sign In</button>
             </div>
             ${Array.isArray(c.platforms) && c.platforms.length ? `
@@ -496,7 +495,7 @@ async function renderLanding() {
           <div class="lp-kicker">ADVANCED TIERS</div>
           <h3 class="lp-sec-title" style="font-size:22px">The Elite Classes</h3>
           <p style="font-size:14px;color:var(--lp-muted);margin-bottom:20px;line-height:1.6;max-width:640px">
-            Locked tiers unlock after completing your Gold Rush Hour. Pay the full amount at upgrade + registration renewal to enter.
+            Advanced classes unlock under the published class progression and upgrade terms.
           </p>
           <div class="lp-plans">
             ${gatedTiers.map(t => buildPlanCard(t, false)).join('')}
